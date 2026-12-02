@@ -43,7 +43,11 @@ class NutritionPlanningService {
     // Audit 1 : valider les dates du planning avant les calculs énergétiques.
     final seenDays = <DateTime>{};
     for (final day in plannedDays) {
-      final civilDate = DateTime.utc(day.date.year, day.date.month, day.date.day);
+      final civilDate = DateTime.utc(
+        day.date.year,
+        day.date.month,
+        day.date.day,
+      );
       if (civilDate.isBefore(start) ||
           !civilDate.isBefore(start.add(const Duration(days: 7)))) {
         throw ArgumentError('Activité hors de la semaine demandée.');
@@ -88,8 +92,7 @@ class NutritionPlanningService {
     // réutilisée silencieusement après un recalcul des besoins énergétiques.
     if (transition != null &&
         (!transition.targetCalories.isFinite ||
-            (transition.targetCalories - calculation.targetCaloriesKcal)
-                    .abs() >
+            (transition.targetCalories - calculation.targetCaloriesKcal).abs() >
                 0.01)) {
       throw StateError(
         'La cible de la transition ne correspond pas à la cible recalculée. '
@@ -125,7 +128,8 @@ class NutritionPlanningService {
       (total, value) => total + value,
     );
     final expectedSessionCalories = calculation.weeklyExerciseCaloriesKcal;
-    final tolerance = 1e-9 *
+    final tolerance =
+        1e-9 *
         (expectedSessionCalories.abs() > 1.0
             ? expectedSessionCalories.abs()
             : 1.0);
@@ -146,9 +150,13 @@ class NutritionPlanningService {
               transition: transition,
               date: date,
             ),
-      exerciseCaloriesForDay: (day) => sessionCaloriesByDate[
-        DateTime.utc(day.date.year, day.date.month, day.date.day)
-      ] ?? 0.0,
+      exerciseCaloriesForDay: (day) =>
+          sessionCaloriesByDate[DateTime.utc(
+            day.date.year,
+            day.date.month,
+            day.date.day,
+          )] ??
+          0.0,
     );
 
     // Audit 5 : le distributeur doit retourner 7 journées si réalisable.

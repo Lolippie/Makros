@@ -9,49 +9,46 @@ void main() {
   final monday = DateTime.utc(2026, 11, 2);
 
   UserProfile profile() => UserProfile(
-        userId: 'u1',
-        birthDate: DateTime(1990, 1, 1),
-        height: 175,
-        gender: Gender.male,
-        activityLevel: ActivityLevel.sedentary,
-        createdAt: DateTime(2025),
-        updatedAt: DateTime(2025),
-      );
+    userId: 'u1',
+    birthDate: DateTime(1990, 1, 1),
+    height: 175,
+    gender: Gender.male,
+    activityLevel: ActivityLevel.sedentary,
+    createdAt: DateTime(2025),
+    updatedAt: DateTime(2025),
+  );
 
-  UserGoal goal({GoalType type = GoalType.maintenance}) => UserGoal(
-        id: 'g1',
-        userId: 'u1',
-        type: type,
-        startDate: DateTime(2025),
-      );
+  UserGoal goal({GoalType type = GoalType.maintenance}) =>
+      UserGoal(id: 'g1', userId: 'u1', type: type, startDate: DateTime(2025));
 
   PlannedActiveDay day(int offset, {bool active = true}) => PlannedActiveDay(
-        id: 'day-$offset',
-        weekPlanId: 'week-1',
-        date: monday.add(Duration(days: offset)),
-        hasActivity: active,
-        sportType: active ? SportType.running : null,
-        intensity: active ? ActivityIntensity.moderate : null,
-        plannedDurationMinutes: active ? 60 : null,
-      );
+    id: 'day-$offset',
+    weekPlanId: 'week-1',
+    date: monday.add(Duration(days: offset)),
+    hasActivity: active,
+    sportType: active ? SportType.running : null,
+    intensity: active ? ActivityIntensity.moderate : null,
+    plannedDurationMinutes: active ? 60 : null,
+  );
 
-  NutritionTransition transition(double target, {
+  NutritionTransition transition(
+    double target, {
     NutritionTransitionStatus status = NutritionTransitionStatus.inProgress,
     DateTime? completedAt,
     DateTime? cancelledAt,
     String goalId = 'g1',
   }) => NutritionTransition(
-        id: 't1',
-        userGoalId: goalId,
-        startingCalories: target - 200,
-        targetCalories: target,
-        stepCalories: 50,
-        stepDurationDays: 2,
-        startDate: monday,
-        status: status,
-        completedAt: completedAt,
-        cancelledAt: cancelledAt,
-      );
+    id: 't1',
+    userGoalId: goalId,
+    startingCalories: target - 200,
+    targetCalories: target,
+    stepCalories: 50,
+    stepDurationDays: 2,
+    startDate: monday,
+    status: status,
+    completedAt: completedAt,
+    cancelledAt: cancelledAt,
+  );
 
   group('NutritionPlanningService', () {
     test('sans transition : sept jours et budget conservé', () {
@@ -65,10 +62,14 @@ void main() {
       expect(result.usesTransition, isFalse);
       expect(result.isFeasible, isTrue);
       expect(result.days, hasLength(7));
-      expect(result.weeklyEnergyBudgetKcal,
-          closeTo(7 * result.calculation.targetCaloriesKcal, 1e-7));
-      expect(result.distribution.weeklyCaloriesKcal,
-          closeTo(result.weeklyEnergyBudgetKcal, 1e-7));
+      expect(
+        result.weeklyEnergyBudgetKcal,
+        closeTo(7 * result.calculation.targetCaloriesKcal, 1e-7),
+      );
+      expect(
+        result.distribution.weeklyCaloriesKcal,
+        closeTo(result.weeklyEnergyBudgetKcal, 1e-7),
+      );
       expect(result.days[0].exerciseCaloriesKcal, greaterThan(0));
       expect(result.days[1].exerciseCaloriesKcal, 0);
     });
@@ -88,12 +89,15 @@ void main() {
       final session = result.days[0].exerciseCaloriesKcal;
       final average = session / 7;
       final base = result.calculation.targetCaloriesKcal;
-      expect(result.calculation.weeklyExerciseCaloriesKcal,
-          closeTo(session, 1e-8));
-      expect(result.days[0].caloriesKcal,
-          closeTo(base + session - average, 1e-7));
-      expect(result.days[1].caloriesKcal,
-          closeTo(base - average, 1e-7));
+      expect(
+        result.calculation.weeklyExerciseCaloriesKcal,
+        closeTo(session, 1e-8),
+      );
+      expect(
+        result.days[0].caloriesKcal,
+        closeTo(base + session - average, 1e-7),
+      );
+      expect(result.days[1].caloriesKcal, closeTo(base - average, 1e-7));
     });
 
     test('transition : calories applicables à chaque date', () {
@@ -137,13 +141,16 @@ void main() {
         transition: transition(initial.calculation.targetCaloriesKcal),
       );
       final target = initial.calculation.targetCaloriesKcal;
-      final expectedBudget = 2 * (target - 200) +
+      final expectedBudget =
+          2 * (target - 200) +
           2 * (target - 150) +
           2 * (target - 100) +
           (target - 50);
       expect(result.weeklyEnergyBudgetKcal, closeTo(expectedBudget, 1e-7));
-      expect(result.distribution.weeklyCaloriesKcal,
-          closeTo(expectedBudget, 1e-7));
+      expect(
+        result.distribution.weeklyCaloriesKcal,
+        closeTo(expectedBudget, 1e-7),
+      );
     });
 
     test('refuse une transition liée à un autre objectif', () {
@@ -187,24 +194,29 @@ void main() {
       );
     });
 
-    test('signale les macros irréalisables sans produire de macros négatives', () {
-      final result = service.planWeek(
-        weekStart: monday,
-        profile: profile(),
-        goal: goal(),
-        currentWeightKg: 70,
-        plannedDays: const [],
-        preferences: const MacroDistributionPreferences(
-          mode: NutritionRecommendationMode.custom,
-          proteinGramsPerKg: 10,
-          fatGramsPerKg: 5,
-        ),
-      );
-      expect(result.isFeasible, isFalse);
-      expect(result.days, isEmpty);
-      expect(result.distribution.issues,
-          contains(NutritionDistributionIssue.insufficientCaloriesForMacros));
-    });
+    test(
+      'signale les macros irréalisables sans produire de macros négatives',
+      () {
+        final result = service.planWeek(
+          weekStart: monday,
+          profile: profile(),
+          goal: goal(),
+          currentWeightKg: 70,
+          plannedDays: const [],
+          preferences: const MacroDistributionPreferences(
+            mode: NutritionRecommendationMode.custom,
+            proteinGramsPerKg: 10,
+            fatGramsPerKg: 5,
+          ),
+        );
+        expect(result.isFeasible, isFalse);
+        expect(result.days, isEmpty);
+        expect(
+          result.distribution.issues,
+          contains(NutritionDistributionIssue.insufficientCaloriesForMacros),
+        );
+      },
+    );
 
     test('refuse une date de référence extérieure à la semaine', () {
       expect(
@@ -271,8 +283,10 @@ void main() {
       );
       for (final target in result.days) {
         expect(target.exerciseCaloriesKcal, 0.0);
-        expect(target.caloriesKcal,
-            closeTo(result.calculation.targetCaloriesKcal, 1e-7));
+        expect(
+          target.caloriesKcal,
+          closeTo(result.calculation.targetCaloriesKcal, 1e-7),
+        );
       }
     });
 
@@ -300,10 +314,14 @@ void main() {
       );
       final session = result.days[2].exerciseCaloriesKcal;
       final average = session / 7;
-      expect(result.days[2].caloriesKcal,
-          closeTo(target - 150 + session - average, 1e-7));
-      expect(result.days[0].caloriesKcal,
-          closeTo(target - 200 - average, 1e-7));
+      expect(
+        result.days[2].caloriesKcal,
+        closeTo(target - 150 + session - average, 1e-7),
+      );
+      expect(
+        result.days[0].caloriesKcal,
+        closeTo(target - 200 - average, 1e-7),
+      );
     });
 
     test('une semaine au repos conserve ses journées sans contraste', () {
@@ -316,8 +334,10 @@ void main() {
       );
       expect(result.isFeasible, isTrue);
       expect(result.days, hasLength(7));
-      expect(result.distribution.issues,
-          contains(NutritionDistributionIssue.noCarbCyclingContrast));
+      expect(
+        result.distribution.issues,
+        contains(NutritionDistributionIssue.noCarbCyclingContrast),
+      );
     });
 
     test('refuse un planning sportif hors semaine', () {

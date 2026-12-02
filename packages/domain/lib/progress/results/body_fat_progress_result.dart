@@ -1,5 +1,11 @@
 /// Tendance entre fenêtres de mesures, indépendante des objectifs.
-enum BodyFatTrendStatus { insufficientData, decreasing, stable, increasing, unknown }
+enum BodyFatTrendStatus {
+  insufficientData,
+  decreasing,
+  stable,
+  increasing,
+  unknown,
+}
 
 class BodyFatProgressResult {
   final String userId;
