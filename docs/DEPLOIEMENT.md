@@ -61,6 +61,8 @@ Dépôt → Settings → Secrets and variables → Actions :
 | `ANDROID_KEY_PASSWORD` | Mot de passe de la clé |
 | `CLOUDFLARE_API_TOKEN` | Jeton d'API Cloudflare |
 | `CLOUDFLARE_ACCOUNT_ID` | Account ID Cloudflare |
+| `SUPABASE_URL` | URL du projet Supabase (voir `docs/SUPABASE.md`) |
+| `SUPABASE_ANON_KEY` | Clé publique anon du projet Supabase |
 
 Le job Web utilise l'environnement GitHub `production-web`. Dans Settings → Environments, on peut y ajouter une approbation manuelle avant chaque mise en ligne.
 
