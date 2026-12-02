@@ -1,0 +1,208 @@
+import 'package:drift/native.dart';
+import 'package:makros_data/makros_data.dart';
+import 'package:makros_models/models.dart';
+import 'package:test/test.dart';
+
+/// Un appareil : base locale, horloge contrôlée, repositories, moteur.
+class Device {
+  Device(this.remote, {required this.userId, required DateTime start})
+    : now = start {
+    db = MakrosDatabase(NativeDatabase.memory());
+    meals = MealRepository(db, clock: () => now);
+    measurements = MeasurementRepository(db, clock: () => now);
+    profiles = ProfileRepository(db, clock: () => now);
+    foods = FoodRepository(db, clock: () => now);
+    engine = SyncEngine(db, remote, userId: userId, clock: () => now);
+  }
+
+  final InMemoryRemoteStore remote;
+  final String userId;
+  DateTime now;
+  late final MakrosDatabase db;
+  late final MealRepository meals;
+  late final MeasurementRepository measurements;
+  late final ProfileRepository profiles;
+  late final FoodRepository foods;
+  late final SyncEngine engine;
+
+  void tick([Duration d = const Duration(minutes: 1)]) => now = now.add(d);
+  Future<SyncReport> sync() => engine.sync();
+}
+
+void main() {
+  const user = 'user-1';
+  final day = DateTime.utc(2026, 12, 1);
+  late InMemoryRemoteStore remote;
+  late Device a;
+  late Device b;
+
+  const rice = Food(
+    id: 'rice',
+    name: 'Riz',
+    macros: Macros(calories: 130, protein: 2.7, carbohydrates: 28, fat: 0.3),
+  );
+
+  Meal lunch(double grams, {String id = 'm1'}) => Meal(
+    id: id,
+    userId: user,
+    date: day,
+    type: MealType.lunch,
+    items: [MealItem.fromFood(id: '$id-i', food: rice, quantity: grams)],
+    createdAt: day,
+    updatedAt: day,
+  );
+
+  setUp(() {
+    final schema = MakrosDatabase(NativeDatabase.memory());
+    remote = InMemoryRemoteStore.forDatabase(schema)..currentUserId = user;
+    schema.close();
+    a = Device(remote, userId: user, start: DateTime.utc(2026, 12, 2, 8));
+    b = Device(remote, userId: user, start: DateTime.utc(2026, 12, 2, 8));
+  });
+  tearDown(() async {
+    await a.db.close();
+    await b.db.close();
+  });
+
+  test('un repas saisi sur A apparaît sur B, avec ses ingrédients', () async {
+    await a.meals.saveMeal(lunch(150));
+    final pushed = await a.sync();
+    expect(pushed.pushed, 2); // repas + ingrédient
+
+    final row = remote.rows('meals').single;
+    expect(row['user_id'], user);
+    expect(row['date'], '2026-12-01');
+    expect(remote.rows('meal_items').single['user_id'], user);
+
+    await b.sync();
+    final onB = (await b.meals.mealsOn(user, day)).single;
+    expect(onB.items.single.quantity, 150);
+    expect(onB.items.single.foodName, 'Riz');
+  });
+
+  test('dernière écriture gagnante, dans les deux sens', () async {
+    await a.meals.saveMeal(lunch(100));
+    await a.sync();
+    await b.sync();
+
+    b.tick(const Duration(minutes: 5));
+    await b.meals.saveMeal(lunch(250)); // modification plus récente
+    await b.sync();
+
+    a.tick(const Duration(minutes: 2));
+    await a.sync();
+    expect(
+      (await a.meals.mealsOn(user, day)).single.items.single.quantity,
+      250,
+    );
+  });
+
+  test('suppression logique propagée', () async {
+    await a.meals.saveMeal(lunch(100));
+    await a.sync();
+    await b.sync();
+    b.tick();
+    await b.meals.deleteMeal('m1');
+    await b.sync();
+    a.tick();
+    await a.sync();
+    expect(await a.meals.mealsOn(user, day), isEmpty);
+    expect(remote.rows('meals').single['deleted_at'], isNotNull);
+  });
+
+  test('booléens en bool côté serveur, en 0/1 en local', () async {
+    await a.meals.setManualValidation(user, day, validated: true);
+    await a.sync();
+    expect(remote.rows('daily_validations').single['manually_validated'], true);
+    await b.sync();
+    expect(
+      (await b.meals.manualValidation(user, day))!.manuallyValidated,
+      true,
+    );
+  });
+
+  test('cache Open Food Facts jamais poussé, aliment perso oui', () async {
+    await a.foods.saveFood(rice, source: FoodSource.openFoodFacts);
+    await a.foods.saveFood(
+      const Food(
+        id: 'perso',
+        name: 'Galette maison',
+        macros: Macros(calories: 200, protein: 8, carbohydrates: 30, fat: 5),
+      ),
+      userId: user,
+    );
+    await a.sync();
+    expect(remote.rows('foods').map((r) => r['id']), ['perso']);
+  });
+
+  test(
+    'marqueur « atteint » monotone malgré une édition plus récente',
+    () async {
+      final goal = UserGoal(
+        id: 'g1',
+        userId: user,
+        type: GoalType.cut,
+        targetWeight: 60,
+        startDate: DateTime.utc(2026, 10, 1),
+      );
+      await a.profiles.createGoal(goal);
+      await a.sync();
+      await b.sync();
+
+      // A pose le marqueur.
+      a.tick();
+      final onA = (await a.profiles.goals(user)).single;
+      await a.profiles.updateGoal(
+        onA.value.markAchieved(
+          weight: true,
+          achievedAt: DateTime.utc(2026, 12, 2),
+        ),
+        expectedVersion: onA.version,
+      );
+      // B, pas encore synchronisé, modifie l'ajustement calorique plus tard.
+      b.tick(const Duration(minutes: 10));
+      final onB = (await b.profiles.goals(user)).single;
+      await b.profiles.updateGoal(
+        onB.value.copyWith(
+          calorieAdjustmentPercentage: const SetField<double?>(20),
+        ),
+        expectedVersion: onB.version,
+      );
+
+      await a.sync();
+      await b.sync(); // B gagne (plus récent) mais garde le marqueur de A
+      a.tick(const Duration(minutes: 20));
+      await a.sync();
+
+      for (final device in [a, b]) {
+        final g = (await device.profiles.goals(user)).single.value;
+        expect(g.targetWeightAchieved, isTrue, reason: 'marqueur perdu');
+        expect(g.targetWeightAchievedAt, DateTime.utc(2026, 12, 2));
+        expect(g.calorieAdjustmentPercentage, 20);
+      }
+    },
+  );
+
+  test('données hors connexion rattachées au compte puis envoyées', () async {
+    const localId = 'local-device-uuid';
+    await a.measurements.saveWeight(
+      WeightHistory(
+        id: 'w1',
+        userId: localId,
+        weight: 70,
+        measuredAt: DateTime.utc(2026, 12, 1, 7),
+      ),
+    );
+    await a.engine.adoptLocalData(localId);
+    expect(await a.measurements.weights(localId), isEmpty);
+    expect((await a.measurements.weights(user)).single.id, 'w1');
+    await a.sync();
+    expect(remote.rows('weight_entries').single['user_id'], user);
+  });
+
+  test('RLS simulée : impossible de pousser sans être connecté', () async {
+    remote.currentUserId = null;
+    await a.meals.saveMeal(lunch(100));
+    await expectLater(a.sync(), throwsStateError);
+  });
+}

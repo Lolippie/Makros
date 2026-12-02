@@ -11547,6 +11547,289 @@ class DailyValidationsCompanion extends UpdateCompanion<DailyValidationRow> {
   }
 }
 
+class $SyncCursorsTable extends SyncCursors
+    with TableInfo<$SyncCursorsTable, SyncCursorRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncCursorsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _tableName_Meta = const VerificationMeta(
+    'tableName_',
+  );
+  @override
+  late final GeneratedColumn<String> tableName_ = GeneratedColumn<String>(
+    'table_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pushedAtMeta = const VerificationMeta(
+    'pushedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> pushedAt = GeneratedColumn<DateTime>(
+    'pushed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pulledCursorMeta = const VerificationMeta(
+    'pulledCursor',
+  );
+  @override
+  late final GeneratedColumn<DateTime> pulledCursor = GeneratedColumn<DateTime>(
+    'pulled_cursor',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [tableName_, pushedAt, pulledCursor];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_cursors';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SyncCursorRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('table_name')) {
+      context.handle(
+        _tableName_Meta,
+        tableName_.isAcceptableOrUnknown(data['table_name']!, _tableName_Meta),
+      );
+    } else if (isInserting) {
+      context.missing(_tableName_Meta);
+    }
+    if (data.containsKey('pushed_at')) {
+      context.handle(
+        _pushedAtMeta,
+        pushedAt.isAcceptableOrUnknown(data['pushed_at']!, _pushedAtMeta),
+      );
+    }
+    if (data.containsKey('pulled_cursor')) {
+      context.handle(
+        _pulledCursorMeta,
+        pulledCursor.isAcceptableOrUnknown(
+          data['pulled_cursor']!,
+          _pulledCursorMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {tableName_};
+  @override
+  SyncCursorRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncCursorRow(
+      tableName_: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}table_name'],
+      )!,
+      pushedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}pushed_at'],
+      ),
+      pulledCursor: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}pulled_cursor'],
+      ),
+    );
+  }
+
+  @override
+  $SyncCursorsTable createAlias(String alias) {
+    return $SyncCursorsTable(attachedDatabase, alias);
+  }
+}
+
+class SyncCursorRow extends DataClass implements Insertable<SyncCursorRow> {
+  final String tableName_;
+
+  /// Horodatage local du dernier envoi réussi : les lignes modifiées
+  /// depuis sont à renvoyer.
+  final DateTime? pushedAt;
+
+  /// Dernier server_updated_at reçu : curseur de réception.
+  final DateTime? pulledCursor;
+  const SyncCursorRow({
+    required this.tableName_,
+    this.pushedAt,
+    this.pulledCursor,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['table_name'] = Variable<String>(tableName_);
+    if (!nullToAbsent || pushedAt != null) {
+      map['pushed_at'] = Variable<DateTime>(pushedAt);
+    }
+    if (!nullToAbsent || pulledCursor != null) {
+      map['pulled_cursor'] = Variable<DateTime>(pulledCursor);
+    }
+    return map;
+  }
+
+  SyncCursorsCompanion toCompanion(bool nullToAbsent) {
+    return SyncCursorsCompanion(
+      tableName_: Value(tableName_),
+      pushedAt: pushedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pushedAt),
+      pulledCursor: pulledCursor == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pulledCursor),
+    );
+  }
+
+  factory SyncCursorRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncCursorRow(
+      tableName_: serializer.fromJson<String>(json['tableName_']),
+      pushedAt: serializer.fromJson<DateTime?>(json['pushedAt']),
+      pulledCursor: serializer.fromJson<DateTime?>(json['pulledCursor']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'tableName_': serializer.toJson<String>(tableName_),
+      'pushedAt': serializer.toJson<DateTime?>(pushedAt),
+      'pulledCursor': serializer.toJson<DateTime?>(pulledCursor),
+    };
+  }
+
+  SyncCursorRow copyWith({
+    String? tableName_,
+    Value<DateTime?> pushedAt = const Value.absent(),
+    Value<DateTime?> pulledCursor = const Value.absent(),
+  }) => SyncCursorRow(
+    tableName_: tableName_ ?? this.tableName_,
+    pushedAt: pushedAt.present ? pushedAt.value : this.pushedAt,
+    pulledCursor: pulledCursor.present ? pulledCursor.value : this.pulledCursor,
+  );
+  SyncCursorRow copyWithCompanion(SyncCursorsCompanion data) {
+    return SyncCursorRow(
+      tableName_: data.tableName_.present
+          ? data.tableName_.value
+          : this.tableName_,
+      pushedAt: data.pushedAt.present ? data.pushedAt.value : this.pushedAt,
+      pulledCursor: data.pulledCursor.present
+          ? data.pulledCursor.value
+          : this.pulledCursor,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncCursorRow(')
+          ..write('tableName_: $tableName_, ')
+          ..write('pushedAt: $pushedAt, ')
+          ..write('pulledCursor: $pulledCursor')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(tableName_, pushedAt, pulledCursor);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncCursorRow &&
+          other.tableName_ == this.tableName_ &&
+          other.pushedAt == this.pushedAt &&
+          other.pulledCursor == this.pulledCursor);
+}
+
+class SyncCursorsCompanion extends UpdateCompanion<SyncCursorRow> {
+  final Value<String> tableName_;
+  final Value<DateTime?> pushedAt;
+  final Value<DateTime?> pulledCursor;
+  final Value<int> rowid;
+  const SyncCursorsCompanion({
+    this.tableName_ = const Value.absent(),
+    this.pushedAt = const Value.absent(),
+    this.pulledCursor = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SyncCursorsCompanion.insert({
+    required String tableName_,
+    this.pushedAt = const Value.absent(),
+    this.pulledCursor = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : tableName_ = Value(tableName_);
+  static Insertable<SyncCursorRow> custom({
+    Expression<String>? tableName_,
+    Expression<DateTime>? pushedAt,
+    Expression<DateTime>? pulledCursor,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (tableName_ != null) 'table_name': tableName_,
+      if (pushedAt != null) 'pushed_at': pushedAt,
+      if (pulledCursor != null) 'pulled_cursor': pulledCursor,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SyncCursorsCompanion copyWith({
+    Value<String>? tableName_,
+    Value<DateTime?>? pushedAt,
+    Value<DateTime?>? pulledCursor,
+    Value<int>? rowid,
+  }) {
+    return SyncCursorsCompanion(
+      tableName_: tableName_ ?? this.tableName_,
+      pushedAt: pushedAt ?? this.pushedAt,
+      pulledCursor: pulledCursor ?? this.pulledCursor,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (tableName_.present) {
+      map['table_name'] = Variable<String>(tableName_.value);
+    }
+    if (pushedAt.present) {
+      map['pushed_at'] = Variable<DateTime>(pushedAt.value);
+    }
+    if (pulledCursor.present) {
+      map['pulled_cursor'] = Variable<DateTime>(pulledCursor.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncCursorsCompanion(')
+          ..write('tableName_: $tableName_, ')
+          ..write('pushedAt: $pushedAt, ')
+          ..write('pulledCursor: $pulledCursor, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$MakrosDatabase extends GeneratedDatabase {
   _$MakrosDatabase(QueryExecutor e) : super(e);
   $MakrosDatabaseManager get managers => $MakrosDatabaseManager(this);
@@ -11573,6 +11856,7 @@ abstract class _$MakrosDatabase extends GeneratedDatabase {
   late final $DailyValidationsTable dailyValidations = $DailyValidationsTable(
     this,
   );
+  late final $SyncCursorsTable syncCursors = $SyncCursorsTable(this);
   late final Index weightByUserDate = Index(
     'weight_by_user_date',
     'CREATE INDEX weight_by_user_date ON weight_entries (user_id, measured_at)',
@@ -11610,6 +11894,7 @@ abstract class _$MakrosDatabase extends GeneratedDatabase {
     plannedDays,
     plannedSessions,
     dailyValidations,
+    syncCursors,
     weightByUserDate,
     bodyFatByUserDate,
     foodByBarcode,
@@ -18500,6 +18785,181 @@ typedef $$DailyValidationsTableProcessedTableManager =
       DailyValidationRow,
       PrefetchHooks Function()
     >;
+typedef $$SyncCursorsTableCreateCompanionBuilder =
+    SyncCursorsCompanion Function({
+      required String tableName_,
+      Value<DateTime?> pushedAt,
+      Value<DateTime?> pulledCursor,
+      Value<int> rowid,
+    });
+typedef $$SyncCursorsTableUpdateCompanionBuilder =
+    SyncCursorsCompanion Function({
+      Value<String> tableName_,
+      Value<DateTime?> pushedAt,
+      Value<DateTime?> pulledCursor,
+      Value<int> rowid,
+    });
+
+class $$SyncCursorsTableFilterComposer
+    extends Composer<_$MakrosDatabase, $SyncCursorsTable> {
+  $$SyncCursorsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get tableName_ => $composableBuilder(
+    column: $table.tableName_,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get pushedAt => $composableBuilder(
+    column: $table.pushedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get pulledCursor => $composableBuilder(
+    column: $table.pulledCursor,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SyncCursorsTableOrderingComposer
+    extends Composer<_$MakrosDatabase, $SyncCursorsTable> {
+  $$SyncCursorsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get tableName_ => $composableBuilder(
+    column: $table.tableName_,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get pushedAt => $composableBuilder(
+    column: $table.pushedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get pulledCursor => $composableBuilder(
+    column: $table.pulledCursor,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SyncCursorsTableAnnotationComposer
+    extends Composer<_$MakrosDatabase, $SyncCursorsTable> {
+  $$SyncCursorsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get tableName_ => $composableBuilder(
+    column: $table.tableName_,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get pushedAt =>
+      $composableBuilder(column: $table.pushedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get pulledCursor => $composableBuilder(
+    column: $table.pulledCursor,
+    builder: (column) => column,
+  );
+}
+
+class $$SyncCursorsTableTableManager
+    extends
+        RootTableManager<
+          _$MakrosDatabase,
+          $SyncCursorsTable,
+          SyncCursorRow,
+          $$SyncCursorsTableFilterComposer,
+          $$SyncCursorsTableOrderingComposer,
+          $$SyncCursorsTableAnnotationComposer,
+          $$SyncCursorsTableCreateCompanionBuilder,
+          $$SyncCursorsTableUpdateCompanionBuilder,
+          (
+            SyncCursorRow,
+            BaseReferences<_$MakrosDatabase, $SyncCursorsTable, SyncCursorRow>,
+          ),
+          SyncCursorRow,
+          PrefetchHooks Function()
+        > {
+  $$SyncCursorsTableTableManager(_$MakrosDatabase db, $SyncCursorsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncCursorsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncCursorsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncCursorsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> tableName_ = const Value.absent(),
+                Value<DateTime?> pushedAt = const Value.absent(),
+                Value<DateTime?> pulledCursor = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncCursorsCompanion(
+                tableName_: tableName_,
+                pushedAt: pushedAt,
+                pulledCursor: pulledCursor,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String tableName_,
+                Value<DateTime?> pushedAt = const Value.absent(),
+                Value<DateTime?> pulledCursor = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncCursorsCompanion.insert(
+                tableName_: tableName_,
+                pushedAt: pushedAt,
+                pulledCursor: pulledCursor,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SyncCursorsTable, SyncCursorRow>(table),
+                  BaseReferences<
+                    _$MakrosDatabase,
+                    $SyncCursorsTable,
+                    SyncCursorRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SyncCursorsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$MakrosDatabase,
+      $SyncCursorsTable,
+      SyncCursorRow,
+      $$SyncCursorsTableFilterComposer,
+      $$SyncCursorsTableOrderingComposer,
+      $$SyncCursorsTableAnnotationComposer,
+      $$SyncCursorsTableCreateCompanionBuilder,
+      $$SyncCursorsTableUpdateCompanionBuilder,
+      (
+        SyncCursorRow,
+        BaseReferences<_$MakrosDatabase, $SyncCursorsTable, SyncCursorRow>,
+      ),
+      SyncCursorRow,
+      PrefetchHooks Function()
+    >;
 
 class $MakrosDatabaseManager {
   final _$MakrosDatabase _db;
@@ -18536,4 +18996,6 @@ class $MakrosDatabaseManager {
       $$PlannedSessionsTableTableManager(_db, _db.plannedSessions);
   $$DailyValidationsTableTableManager get dailyValidations =>
       $$DailyValidationsTableTableManager(_db, _db.dailyValidations);
+  $$SyncCursorsTableTableManager get syncCursors =>
+      $$SyncCursorsTableTableManager(_db, _db.syncCursors);
 }
