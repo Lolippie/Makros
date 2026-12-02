@@ -86,7 +86,9 @@ class BodyFatGoalProgressService {
         goalId: goal.id,
       );
     }
-    if (!progress.hasSelectedMethod ||
+    // Une analyse exploratoire (méthode la plus récente parmi plusieurs) est
+    // réservée à l'affichage : elle ne peut ni évaluer ni verrouiller.
+    if (!progress.isUsableForGoal ||
         normalizeMeasurementMethod(progress.measurementMethod) != method) {
       throw GoalProgressException(
         GoalProgressErrorCode.measurementMethodMismatch,

@@ -122,8 +122,15 @@ class BodyFatProgressService {
 
     final effectiveMethod =
         normalizedMethod ?? (methods.isEmpty ? null : methods.single);
-    final hasSelectedMethod =
-        normalizedMethod != null || selectUnknownMethod || methods.isNotEmpty;
+    final methodSelection = normalizedMethod != null
+        ? BodyFatMethodSelection.explicit
+        : selectUnknownMethod
+        ? BodyFatMethodSelection.unknown
+        : methods.isEmpty
+        ? BodyFatMethodSelection.none
+        : preferLatestMeasurementMethod
+        ? BodyFatMethodSelection.exploratory
+        : BodyFatMethodSelection.implicit;
     final grouped = <DateTime, List<double>>{};
     for (final m in selected) {
       grouped
@@ -194,7 +201,7 @@ class BodyFatProgressService {
       asOfDay: asOfDay,
       earliestMeasurementDate: cutoff,
       measurementMethod: effectiveMethod,
-      hasSelectedMethod: hasSelectedMethod,
+      methodSelection: methodSelection,
       trendWindowDays: config.trendWindowDays,
       goalTolerancePercentagePoints: config.goalTolerancePercentagePoints,
       comparisonEpsilonPercentagePoints:
