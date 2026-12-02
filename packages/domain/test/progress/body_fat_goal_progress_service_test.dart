@@ -251,10 +251,22 @@ void main() {
   });
 
   group('Prise de masse', () {
-    test('bulk sous la tolérance : cible non atteinte', () {
+    test('bulk bien sous le plafond : plafond respecté, sans verrou', () {
+      // Décision du 2 décembre 2026 : en bulk, la cible est un plafond.
       final result = service.analyze(
         goal: goal(type: GoalType.bulk),
-        progress: progress(current: 23),
+        progress: progress(current: 18),
+        asOf: asOf,
+      );
+
+      expect(result.state, BodyFatGoalState.reached);
+      expect(result.shouldMarkAchieved, isFalse);
+    });
+
+    test('bulk juste au-dessus de plafond + tolérance : non respecté', () {
+      final result = service.analyze(
+        goal: goal(type: GoalType.bulk),
+        progress: progress(current: 26.1),
         asOf: asOf,
       );
 

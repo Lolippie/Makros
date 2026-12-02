@@ -139,11 +139,13 @@ class BodyFatGoalProgressService {
 
     final reached = switch (goal.type) {
       GoalType.cut => current <= target + tolerance + epsilon,
-      GoalType.bulk => (current - target).abs() <= tolerance + epsilon,
+      // En bulk, la cible de gras est un plafond (cahier des fonctionnalités) :
+      // l'objectif est respecté tant que le gras ne dépasse pas cible + tolérance.
+      GoalType.bulk => current <= target + tolerance + epsilon,
       GoalType.maintenance => (current - target).abs() <= tolerance + epsilon,
     };
     // La tolérance sert à l'affichage, pas au verrou historique.
-    // En bulk, la cible est symétrique mais le verrou reste désactivé.
+    // En bulk et en maintenance, aucun verrou historique.
     final strictlyReached = switch (goal.type) {
       GoalType.cut => current <= target + epsilon,
       GoalType.bulk || GoalType.maintenance => false,
