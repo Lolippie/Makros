@@ -392,7 +392,7 @@ void main() {
             date: monday,
             type: MealType.lunch,
             items: [
-              MealItem(
+              MealItem.fromFood(
                 id: 'i1',
                 food: const Food(id: 'f1', name: 'OFF', macros: withoutFiber),
                 quantity: 100,

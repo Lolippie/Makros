@@ -52,7 +52,9 @@ void main() {
       userId: userId,
       date: mealDate ?? date,
       type: MealType.values.first,
-      items: [MealItem(id: 'item-$id', food: food, quantity: quantity)],
+      items: [
+        MealItem.fromFood(id: 'item-$id', food: food, quantity: quantity),
+      ],
       createdAt: date,
       updatedAt: date,
     );
@@ -795,8 +797,8 @@ void main() {
         date: date,
         type: MealType.values.first,
         items: [
-          MealItem(id: 'bad', food: invalidFood, quantity: 100),
-          MealItem(id: 'good', food: validFood, quantity: 100),
+          MealItem.fromFood(id: 'bad', food: invalidFood, quantity: 100),
+          MealItem.fromFood(id: 'good', food: validFood, quantity: 100),
         ],
         createdAt: date,
         updatedAt: date,
@@ -1387,6 +1389,42 @@ void main() {
         fallbackTarget: target,
       );
       expect(result.targetSource, DailyNutritionTargetSource.fallback);
+    });
+  });
+
+  group('Unités des ingrédients', () {
+    test('unité incompatible rejetée sans conversion inventée', () {
+      const solid = Food(
+        id: 'f',
+        name: 'Solide',
+        macros: Macros(calories: 100, protein: 10, carbohydrates: 10, fat: 2),
+      );
+      final meal = Meal(
+        id: 'm',
+        userId: 'user-1',
+        date: date,
+        type: MealType.lunch,
+        items: [
+          MealItem.fromFood(
+            id: 'i',
+            food: solid,
+            quantity: 100,
+            unit: QuantityUnit.milliliter,
+          ),
+        ],
+        createdAt: date,
+        updatedAt: date,
+      );
+      expect(
+        () => calculate(meals: [meal], fallbackTarget: target),
+        throwsA(
+          isA<DailyNutritionException>().having(
+            (e) => e.code,
+            'code',
+            DailyNutritionErrorCode.invalidMealItem,
+          ),
+        ),
+      );
     });
   });
 
