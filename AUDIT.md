@@ -378,6 +378,18 @@ Décisions du 2 décembre 2026 : `SecondaryNutritionService` est conservé pour 
 
 Tests : core 2, models 8, domain 395, app 1. CI de la PR #1 : verte.
 
+### F3 : couche data locale (branche `feat/f3-data-drift`)
+
+| Commit | Contenu |
+|---|---|
+| `031227a` | Schéma Drift : 16 tables, jours civils en texte, enums par nom, colonnes de synchro (`updatedAt`, `deletedAt`, `version`), clés étrangères ; CI : tests data et vérification du code généré |
+| `4a47704` | `MealRepository` (révocation de la validation manuelle à l'ajout d'un repas, validation refusée si repas) ; **correctif** : horodatages stockés en ISO 8601, sinon relus en heure locale et le jour civil d'une pesée pouvait changer |
+| `2e3c25e` | `ProfileRepository` : profil, objectifs, verrou optimiste (`ConcurrentModificationException`) pour les marqueurs |
+| `dc7e6b9` | `MeasurementRepository`, `WeekPlanRepository` (séances multiples) |
+| `aac2b45` | `FoodRepository` (cache Open Food Facts, recherche insensible à la casse, code-barres), `RecipeRepository`, `TransitionRepository` |
+
+Tests data : 32 (base SQLite en mémoire). Toutes les suppressions sont logiques, pour être propagées par la future synchronisation.
+
 ### Reste à faire
 
-F3 (Drift) → F11 (Supabase) → F4–F10 → F12. Questions encore ouvertes : U5 (`NutritionGoalType`), U16 (statut stocké des transitions).
+F11 (Supabase) → F4–F10 → F12. Questions encore ouvertes : U5 (`NutritionGoalType`), U16 (statut stocké des transitions).
