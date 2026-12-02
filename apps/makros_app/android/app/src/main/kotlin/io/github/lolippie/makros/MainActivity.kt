@@ -1,4 +1,4 @@
-package com.example.makros_app
+package io.github.lolippie.makros
 
 import io.flutter.embedding.android.FlutterActivity
 

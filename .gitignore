@@ -1,3 +1,8 @@
 # Dart / Flutter
 .dart_tool/
 build/
+
+# Clés de signature Android : jamais versionnées
+*.jks
+*.keystore
+key.properties
