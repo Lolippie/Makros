@@ -37,8 +37,11 @@ class DailyNutritionGoalEvaluator {
         dayStatus,
         absolute: config.minimumFatToleranceGrams,
       ),
-      fiber: target.fiber > 0
-          ? _minimumStatus(consumed.fiber, target.fiber, dayStatus)
+      // null : fibres non suivies (cible absente ou nulle) ou consommation
+      // inconnue (au moins un aliment sans donnée de fibres). Jamais d'échec
+      // inventé à partir d'une donnée manquante.
+      fiber: (target.fiber ?? 0) > 0 && consumed.fiber != null
+          ? _minimumStatus(consumed.fiber!, target.fiber!, dayStatus)
           : null,
     );
     return (

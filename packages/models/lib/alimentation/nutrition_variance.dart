@@ -11,7 +11,9 @@ class NutritionVariance {
     protein: consumed.protein - target.protein,
     carbohydrates: consumed.carbohydrates - target.carbohydrates,
     fat: consumed.fat - target.fat,
-    fiber: consumed.fiber - target.fiber,
+    fiber: consumed.fiber == null || target.fiber == null
+        ? null
+        : consumed.fiber! - target.fiber!,
   );
 
   // L'atteinte des objectifs (fourchettes, minimums, jour en cours) est

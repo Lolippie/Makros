@@ -1389,4 +1389,89 @@ void main() {
       expect(result.targetSource, DailyNutritionTargetSource.fallback);
     });
   });
+
+  group('Fibres inconnues (décision du 2 décembre 2026)', () {
+    // Les autres macros tombent exactement sur la cible : seul le
+    // traitement des fibres décide du verdict.
+    List<DailyMeal> mealsWithFiber(double? secondFiber) => [
+      createMealWithMacros(
+        id: 'a',
+        macrosPer100g: const Macros(
+          calories: 1000,
+          protein: 65,
+          carbohydrates: 125,
+          fat: 30,
+          fiber: 5,
+        ),
+      ),
+      createMealWithMacros(
+        id: 'b',
+        macrosPer100g: Macros(
+          calories: 1000,
+          protein: 65,
+          carbohydrates: 125,
+          fat: 30,
+          fiber: secondFiber,
+        ),
+      ),
+    ];
+
+    test('un aliment sans fibres rend le total inconnu, sans échec', () {
+      final result = calculate(
+        meals: mealsWithFiber(null),
+        fallbackTarget: target,
+      );
+
+      expect(result.consumed.fiber, isNull);
+      expect(result.isFiberConsumptionUnknown, isTrue);
+      expect(result.goalStatuses!.fiber, isNull);
+      expect(result.achievement!.fiber, isNull);
+      expect(result.fiberProgress, isNull);
+      // Avant : 5 g comptés contre 30 g visés, donc journée « manquée ».
+      expect(result.allGoalsReached, isTrue);
+      expect(result.variance!.difference.fiber, isNull);
+    });
+
+    test('fibres toutes connues : objectif évalué normalement', () {
+      final result = calculate(
+        meals: mealsWithFiber(10),
+        fallbackTarget: target,
+      );
+
+      expect(result.consumed.fiber, 15);
+      expect(result.isFiberConsumptionUnknown, isFalse);
+      expect(result.goalStatuses!.fiber, NutritionGoalStatus.missed);
+      expect(result.allGoalsReached, isFalse);
+    });
+
+    test('cible sans fibres : fibres non suivies', () {
+      const noFiberTarget = Macros(
+        calories: 2000,
+        protein: 130,
+        carbohydrates: 250,
+        fat: 60,
+      );
+      final result = calculate(
+        meals: mealsWithFiber(null),
+        fallbackTarget: noFiberTarget,
+      );
+      expect(result.isFiberConsumptionUnknown, isFalse);
+      expect(result.allGoalsReached, isTrue);
+    });
+
+    test('somme et produit propagent l’inconnu', () {
+      const known = Macros(
+        calories: 1,
+        protein: 1,
+        carbohydrates: 1,
+        fat: 1,
+        fiber: 2,
+      );
+      const unknown = Macros(calories: 1, protein: 1, carbohydrates: 1, fat: 1);
+      expect((known + known).fiber, 4);
+      expect((known + unknown).fiber, isNull);
+      expect((unknown * 2).fiber, isNull);
+      expect((Macros.zero + known).fiber, 2);
+    });
+  });
 }
