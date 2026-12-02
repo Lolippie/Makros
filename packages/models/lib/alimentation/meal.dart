@@ -36,9 +36,6 @@ class Meal {
   bool get hasPreparation => steps.isNotEmpty;
 
   Macros get totalMacros {
-    return items.fold(
-      Macros.zero,
-      (total, item) => total + item.macros,
-    );
+    return items.fold(Macros.zero, (total, item) => total + item.macros);
   }
 }

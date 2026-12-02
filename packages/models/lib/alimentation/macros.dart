@@ -37,7 +37,9 @@ class Macros {
       protein: protein + other.protein,
       carbohydrates: carbohydrates + other.carbohydrates,
       fat: fat + other.fat,
-      fiber: fiber == null || other.fiber == null ? null : fiber! + other.fiber!,
+      fiber: fiber == null || other.fiber == null
+          ? null
+          : fiber! + other.fiber!,
     );
   }
 

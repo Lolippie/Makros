@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Même version que l'environnement de développement (Dart 3.13.7).
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.9
+          channel: stable
+          cache: true
+
+      - name: Dépendances du workspace
+        run: flutter pub get
+
+      - name: Format
+        run: |
+          dart format --output=none --set-exit-if-changed \
+            packages/core/lib packages/core/test \
+            packages/models/lib \
+            packages/domain/lib packages/domain/test \
+            apps/makros_app/lib apps/makros_app/test
+
+      - name: Analyse des packages Dart
+        run: |
+          for pkg in core models domain data; do
+            (cd packages/$pkg && dart analyze --fatal-infos)
+          done
+
+      - name: Tests des packages Dart
+        run: |
+          (cd packages/core && dart test)
+          (cd packages/domain && dart test)
+
+      - name: Analyse et tests de l'app
+        working-directory: apps/makros_app
+        run: |
+          flutter analyze
+          flutter test
