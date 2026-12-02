@@ -159,9 +159,10 @@ class NutritionPlanningService {
           0.0,
     );
 
-    // Audit 5 : le distributeur doit retourner 7 journées si réalisable.
-    if (distribution.isFeasible && distribution.days.length != 7) {
-      throw StateError('Un planning réalisable doit contenir sept journées.');
+    // Règle A2 : les journées insuffisantes restent visibles, donc le
+    // distributeur retourne toujours sept journées.
+    if (distribution.days.length != 7) {
+      throw StateError('Un planning doit contenir sept journées.');
     }
     if (!distribution.weeklyEnergyBudgetKcal.isFinite ||
         distribution.weeklyEnergyBudgetKcal <= 0) {

@@ -3,6 +3,7 @@ import 'package:makros_models/models.dart';
 import 'package:makros_nutrition/nutrition/config/nutrition_target_distribution_config.dart';
 import 'package:makros_nutrition/nutrition/nutrition_recommendation_service.dart';
 import 'package:makros_nutrition/nutrition/nutrition_target_distribution_service.dart';
+import 'package:makros_nutrition/nutrition/results/macro_calculation_result.dart';
 import 'package:makros_nutrition/nutrition/results/nutrition_target_distribution_result.dart';
 
 void main() {
@@ -105,7 +106,9 @@ void main() {
         expect(
           day.caloriesKcal,
           closeTo(
-            day.proteinGrams * 4 + day.fatGrams * 9 + day.carbohydrateGrams * 4,
+            day.proteinGrams! * 4 +
+                day.fatGrams! * 9 +
+                day.carbohydrateGrams! * 4,
             1e-8,
           ),
         );
@@ -168,11 +171,19 @@ void main() {
     test('calories insuffisantes signalées sans macros négatives', () {
       final result = distribute(calories: 500);
       expect(result.isFeasible, isFalse);
-      expect(result.days, isEmpty);
+      // A2 : les sept journées restent visibles, en invalid et sans grammes.
+      expect(result.days, hasLength(7));
+      for (final day in result.days) {
+        expect(day.macroStatus, MacroCalculationStatus.invalid);
+        expect(day.targetMacros, isNull);
+        expect(day.proteinGrams, isNull);
+        expect(day.caloriesKcal, 500);
+      }
       expect(
         result.issues,
         contains(NutritionDistributionIssue.insufficientCaloriesForMacros),
       );
+      expect(result.weeklyProteinGrams, isNull);
     });
     test('valeurs sportives invalides rejetées', () {
       expect(
@@ -217,10 +228,17 @@ void main() {
         exercise: (_) => 7000.0,
       );
       expect(result.isFeasible, isFalse);
-      expect(result.days, isEmpty);
+      // A2 : des journées déjà insuffisantes perdraient des calories, donc la
+      // redistribution sportive de la semaine est neutralisée.
+      expect(result.days, hasLength(7));
+      expect(result.exerciseRedistributionScale, 0);
+      expect(result.days.every((d) => d.caloriesKcal == 1000), isTrue);
       expect(
         result.issues,
-        contains(NutritionDistributionIssue.insufficientCaloriesForMacros),
+        containsAll([
+          NutritionDistributionIssue.insufficientCaloriesForMacros,
+          NutritionDistributionIssue.exerciseRedistributionLimited,
+        ]),
       );
     });
 
@@ -235,7 +253,7 @@ void main() {
         result.weeklyCaloriesKcal,
         closeTo(result.weeklyEnergyBudgetKcal, 1e-7),
       );
-      expect(result.days.every((d) => d.carbohydrateGrams >= 0), isTrue);
+      expect(result.days.every((d) => d.carbohydrateGrams! >= 0), isTrue);
     });
 
     test('débordement des grammes fixes rejeté', () {
@@ -291,19 +309,19 @@ void main() {
         closeTo(noCycle.weeklyCaloriesKcal, 1e-7),
       );
       expect(
-        cycled.days[0].carbohydrateGrams,
-        greaterThan(noCycle.days[0].carbohydrateGrams),
+        cycled.days[0].carbohydrateGrams!,
+        greaterThan(noCycle.days[0].carbohydrateGrams!),
       );
       expect(
-        cycled.days[1].carbohydrateGrams,
-        lessThan(noCycle.days[1].carbohydrateGrams),
+        cycled.days[1].carbohydrateGrams!,
+        lessThan(noCycle.days[1].carbohydrateGrams!),
       );
       for (var i = 0; i < 7; i++) {
         final d = cycled.days[i];
         expect(
           d.caloriesKcal,
           closeTo(
-            4 * d.proteinGrams + 9 * d.fatGrams + 4 * d.carbohydrateGrams,
+            4 * d.proteinGrams! + 9 * d.fatGrams! + 4 * d.carbohydrateGrams!,
             1e-7,
           ),
         );
@@ -349,8 +367,127 @@ void main() {
         calories: 1000.0,
       );
       expect(result.isFeasible, isFalse);
-      expect(result.days, isEmpty);
+      expect(result.days, hasLength(7));
+      expect(result.days.every((d) => d.caloriesKcal > 0), isTrue);
       expect(result.weeklyEnergyBudgetKcal, closeTo(7000.0, 1e-7));
+      expect(result.weeklyCaloriesKcal, closeTo(7000.0, 1e-7));
+    });
+  });
+
+  group('Règle A2', () {
+    // Maintenance, 70 kg : 1,8 g/kg de protéines et 0,9 g/kg de lipides,
+    // soit 4 × 126 + 9 × 63 = 1071 kcal fixes.
+    const fixedCalories = 1071.0;
+
+    test('une journée faisable ne devient jamais insuffisante', () {
+      final result = distribute(
+        days: [planned(monday)],
+        exercise: (_) => 14000.0,
+      );
+      // Sans limite, les jours de repos tomberaient à 200 kcal.
+      expect(result.isFeasible, isTrue);
+      expect(result.exerciseRedistributionScale, closeTo(1129 / 2000, 1e-12));
+      expect(
+        result.issues,
+        contains(NutritionDistributionIssue.exerciseRedistributionLimited),
+      );
+      for (var i = 1; i < 7; i++) {
+        expect(result.days[i].caloriesKcal, closeTo(fixedCalories, 1e-9));
+        expect(result.days[i].carbohydrateGrams, greaterThanOrEqualTo(0));
+      }
+      expect(result.weeklyCaloriesKcal, closeTo(7 * 2200.0, 1e-7));
+    });
+
+    test('jour insuffisant visible, les autres jours intacts', () {
+      final wednesday = monday.add(const Duration(days: 2));
+      final result = distribute(
+        caloriesForDate: (d) => d == wednesday ? 900.0 : 2200.0,
+      );
+      expect(result.days, hasLength(7));
+      expect(result.isFeasible, isFalse);
+      expect(result.invalidDays.map((d) => d.date), [wednesday]);
+      final invalid = result.days[2];
+      expect(invalid.caloriesKcal, 900);
+      expect(invalid.referenceCaloriesKcal, 900);
+      expect(invalid.targetMacros, isNull);
+      expect(invalid.issues, [
+        NutritionDistributionIssue.insufficientCaloriesForMacros,
+      ]);
+      for (final day in result.days.where((d) => d.isFeasible)) {
+        expect(day.caloriesKcal, closeTo(2200.0, 1e-9));
+        expect(day.targetMacros, isNotNull);
+      }
+    });
+
+    test('jour insuffisant actif : il peut gagner, jamais perdre', () {
+      final result = distribute(
+        days: [planned(monday)],
+        exercise: (_) => 700.0,
+        caloriesForDate: (d) => d == monday ? 900.0 : 2200.0,
+        preferences: const MacroDistributionPreferences(
+          carbCyclingAmplitudePercentage: 0,
+        ),
+      );
+      expect(result.exerciseRedistributionScale, 1);
+      expect(result.days[0].caloriesKcal, closeTo(1500.0, 1e-9));
+      expect(result.days[0].isFeasible, isTrue);
+      expect(result.weeklyCaloriesKcal, closeTo(900.0 + 6 * 2200.0, 1e-7));
+    });
+
+    test('jour insuffisant au repos : aucune redistribution', () {
+      final tuesday = monday.add(const Duration(days: 1));
+      final result = distribute(
+        days: [planned(monday)],
+        exercise: (_) => 700.0,
+        caloriesForDate: (d) => d == tuesday ? 900.0 : 2200.0,
+      );
+      expect(result.exerciseRedistributionScale, 0);
+      expect(result.days[1].caloriesKcal, 900);
+      expect(result.days[1].macroStatus, MacroCalculationStatus.invalid);
+      expect(
+        result.issues,
+        containsAll([
+          NutritionDistributionIssue.exerciseRedistributionLimited,
+          NutritionDistributionIssue.carbCyclingAmplitudeLimited,
+        ]),
+      );
+      for (final day in result.days) {
+        expect(day.caloriesKcal, closeTo(day.referenceCaloriesKcal, 1e-9));
+      }
+    });
+
+    test('targetMacros prêt pour le bilan journalier', () {
+      final day = distribute().days.first;
+      final macros = day.targetMacros!;
+      expect(macros.calories, day.caloriesKcal);
+      expect(macros.protein, day.proteinGrams);
+      expect(macros.carbohydrates, day.carbohydrateGrams);
+      expect(macros.fat, day.fatGrams);
+      expect(day.macroStatus, isNot(MacroCalculationStatus.invalid));
+    });
+
+    test('contrat statut / grammes vérifié à la construction', () {
+      DailyNutritionTarget build(
+        MacroCalculationStatus status, {
+        double? protein,
+      }) => DailyNutritionTarget(
+        date: monday,
+        hasActivity: false,
+        exerciseCaloriesKcal: 0,
+        referenceCaloriesKcal: 2000,
+        caloriesKcal: 2000,
+        macroStatus: status,
+        proteinGrams: protein,
+        fatGrams: protein,
+        carbohydrateGrams: protein,
+        issues: const [],
+      );
+      expect(
+        () => build(MacroCalculationStatus.invalid, protein: 100),
+        throwsArgumentError,
+      );
+      expect(() => build(MacroCalculationStatus.valid), throwsArgumentError);
+      expect(() => build(MacroCalculationStatus.invalid), returnsNormally);
     });
 
     test('débordement du calcul des calories fixes avec grammes finis', () {
