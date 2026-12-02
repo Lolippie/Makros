@@ -210,7 +210,13 @@ void main() {
           ),
         );
         expect(result.isFeasible, isFalse);
-        expect(result.days, isEmpty);
+        // A2 : les journées insuffisantes restent visibles, sans grammes.
+        expect(result.days, hasLength(7));
+        expect(result.days.every((d) => d.targetMacros == null), isTrue);
+        expect(
+          result.weeklyEnergyBudgetKcal,
+          closeTo(7 * result.calculation.targetCaloriesKcal, 1e-7),
+        );
         expect(
           result.distribution.issues,
           contains(NutritionDistributionIssue.insufficientCaloriesForMacros),

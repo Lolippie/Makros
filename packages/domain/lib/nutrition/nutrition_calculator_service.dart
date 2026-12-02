@@ -233,7 +233,6 @@ class NutritionCalculatorService {
     );
   }
 
-
   void _validateConfig() => config.validate();
 
   void _validateAdjustment(double value, double maximum, String label) {
