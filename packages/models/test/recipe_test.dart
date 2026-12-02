@@ -19,7 +19,7 @@ void main() {
     id: 'r1',
     userId: 'u1',
     name: 'Bol de riz',
-    ingredients: [MealItem(id: 'i1', food: rice, quantity: 200)],
+    ingredients: [MealItem.fromFood(id: 'i1', food: rice, quantity: 200)],
     servings: servings,
     createdAt: now,
     updatedAt: now,

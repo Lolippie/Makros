@@ -258,15 +258,18 @@ class DailyNutritionService {
           item.id,
         );
       }
-      if (item.food.id.trim().isEmpty ||
+      // Unité incompatible (ex. ml pour un aliment « pour 100 g », portion
+      // sans taille) : aucune conversion n'est inventée.
+      if (item.foodId.trim().isEmpty ||
           !item.quantity.isFinite ||
-          item.quantity <= 0) {
+          item.quantity <= 0 ||
+          !item.hasCompatibleUnit) {
         throw DailyNutritionException(
           DailyNutritionErrorCode.invalidMealItem,
           item.id,
         );
       }
-      validateNutritionMacros(item.food.macros, item.food.id);
+      validateNutritionMacros(item.macrosPer100, item.foodId);
       validateNutritionMacros(item.macros, item.id);
     }
   }
