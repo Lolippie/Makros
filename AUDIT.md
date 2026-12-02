@@ -369,6 +369,15 @@ Hypothèses : décisions déjà prises (hors ligne d'abord avec Drift + Supabase
 
 Tests : core 2, models 6, domain 390, app 1. Le build Web passe en local. **Le build APK n'a pas pu être vérifié en local** : le JDK d'Android Studio est incomplet (`jbr/lib/tzdb.dat` manquant). La CI utilise son propre JDK.
 
+| `d3595b6` | CI | Format oublié sur un fichier, détecté par la première CI de la PR #1 ; CI verte ensuite |
+| `9bdd4f3` | F2 | `NutritionPlanningResult.dailyInputFor` (U10) + test de bout en bout |
+| `4fd333b` | Nettoyage | U8 `UserStatistics`, U18 fichier vide, U13 enums jamais émis supprimés (validé) |
+| `f68b6e4` | F1d | `WeekPlan` (semaine de journées actives ou non) + `planWeekPlan` ; U9 tranché : `weekPlanId` conservé |
+
+Décisions du 2 décembre 2026 : `SecondaryNutritionService` est conservé pour plus tard (colonnes nullables sucres, sel, AG saturés dans le schéma) ; le Web lit **directement Supabase** (pas de base locale dans le navigateur).
+
+Tests : core 2, models 8, domain 395, app 1. CI de la PR #1 : verte.
+
 ### Reste à faire
 
-F2 → F3 → F11 → F4–F10 → F12, plus les questions ouvertes U8, U9, U13, U15, U16, U18.
+F3 (Drift) → F11 (Supabase) → F4–F10 → F12. Questions encore ouvertes : U5 (`NutritionGoalType`), U16 (statut stocké des transitions).
