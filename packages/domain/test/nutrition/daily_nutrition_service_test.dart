@@ -22,12 +22,12 @@ void main() {
     fiber: 30,
   );
 
-  DailyMeal createMeal({
+  Meal createMeal({
     String id = 'meal-1',
     String userId = 'user-1',
     DateTime? mealDate,
   }) {
-    return DailyMeal(
+    return Meal(
       id: id,
       userId: userId,
       date: mealDate ?? date,
@@ -38,7 +38,7 @@ void main() {
     );
   }
 
-  DailyMeal createMealWithMacros({
+  Meal createMealWithMacros({
     required Macros macrosPer100g,
     double quantity = 100,
     String id = 'meal-1',
@@ -47,7 +47,7 @@ void main() {
   }) {
     final food = Food(id: 'food-$id', name: 'Test food', macros: macrosPer100g);
 
-    return DailyMeal(
+    return Meal(
       id: id,
       userId: userId,
       date: mealDate ?? date,
@@ -72,7 +72,7 @@ void main() {
   }
 
   DailyNutritionResult calculate({
-    List<DailyMeal> meals = const [],
+    List<Meal> meals = const [],
     PlannedActiveDay? plannedDay,
     Macros? fallbackTarget,
     String userId = 'user-1',
@@ -789,7 +789,7 @@ void main() {
           fat: 5,
         ),
       );
-      final meal = DailyMeal(
+      final meal = Meal(
         id: 'mixed-meal',
         userId: 'user-1',
         date: date,
@@ -1393,7 +1393,7 @@ void main() {
   group('Fibres inconnues (décision du 2 décembre 2026)', () {
     // Les autres macros tombent exactement sur la cible : seul le
     // traitement des fibres décide du verdict.
-    List<DailyMeal> mealsWithFiber(double? secondFiber) => [
+    List<Meal> mealsWithFiber(double? secondFiber) => [
       createMealWithMacros(
         id: 'a',
         macrosPer100g: const Macros(
