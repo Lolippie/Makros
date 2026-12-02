@@ -1,6 +1,7 @@
 import 'package:makros_models/models.dart';
 import 'package:makros_nutrition/nutrition/macro_calculator_service.dart';
 import 'package:makros_nutrition/nutrition/config/macro_calculation_config.dart';
+import 'package:makros_nutrition/nutrition/config/nutrition_target_distribution_config.dart';
 import 'package:makros_nutrition/nutrition/results/macro_calculation_result.dart';
 import 'package:test/test.dart';
 
@@ -120,6 +121,28 @@ void main() {
       expect(result.status, MacroCalculationStatus.warning);
       expect(result.macros, isNotNull);
       expect(result.macros!.carbohydrates, 0);
+    });
+
+    test('mêmes coefficients que la distribution hebdomadaire', () {
+      const recommendations = NutritionTargetDistributionConfig();
+      for (final (goal, recommendation) in [
+        (GoalType.cut, recommendations.cut),
+        (GoalType.maintenance, recommendations.maintenance),
+        (GoalType.bulk, recommendations.bulk),
+      ]) {
+        final result = service.calculate(
+          weightKg: 80,
+          targetCalories: 3000,
+          goalType: goal,
+        );
+        expect(result.proteinPerKg, recommendation.proteinGramsPerKg);
+        expect(result.fatPerKg, recommendation.fatGramsPerKg);
+      }
+      // Décision du 2 décembre 2026 : 1,0 g/kg de lipides en bulk.
+      expect(
+        service.calculateMinimumCalories(weightKg: 80, goalType: GoalType.bulk),
+        closeTo(80 * 1.8 * 4 + 80 * 1.0 * 9, 1e-9),
+      );
     });
   });
 }

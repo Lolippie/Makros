@@ -119,22 +119,14 @@ class MacroCalculatorService {
   /// Cette méthode centralise la configuration afin que
   /// tous les calculs utilisent les mêmes coefficients.
   ({double proteinPerKg, double fatPerKg}) _getCoefficients(GoalType goalType) {
-    final double proteinPerKg;
-    final double fatPerKg;
-
-    switch (goalType) {
-      case GoalType.cut:
-        proteinPerKg = config.cutProteinPerKg;
-        fatPerKg = config.cutFatPerKg;
-
-      case GoalType.maintenance:
-        proteinPerKg = config.maintenanceProteinPerKg;
-        fatPerKg = config.maintenanceFatPerKg;
-
-      case GoalType.bulk:
-        proteinPerKg = config.bulkProteinPerKg;
-        fatPerKg = config.bulkFatPerKg;
-    }
+    config.recommendations.validate();
+    final recommendation = switch (goalType) {
+      GoalType.cut => config.recommendations.cut,
+      GoalType.maintenance => config.recommendations.maintenance,
+      GoalType.bulk => config.recommendations.bulk,
+    };
+    final proteinPerKg = recommendation.proteinGramsPerKg;
+    final fatPerKg = recommendation.fatGramsPerKg;
 
     _validatePositive(proteinPerKg, 'Le coefficient de protéines');
 
