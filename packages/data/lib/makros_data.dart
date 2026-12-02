@@ -12,6 +12,7 @@ export 'src/repositories/recipe_repository.dart';
 export 'src/repositories/transition_repository.dart';
 export 'src/sync/in_memory_remote_store.dart';
 export 'src/sync/remote_store.dart';
+export 'src/sync/supabase_remote_store.dart';
 export 'src/sync/sync_engine.dart';
 export 'src/repositories/week_plan_repository.dart';
 export 'src/repositories/repository_support.dart'
