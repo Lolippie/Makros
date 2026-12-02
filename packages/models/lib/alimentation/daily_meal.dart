@@ -31,7 +31,7 @@ class DailyMeal {
 
   Macros get totalMacros {
     return items.fold(
-      const Macros(calories: 0, protein: 0, carbohydrates: 0, fat: 0),
+      Macros.zero,
       (total, item) => total + item.macros,
     );
   }
