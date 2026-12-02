@@ -14,14 +14,6 @@ class NutritionVariance {
     fiber: consumed.fiber - target.fiber,
   );
 
-  bool get caloriesReached => consumed.calories >= target.calories;
-
-  bool get proteinReached => consumed.protein >= target.protein;
-
-  bool get carbohydratesReached =>
-      consumed.carbohydrates >= target.carbohydrates;
-
-  bool get fatReached => consumed.fat >= target.fat;
-
-  bool get fiberReached => consumed.fiber >= target.fiber;
+  // L'atteinte des objectifs (fourchettes, minimums, jour en cours) est
+  // évaluée par DailyNutritionGoalEvaluator, pas par une comparaison « ≥ ».
 }

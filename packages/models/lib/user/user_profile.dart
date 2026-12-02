@@ -37,19 +37,8 @@ class UserProfile {
     required this.activityLevel,
   });
 
-  // Âge calculé automatiquement
-  int get age {
-    final now = DateTime.now();
-
-    int result = now.year - birthDate.year;
-
-    if (now.month < birthDate.month ||
-        (now.month == birthDate.month && now.day < birthDate.day)) {
-      result--;
-    }
-
-    return result;
-  }
+  // L'âge n'est pas exposé ici : il dépend de la date d'analyse, que
+  // NutritionCalculatorService reçoit explicitement (pas d'horloge implicite).
 
   // Nom complet
   String get fullName {

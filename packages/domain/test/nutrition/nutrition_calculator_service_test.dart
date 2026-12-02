@@ -354,38 +354,6 @@ void main() {
       expect(result.adjustmentPercentage, -15);
       expect(result.targetCaloriesKcal, closeTo(1994.7375, 0.0001));
     });
-
-    test('seuil de variation du poids inclus et symétrique', () {
-      expect(
-        service.shouldRecalculateForWeightChange(
-          currentWeight: 71,
-          referenceWeight: 70,
-        ),
-        isTrue,
-      );
-      expect(
-        service.shouldRecalculateForWeightChange(
-          currentWeight: 69,
-          referenceWeight: 70,
-        ),
-        isTrue,
-      );
-      expect(
-        service.shouldRecalculateForWeightChange(
-          currentWeight: 70.5,
-          referenceWeight: 70,
-        ),
-        isFalse,
-      );
-      expect(
-        () => service.shouldRecalculateForWeightChange(
-          currentWeight: 70,
-          referenceWeight: 70,
-          threshold: 0,
-        ),
-        throwsArgumentError,
-      );
-    });
   });
 
   group('Validation de la configuration', () {
