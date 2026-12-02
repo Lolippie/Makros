@@ -26,10 +26,10 @@ export 'alimentation/daily_nutrition_validation.dart';
 export 'sport/planned_active_day.dart';
 export 'sport/sport_type.dart';
 
-// Recepie
-export 'recepie/recepie_step.dart';
+// Recipe
+export 'recipe/recipe_step.dart';
 
 //shopping
 export 'shopping/shopping_item.dart';
 export 'shopping/shopping_list.dart';
-export 'shopping/shopping_item_statut.dart';
+export 'shopping/shopping_item_status.dart';
