@@ -1,4 +1,4 @@
-import '../recepie/recepie_step.dart';
+import '../recipe/recipe_step.dart';
 import 'macros.dart';
 import 'meal_item.dart';
 

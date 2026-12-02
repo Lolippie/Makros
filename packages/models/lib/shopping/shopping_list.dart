@@ -1,5 +1,5 @@
 import 'shopping_item.dart';
-import 'shopping_item_statut.dart';
+import 'shopping_item_status.dart';
 
 class ShoppingList {
   final String id;
