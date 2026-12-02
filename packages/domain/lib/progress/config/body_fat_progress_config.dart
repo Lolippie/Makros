@@ -1,4 +1,3 @@
-
 /// Paramètres du calcul de tendance de masse grasse.
 class BodyFatProgressConfig {
   final int trendWindowDays;
@@ -21,8 +20,8 @@ class BodyFatProgressConfig {
     this.stableThresholdPercentagePoints = 0.5,
     this.goalTolerancePercentagePoints = 1.0,
     this.comparisonEpsilonPercentagePoints = 1e-9,
-    this.minimumPlausibleBodyFatPercentage = 1.0,
-    this.maximumPlausibleBodyFatPercentage = 75.0,
+    this.minimumPlausibleBodyFatPercentage = 3.0,
+    this.maximumPlausibleBodyFatPercentage = 60.0,
   });
 
   void validate() {
@@ -45,8 +44,7 @@ class BodyFatProgressConfig {
 
     if (minimumMeasurementSpanDays < 0 ||
         minimumMeasurementSpanDays >= trendWindowDays ||
-        (minimumMeasurementDays == 1 &&
-            minimumMeasurementSpanDays != 0)) {
+        (minimumMeasurementDays == 1 && minimumMeasurementSpanDays != 0)) {
       throw ArgumentError.value(
         minimumMeasurementSpanDays,
         'minimumMeasurementSpanDays',
@@ -76,15 +74,9 @@ class BodyFatProgressConfig {
       );
     }
 
-    _check(
-      stableThresholdPercentagePoints,
-      'stableThresholdPercentagePoints',
-    );
+    _check(stableThresholdPercentagePoints, 'stableThresholdPercentagePoints');
 
-    _check(
-      goalTolerancePercentagePoints,
-      'goalTolerancePercentagePoints',
-    );
+    _check(goalTolerancePercentagePoints, 'goalTolerancePercentagePoints');
 
     _check(
       comparisonEpsilonPercentagePoints,

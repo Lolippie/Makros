@@ -14,22 +14,25 @@ export 'alimentation/food.dart';
 export 'alimentation/macros.dart';
 export 'alimentation/meal.dart';
 export 'alimentation/meal_item.dart';
+export 'alimentation/quantity_unit.dart';
 export 'alimentation/meal_type.dart';
 export 'alimentation/food_category.dart';
 export 'alimentation/nutritional_category.dart';
 export 'alimentation/nutrition_variance.dart';
 export 'alimentation/nutrition_transition.dart';
 export 'alimentation/secondary_nutrients.dart';
-export 'alimentation/daily_meal.dart';
+
 export 'alimentation/daily_nutrition_validation.dart';
 // Sport
 export 'sport/planned_active_day.dart';
 export 'sport/sport_type.dart';
+export 'sport/week_plan.dart';
 
-// Recepie
-export 'recepie/recepie_step.dart';
+// Recipe
+export 'recipe/recipe.dart';
+export 'recipe/recipe_step.dart';
 
 //shopping
 export 'shopping/shopping_item.dart';
 export 'shopping/shopping_list.dart';
-export 'shopping/shopping_item_statut.dart';
+export 'shopping/shopping_item_status.dart';

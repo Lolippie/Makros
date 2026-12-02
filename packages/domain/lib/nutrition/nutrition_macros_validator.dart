@@ -8,7 +8,8 @@ void validateNutritionMacros(Macros macros, String context) {
     macros.protein,
     macros.carbohydrates,
     macros.fat,
-    macros.fiber,
+    // Fibres inconnues (null) : donnée absente, pas une valeur invalide.
+    if (macros.fiber != null) macros.fiber!,
   ];
   if (values.any((value) => !value.isFinite || value < 0)) {
     throw DailyNutritionException(

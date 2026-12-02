@@ -1,3 +1,5 @@
+import 'package:makros_core/makros_core.dart';
+
 import '../common/field_update.dart';
 import '../common/measurement_method_normalizer.dart';
 import 'user_goal_validation.dart';
@@ -44,13 +46,10 @@ class UserGoal {
     this.calorieAdjustmentPercentage,
   });
 
-  static DateTime _civilDay(DateTime value) =>
-      DateTime.utc(value.year, value.month, value.day);
-
   bool _withinPeriod(DateTime value) {
-    final day = _civilDay(value);
-    return !day.isBefore(_civilDay(startDate)) &&
-        (endDate == null || !day.isAfter(_civilDay(endDate!)));
+    final day = civilDay(value);
+    return !day.isBefore(civilDay(startDate)) &&
+        (endDate == null || !day.isAfter(civilDay(endDate!)));
   }
 
   /// Diagnostic sans exception pour les anciennes lignes de base.
@@ -93,7 +92,7 @@ class UserGoal {
         targetBodyFatPercentageAchievedAt != null) {
       issues.add(UserGoalValidationIssue.bodyFatDateWithoutAchievement);
     }
-    if (endDate != null && _civilDay(endDate!).isBefore(_civilDay(startDate))) {
+    if (endDate != null && civilDay(endDate!).isBefore(civilDay(startDate))) {
       issues.add(UserGoalValidationIssue.endBeforeStart);
     }
     if (targetWeightAchievedAt != null &&
@@ -129,10 +128,14 @@ class UserGoal {
     final markWeight = weight && !targetWeightAchieved;
     final markBodyFat = bodyFat && !targetBodyFatPercentageAchieved;
     if (!markWeight && !markBodyFat) return this;
-    final relevantIssues = validationIssues.where((issue) =>
-        issue.affectsIdentityOrPeriod ||
-        (markWeight && issue.affectsWeight) ||
-        (markBodyFat && issue.affectsBodyFat)).toList();
+    final relevantIssues = validationIssues
+        .where(
+          (issue) =>
+              issue.affectsIdentityOrPeriod ||
+              (markWeight && issue.affectsWeight) ||
+              (markBodyFat && issue.affectsBodyFat),
+        )
+        .toList();
     if (relevantIssues.isNotEmpty) {
       throw UserGoalValidationException(relevantIssues);
     }
@@ -142,7 +145,7 @@ class UserGoal {
     if (markBodyFat && targetBodyFatPercentage == null) {
       throw StateError('Impossible de marquer une masse grasse cible absente.');
     }
-    final achievementDay = _civilDay(achievedAt);
+    final achievementDay = civilDay(achievedAt);
     if (!_withinPeriod(achievementDay)) {
       throw ArgumentError.value(
         achievedAt,
@@ -161,10 +164,14 @@ class UserGoal {
           ? SetField<DateTime?>(achievementDay)
           : const KeepField<DateTime?>(),
     );
-    final resultIssues = result.validationIssues.where((issue) =>
-        issue.affectsIdentityOrPeriod ||
-        (markWeight && issue.affectsWeight) ||
-        (markBodyFat && issue.affectsBodyFat)).toList();
+    final resultIssues = result.validationIssues
+        .where(
+          (issue) =>
+              issue.affectsIdentityOrPeriod ||
+              (markWeight && issue.affectsWeight) ||
+              (markBodyFat && issue.affectsBodyFat),
+        )
+        .toList();
     if (resultIssues.isNotEmpty) {
       throw UserGoalValidationException(resultIssues);
     }
@@ -300,7 +307,7 @@ class UserGoal {
     if (this.endDate != null) {
       throw StateError('Cet objectif est déjà clôturé.');
     }
-    final result = copyWith(endDate: SetField<DateTime?>(_civilDay(endDate)));
+    final result = copyWith(endDate: SetField<DateTime?>(civilDay(endDate)));
     result.validate();
     return result;
   }

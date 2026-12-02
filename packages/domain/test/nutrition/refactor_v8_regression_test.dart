@@ -1,3 +1,4 @@
+import 'package:makros_core/makros_core.dart';
 import 'package:makros_models/models.dart';
 import 'package:makros_nutrition/nutrition/config/daily_nutrition_config.dart';
 import 'package:makros_nutrition/nutrition/daily_nutrition_day_status.dart';
@@ -16,7 +17,7 @@ void main() {
     fiber: 0,
   );
   test('dates civiles et statuts partagés', () {
-    expect(calendarDay(DateTime(2026, 11, 5, 23)), DateTime.utc(2026, 11, 5));
+    expect(civilDay(DateTime(2026, 11, 5, 23)), DateTime.utc(2026, 11, 5));
     expect(
       dayStatusFor(DateTime(2026, 11, 4), DateTime(2026, 11, 5)),
       DailyNutritionDayStatus.completed,

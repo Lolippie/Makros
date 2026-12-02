@@ -1,24 +1,16 @@
+import 'nutrition_target_distribution_config.dart';
+
 class MacroCalculationConfig {
-  final double cutProteinPerKg;
-  final double cutFatPerKg;
+  /// Coefficients protéines / lipides par objectif. Source unique, partagée
+  /// avec la distribution hebdomadaire (NutritionTargetDistributionService),
+  /// pour que le minimum calorique et les cibles planifiées concordent.
+  final NutritionTargetDistributionConfig recommendations;
   final double carbohydrateWarningPerKg;
   final double calorieTolerance;
 
-  final double maintenanceProteinPerKg;
-  final double maintenanceFatPerKg;
-
-  final double bulkProteinPerKg;
-  final double bulkFatPerKg;
-
   const MacroCalculationConfig({
+    this.recommendations = const NutritionTargetDistributionConfig(),
     this.calorieTolerance = 0.001,
-
-    this.cutProteinPerKg = 2.0,
-    this.cutFatPerKg = 0.8,
     this.carbohydrateWarningPerKg = 1.0,
-    this.maintenanceProteinPerKg = 1.8,
-    this.maintenanceFatPerKg = 0.9,
-    this.bulkProteinPerKg = 1.8,
-    this.bulkFatPerKg = 0.9,
   });
 }

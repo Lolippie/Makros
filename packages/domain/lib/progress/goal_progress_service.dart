@@ -84,6 +84,14 @@ class GoalProgressService {
       );
     }
     final withinTolerance = difference.abs() <= tolerance + epsilon;
+    // Décision du 2 décembre 2026 : la tolérance sert seulement à
+    // l'affichage (« proche »). L'atteinte, qui peut poser le marqueur
+    // historique, exige la cible atteinte ou dépassée dans le sens de la phase.
+    final strictlyReached = switch (goalType) {
+      GoalType.cut => difference <= epsilon,
+      GoalType.bulk => difference >= -epsilon,
+      GoalType.maintenance => withinTolerance,
+    };
     final exceeded =
         !withinTolerance &&
         (switch (goalType) {
@@ -93,8 +101,10 @@ class GoalProgressService {
         });
     return GoalProgressResult(
       goalId: goalId,
-      weightGoalState: withinTolerance || exceeded
+      weightGoalState: strictlyReached
           ? WeightGoalState.reached
+          : withinTolerance
+          ? WeightGoalState.near
           : WeightGoalState.notReached,
       hasExceededWeightTarget: exceeded,
     );

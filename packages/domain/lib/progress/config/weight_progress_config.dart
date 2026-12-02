@@ -6,6 +6,9 @@ class WeightProgressConfig {
   final int minimumMeasurementSpanDays;
   final int maxDaysSinceLastMeasurement;
   final double stableThresholdKg;
+
+  /// Tolérance d'affichage « proche de la cible ». Ne pose jamais le
+  /// marqueur historique (décision du 2 décembre 2026).
   final double goalToleranceKg;
   final double comparisonEpsilonKg;
 
@@ -24,7 +27,7 @@ class WeightProgressConfig {
     this.minimumMeasurementSpanDays = 2,
     this.maxDaysSinceLastMeasurement = 3,
     this.stableThresholdKg = 0.2,
-    this.goalToleranceKg = 0.1,
+    this.goalToleranceKg = 1.0,
     this.comparisonEpsilonKg = 1e-9,
     this.minimumCenterSpacingFraction = 0.5,
     this.minimumPlausibleWeightKg,

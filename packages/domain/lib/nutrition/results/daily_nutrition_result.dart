@@ -86,8 +86,16 @@ class DailyNutritionResult {
   bool get hasInvalidPlanning => macroStatus == MacroCalculationStatus.invalid;
   bool get hasPlanningWarning => macroStatus == MacroCalculationStatus.warning;
 
+  /// Fibres suivies (cible > 0) mais consommation inconnue : au moins un
+  /// aliment du jour n'a pas de donnée de fibres.
+  bool get isFiberConsumptionUnknown =>
+      hasKnownConsumption && _tracksFiber && consumed.fiber == null;
+
+  bool get _tracksFiber => (target?.fiber ?? 0) > 0;
+
   /// `null` : résultat encore indécidable ou absence de cible.
-  /// Les fibres sont ignorées seulement si leur cible est absente (<= 0).
+  /// Les fibres sont ignorées si leur cible est absente (<= 0) ou si la
+  /// consommation de fibres est inconnue.
   bool? get allGoalsReached {
     // Une validation manuelle clôture la saisie, sans verdict nutritionnel.
     if (isManuallyValidated) return null;
@@ -95,7 +103,7 @@ class DailyNutritionResult {
     final a = achievement;
     if (a == null) return null;
     final values = [a.calories, a.protein, a.carbohydrates, a.fat];
-    if (target != null && target!.fiber > 0) values.add(a.fiber);
+    if (_tracksFiber && consumed.fiber != null) values.add(a.fiber);
     if (values.any((value) => value == false)) return false;
     if (values.any((value) => value == null)) return null;
     return true;
@@ -109,8 +117,8 @@ class DailyNutritionResult {
   double? get fatProgress => _progress(consumed.fat, target?.fat);
   double? get fiberProgress => _progress(consumed.fiber, target?.fiber);
 
-  double? _progress(double value, double? goal) =>
-      !hasKnownConsumption || goal == null || goal <= 0
+  double? _progress(double? value, double? goal) =>
+      !hasKnownConsumption || value == null || goal == null || goal <= 0
       ? null
       : value / goal * 100;
 }
