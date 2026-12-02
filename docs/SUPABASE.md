@@ -40,7 +40,7 @@ Vérification : dans *Table Editor*, chaque table affiche « RLS enabled ».
 
 ## 4. Configurer l'app
 
-L'app lit sa configuration au build. Aucune clé n'est écrite dans le code :
+L'app lit sa configuration au build. Aucune clé n'est écrite dans le code. En local, copier `apps/makros_app/config/supabase.example.json` en `config/supabase.json` (ignoré par Git), le remplir, puis lancer `flutter run --dart-define-from-file=config/supabase.json`. Équivalent explicite :
 
 ```bash
 flutter run \
