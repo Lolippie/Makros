@@ -2,12 +2,7 @@ import 'package:makros_models/models.dart';
 
 enum MacroCalculationStatus { valid, warning, invalid }
 
-enum MacroCalculationIssue {
-  insufficientCalories,
-  lowCarbohydrates,
-  lowFat,
-  lowProtein,
-}
+enum MacroCalculationIssue { insufficientCalories, lowCarbohydrates }
 
 class MacroCalculationResult {
   final Macros? macros;
