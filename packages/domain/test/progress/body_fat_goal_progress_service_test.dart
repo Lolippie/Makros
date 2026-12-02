@@ -1,5 +1,6 @@
 import 'package:makros_models/models.dart';
 import 'package:makros_nutrition/progress/body_fat_goal_progress_service.dart';
+import 'package:makros_nutrition/progress/exceptions/goal_progress_exception.dart';
 import 'package:makros_nutrition/progress/results/body_fat_goal_progress_result.dart';
 import 'package:makros_nutrition/progress/results/body_fat_progress_result.dart';
 import 'package:test/test.dart';
@@ -38,7 +39,7 @@ void main() {
     bool fresh = true,
     String userId = 'u1',
     String? method = 'DEXA',
-    bool hasSelectedMethod = true,
+    BodyFatMethodSelection selection = BodyFatMethodSelection.explicit,
     DateTime? analysisDate,
     DateTime? earliestDate,
     DateTime? lastDate,
@@ -53,7 +54,7 @@ void main() {
     earliestMeasurementDate: earliestDate ?? start,
     measurementMethod: method,
     trendWindowDays: windowDays,
-    hasSelectedMethod: hasSelectedMethod,
+    methodSelection: selection,
     currentTrendPercentage: current,
     previousTrendPercentage: 27,
     changeBetweenWindowsPercentagePoints: current == null ? null : current - 27,
@@ -165,6 +166,40 @@ void main() {
       expect(result.state, BodyFatGoalState.stale);
       expect(result.isHistoricallyAchieved, isTrue);
       expect(result.shouldMarkAchieved, isFalse);
+    });
+
+    test('analyse exploratoire refusée même si la méthode correspond', () {
+      // Sans ce contrôle, 24 % (sous la cible de 25 %) verrouillerait l'objectif.
+      expect(
+        () => service.analyze(
+          goal: goal(),
+          progress: progress(
+            current: 24,
+            selection: BodyFatMethodSelection.exploratory,
+          ),
+          asOf: asOf,
+        ),
+        throwsA(
+          isA<GoalProgressException>().having(
+            (e) => e.code,
+            'code',
+            GoalProgressErrorCode.measurementMethodMismatch,
+          ),
+        ),
+      );
+    });
+
+    test('méthode implicite unique acceptée', () {
+      final result = service.analyze(
+        goal: goal(),
+        progress: progress(
+          current: 24,
+          selection: BodyFatMethodSelection.implicit,
+        ),
+        asOf: asOf,
+      );
+      expect(result.state, BodyFatGoalState.reached);
+      expect(result.shouldMarkAchieved, isTrue);
     });
   });
 
