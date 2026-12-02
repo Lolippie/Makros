@@ -1,0 +1,268 @@
+# Makros — Audit du projet
+
+**Date :** 2 décembre 2026
+**Phase :** 1 — lecture et compréhension (aucune modification de code dans cette phase)
+**Références :** `Makros_Cahier_fonctionnalites.md` et `Makros_Rapport_technique.md` (versions du 28 novembre 2026), décisions prises le 2 décembre 2026, dépôt Git branche `main` (commit `b670314` + travail non commité).
+
+---
+
+## 1. Ce que fait le projet aujourd'hui
+
+Makros est un monorepo Dart/Flutter (workspace pub + Melos) avec 5 packages :
+
+| Package | Dossier | Contenu réel |
+|---|---|---|
+| `makros_models` | `packages/models` | ~30 fichiers de modèles immuables (utilisateur, objectifs, aliments, repas, activité, courses). Seul `UserGoal` contient de la logique (validation, historique, `copyWith`). |
+| `makros_nutrition` | `packages/domain` | Moteur métier pur (~3 200 lignes) : calcul énergétique, macros, transition, planning hebdomadaire, bilans journalier/hebdo, tendances poids et masse grasse, suivi des objectifs. **387 tests**, tous au vert. |
+| `makros_data` | `packages/data` | Vide (pubspec seul). |
+| `makros_core` | `packages/core` | Vide (pubspec seul). |
+| `makros_app` | `apps/makros_app` | Gabarit Flutter par défaut (compteur). **Ne dépend d'aucun package du projet.** |
+
+**En pratique :** aucune donnée n'est saisie, stockée ou affichée. Le projet est une bibliothèque de calcul testée, sans persistance ni interface.
+
+**État des outils (vérifié le 2 décembre 2026) :**
+
+| Contrôle | Résultat |
+|---|---|
+| `dart analyze` (models, domain) | Aucun problème |
+| `dart test` (domain) | 387 tests réussis |
+| `flutter analyze` (app) | Aucun problème |
+| `flutter test` (app) | 1 test réussi (compteur par défaut) |
+| `dart format --set-exit-if-changed` | **Échec** : 14 fichiers non formatés |
+| CI | Absente |
+
+**Travail non commité présent dans le dépôt** (repris tel quel par cet audit) :
+- refonte de `NutritionPlanningService` (orchestrateur calcul → transition → distribution) ;
+- nouveau `NutritionActivityRedistributionService` (ancienne logique A2 extraite du planning) avec config, exception, résultat et tests ;
+- tests `nutrition_planning_a2_test.dart` et `nutrition_services_test.dart` supprimés, remplacés par `macro_calculator_service_test.dart`, `secondary_nutrition_service_test.dart` et `nutrition_activity_redistribution_service_test.dart` ;
+- corrections faites plus tôt dans la session : bornes masse grasse 3–60 % (+4 tests), suppression du doublon `nutritional_transition.dart`, `.gitignore` racine, `.dart_tool/` retiré de l'index, rapport mis à jour dans `docs/`.
+
+---
+
+## 2. Fonctionnalités attendues → état
+
+Légende : **Fait** (domaine implémenté et testé) · **Partiel** (modèle seul ou logique incomplète) · **Absent** · **Divergent** (implémenté différemment de la doc ou d'une décision).
+Remarque : « Fait » signifie que la logique métier existe. Aucune fonctionnalité n'est encore utilisable par un utilisateur (ni persistance ni UI).
+
+### Profil et compte
+
+| ID | Fonctionnalité | État | Fichiers |
+|---|---|---|---|
+| USR-01 | Créer son profil | Partiel (modèle) | `models/lib/user/user_profile.dart`, `user.dart` |
+| USR-02 | Modifier le profil + recalcul proposé | Partiel : la suggestion de recalcul n'existe que pour le poids, pas pour un changement de profil | `domain/lib/progress/weight_progress_service.dart` |
+| USR-03 | Compte et synchronisation | Absent | — |
+| USR-04 | Préférences | Absent | — |
+| USR-05 | Confidentialité (export, suppression) | Absent | — |
+
+### Objectifs et phases
+
+| ID | Fonctionnalité | État | Fichiers |
+|---|---|---|---|
+| GOAL-01 | Choisir une phase cut/bulk/maintenance | Fait | `models/lib/user/user_goal.dart` |
+| GOAL-02 | Cibles poids / masse grasse indépendantes | Fait | `user_goal.dart`, `user_goal_validation.dart` |
+| GOAL-03 | Méthode de mesure associée | Fait | `common/measurement_method_normalizer.dart` |
+| GOAL-04 | Ajustement calorique configurable | Fait | `domain/lib/nutrition/nutrition_calculator_service.dart`, `config/nutrition_calculation_config.dart` |
+| GOAL-05 | Transition progressive | Fait | `nutrition_transition_service.dart`, `models/.../nutrition_transition.dart` |
+| GOAL-06 | Historique et marqueurs d'atteinte | Fait | `user_goal.dart` (`markAchieved`, `close`, `repairHistory`) |
+| GOAL-07 | Visualisation de l'atteinte | Absent | — |
+
+### Calcul et planification
+
+| ID | Fonctionnalité | État | Fichiers |
+|---|---|---|---|
+| NUT-01 | Estimer les besoins | Fait | `nutrition_calculator_service.dart` |
+| NUT-02 | Calculer les macros | **Divergent** : deux jeux de coefficients (bulk lipides 0,9 g/kg dans l'un, 1,0 g/kg dans l'autre) | `config/macro_calculation_config.dart`, `config/nutrition_target_distribution_config.dart` |
+| NUT-03 | Journal d'activité prévu | Partiel (modèle, une séance par jour) | `models/lib/sport/planned_active_day.dart` |
+| NUT-04 | Répartition jours actifs / repos | **Divergent** : deux mécanismes concurrents ; la règle A2 n'est pas appliquée dans le planning (voir § 4, C1) | `nutrition_planning_service.dart`, `nutrition_target_distribution_service.dart`, `nutrition_activity_redistribution_service.dart` |
+| NUT-05 | Copier une semaine | Absent | — |
+| NUT-06 | Recalcul proposé selon le poids de référence | Fait (+ doublon `shouldRecalculateForWeightChange`) | `weight_progress_service.dart`, `user_goal_progress_service.dart` |
+| NUT-07 | Estimation d'évolution | Absent | — |
+| NUT-08 | Plusieurs séances par jour | Absent | — |
+
+### Journal et bilans
+
+| ID | Fonctionnalité | État | Fichiers |
+|---|---|---|---|
+| LOG-01 | Journal par date et type de repas | Partiel (modèle) | `models/lib/alimentation/daily_meal.dart`, `meal_type.dart` |
+| LOG-02 | Ajouter des aliments avec quantité et unité | Partiel : la quantité est supposée en grammes (`/100`), il n'y a pas d'unité | `meal_item.dart` |
+| LOG-03 | Modifier / supprimer | Absent (pas de persistance) ; recalcul assuré par les services | — |
+| LOG-04 | Comparer aux cibles | Fait | `daily_nutrition_service.dart`, `daily_nutrition_goal_evaluator.dart` |
+| LOG-05 | Bilan hebdomadaire | Fait | `weekly_nutrition_service.dart` |
+| LOG-06 | Validation manuelle | Fait (côté domaine ; la révocation en base reste à faire) | `daily_nutrition_validation.dart`, `daily_nutrition_service.dart` |
+| LOG-07 | Réutilisation des repas | Absent | — |
+| LOG-08 | Historique / calendrier | Absent (UI) | — |
+
+### Catalogue, repas, recettes
+
+| ID | Fonctionnalité | État | Fichiers |
+|---|---|---|---|
+| FOOD-01 | Rechercher un aliment | Absent | — |
+| FOOD-02 | Scan Open Food Facts | Absent | — |
+| FOOD-03 | Aliment personnalisé | Partiel (modèle) | `food.dart`, `macros.dart` |
+| FOOD-04 | Favoris | Absent | — |
+| FOOD-05 | Catégories | Partiel (enums) | `food_category.dart`, `nutritional_category.dart` |
+| FOOD-06 | Lieux d'achat | Partiel : `BuyingPlaceBrand` existe mais n'est pas exporté ; `Food.buyingPlaceBrandId` est une `String` | `other/buying_place_brand.dart` |
+| FOOD-07 | Provenance et qualité des données | Absent | — |
+| MEAL-01 | Repas type | Partiel (modèle `Meal`) | `meal.dart` |
+| MEAL-02 | Recette | **Divergent** : `Meal` = repas + étapes (fusion) alors que la décision est `Recipe` distinct ; pas de classe `Recipe` | `meal.dart`, `recepie/recepie_step.dart` |
+| MEAL-03…06 | Réutiliser, favoris, glisser-déposer, planifier | Absent | — |
+
+### Suivi corporel
+
+| ID | Fonctionnalité | État | Fichiers |
+|---|---|---|---|
+| BODY-01 | Historique du poids | Fait (domaine) | `weight_progress_service.dart` |
+| BODY-02 | Historique masse grasse | Fait (domaine) | `body_fat_progress_service.dart` |
+| BODY-03 | Masse musculaire | Partiel (modèle seul) | `muscle_mass_history.dart` |
+| BODY-04 | Tendances | Fait | services de progression |
+| BODY-05 | Suivi des cibles | **Divergent** : tolérance poids 0,1 kg (doc 1 kg) qui pose le marqueur ; cible gras en bulk symétrique (doc : plafond) | `goal_progress_service.dart`, `weight_progress_config.dart`, `body_fat_goal_progress_service.dart` |
+| BODY-06 | Recalcul nutritionnel | Fait | `user_goal_progress_service.dart` |
+| BODY-07 / 08 | Tableau de bord, mensurations | Absent | — |
+
+### Courses
+
+| ID | Fonctionnalité | État | Fichiers |
+|---|---|---|---|
+| SHOP-01 / 02 | Liste, statuts | Partiel (modèles) | `shopping/*.dart` |
+| SHOP-03 / 05 | Enseignes, SIREN | Partiel (enum non exporté, SIREN partagés entre enseignes) | `other/buying_place_brand.dart` |
+| SHOP-04 / 06 | Génération depuis repas, alternatives | Absent | — |
+
+### Transverse
+
+| Élément | État |
+|---|---|
+| Couche data (Drift, hors ligne d'abord) | Absent |
+| Synchronisation Supabase, auth | Absent |
+| Interface Flutter | Absent |
+| Intégration Open Food Facts | Absent |
+| CI (format, analyse, tests) | Absent |
+
+---
+
+## 3. Code dont le rôle n'est pas clair pour moi
+
+Je ne modifierai ni ne supprimerai ces éléments sans ton accord.
+
+| # | Élément | Constat | Hypothèse |
+|---|---|---|---|
+| U1 | `packages/domain/domain.dart` | Fichier vide (un saut de ligne), hors de `lib/` | Reste d'une génération ; à supprimer |
+| U2 | `nutrition/config/nutrition_planning_config.dart` et `nutrition/exceptions/nutrition_planning_exception.dart` | Plus utilisés depuis la refonte du planning (référencés seulement par eux-mêmes) | Restes de l'ancien planning A2 |
+| U3 | `nutrition/exceptions/body_fat_progress_exception.dart` | Doublon de `progress/exceptions/body_fat_progress_exception.dart` (mêmes noms de classes) ; seul celui de `progress/` est importé | Ancienne copie |
+| U4 | `models/lib/user/enum/goal_direction.dart` (`GoalDirection`) | Non exporté, jamais utilisé ; redondant avec `GoalType` | Ancien modèle |
+| U5 | `NutritionGoalType` (dans `nutrition_target_distribution_config.dart`) | Copie de `GoalType` avec conversion manuelle dans le planning | Découplage voulu ou doublon ? |
+| U6 | `NutritionActivityRedistributionService` | Logique A2 (score d'activité, plafonds, jour insuffisant visible) qui n'est appelée par aucun service, seulement par ses tests | Brique prévue pour remplacer ou compléter la distribution ? |
+| U7 | `WeeklyNutritionConfig` | Jamais utilisé par `WeeklyNutritionService` | Option prévue non branchée |
+| U8 | `UserStatistics` | Non exporté, jamais utilisé | Cache dénormalisé pour l'accueil ? |
+| U9 | `PlannedActiveDay.weekPlanId` | Le cahier dit qu'il n'y a pas besoin de `WeekPlan` | Reste d'un ancien modèle |
+| U10 | `PlannedActiveDay.targetMacros` | Lu par `DailyNutritionService`, mais rien ne le remplit : le planning produit des `DailyNutritionTarget` (sans fibres) | Raccord planning → bilan à écrire dans la couche app/data |
+| U11 | `DailyMeal.recipeId` | Pointe vers quoi : `Meal` ou une future `Recipe` ? | — |
+| U12 | `NutritionVariance.caloriesReached`, `proteinReached`… | Sémantique « ≥ cible » qui contredit l'évaluateur (fourchettes) ; jamais utilisés | Restes d'une ancienne version |
+| U13 | `MacroCalculationIssue.lowFat`, `lowProtein` | Jamais émis | Prévu pour plus tard ? |
+| U14 | `NutritionCalculatorService.shouldRecalculateForWeightChange` | Doublon de `WeightProgressResult.shouldSuggestRecalculation` | Ancienne API |
+| U15 | `SecondaryNutritionService` / `SecondaryNutrients` | Non utilisé par les bilans ; les fibres existent à la fois dans `Macros.fiber` et `SecondaryNutrients.fiber` | Fonctionnalité future (sel, sucres…) |
+| U16 | `NutritionTransition.status` (`pending`, `inProgress`) | Le service recalcule le statut effectif à partir des dates ; la valeur stockée n'est utilisée que pour vérifier la cohérence avec `completedAt` et `cancelledAt` | Champ à garder pour la persistance ? |
+| U17 | `UserProfile.age` | Utilise `DateTime.now()`, jamais appelé (le calculateur a sa propre fonction d'âge) | À supprimer ou à paramétrer |
+
+---
+
+## 4. Constats préliminaires (classés ; seront vérifiés et corrigés en phase 2)
+
+### Critique
+
+| # | Problème | Détail | Fichiers |
+|---|---|---|---|
+| C1 | **Le planning n'applique pas la règle A2** | `NutritionTargetDistributionService` renvoie `days: []` pour **toute la semaine** dès qu'un jour est insuffisant. A2 exige au contraire que ce jour reste visible en `invalid`, sans dégrader les autres. La logique A2 existe dans `NutritionActivityRedistributionService`, qui n'est pas branché. | `nutrition_target_distribution_service.dart`, `nutrition_planning_service.dart` |
+| C2 | **Deux mécanismes de répartition concurrents** | Distribution (dépense réelle de chaque séance + modulation des glucides) contre redistribution (score d'activité × kcal par point). Le service de redistribution indique lui-même qu'il ne doit pas être appliqué après un autre mécanisme. | idem + `nutrition_activity_redistribution_service.dart` |
+
+### Important
+
+| # | Problème | Détail |
+|---|---|---|
+| I1 | Tolérance de poids | `WeightProgressConfig.goalToleranceKg` vaut **0,1 kg** (la doc dit 1 kg), et l'état `reached` dans la tolérance **pose le marqueur historique**. Contraire à la décision « 1 kg = affichage seulement ». |
+| I2 | Masse grasse en bulk | Comparaison symétrique (`abs ≤ tolérance`), alors que le cahier dit « en bulk la cible de gras est un **plafond** ». |
+| I3 | Provenance de la méthode masse grasse | `preferLatestMeasurementMethod` (réservé à l'affichage) met `hasSelectedMethod = true`. Une analyse exploratoire peut donc verrouiller un objectif si la méthode la plus récente correspond à la cible. Risque signalé dans le rapport et toujours présent. |
+| I4 | Fibres inconnues comptées à 0 | `Macros.fiber` vaut 0 par défaut. Un aliment sans donnée de fibres (fréquent sur Open Food Facts) fait échouer l'objectif fibres. Contraire au principe « valeur manquante ≠ 0 ». |
+| I5 | Coefficients de macros dupliqués et divergents | `MacroCalculationConfig` (bulk : 1,8 / 0,9) et `NutritionTargetDistributionConfig` (bulk : 1,8 / **1,0**). Le minimum calorique de A2 et les macros du planning ne sont pas calculés avec les mêmes valeurs. |
+| I6 | Coefficients sportifs perdus dans la redistribution | L'ancien planning avait 7 coefficients configurables (natation 1,2, cardio 1,2, marche 0,5…). La nouvelle redistribution code en dur course = 1,3 et 1,0 pour tout le reste, et ses valeurs par défaut ont changé (200 au lieu de 250 kcal, 100 au lieu de 150 kcal par point). |
+| I7 | Tests supprimés | Avant : 45 tests (planning 36 + A2 9). Après : 38 (planning 16 + redistribution 22). Il faut vérifier quels cas A2 ne sont plus couverts. |
+| I8 | Horloge implicite | `NutritionCalculatorService.calculateRestingEnergyExpenditure` utilise `DateTime.now()` si `referenceDate` est absent, et `UserProfile.age` utilise aussi `DateTime.now()`. Contraire au principe « pas d'heure système implicite ». |
+
+### Mineur
+
+| # | Problème |
+|---|---|
+| M1 | 14 fichiers non formatés (`dart format`). |
+| M2 | Code mort : voir U1–U4, U7, U12–U14, U17. |
+| M3 | 3 helpers de jour civil (`civil_calendar.dart`, `nutrition_calendar.dart`, `UserGoal._civilDay`) + 6 conversions recopiées dans les services. |
+| M4 | `NutritionTransitionService.calculateNextStepDate` renvoie une date locale, alors que le reste du domaine utilise des jours civils en UTC. |
+| M5 | Commentaire de `DailyNutritionValidation` (« déclaration explicite de **réussite** ») contraire au contrat (« journée traitée, pas réussie »). |
+| M6 | `MealItem` : quantité implicitement en grammes, pas d'unité (ml, pièce, portion Open Food Facts). |
+| M7 | Nommage : dossier `recepie/`, fichier `shopping_item_statut.dart`, mélange français/anglais dans les messages. |
+| M8 | SDK : l'app exige `^3.13.7`, les packages `^3.9.0`. |
+| M9 | `BuyingPlaceBrand` : Intermarché et Netto partagent le même SIREN, de même que Casino, Spar et Vival. |
+| M10 | Pas de fichier barrel `lib/makros_nutrition.dart` : imports par chemins profonds. |
+| M11 | Pas de CI. |
+
+### Sécurité
+
+Aucun secret en dur, aucune entrée réseau ni fichier, aucune requête : le domaine est pur. Les risques apparaîtront avec la couche data : RLS Supabase par utilisateur, clés dans la configuration et pas dans le code, User-Agent identifiable et licence ODbL pour Open Food Facts, données corporelles absentes des logs.
+
+---
+
+## 5. Questions
+
+### Lot 1 (posé le 2 décembre 2026)
+
+1. Quel mécanisme de répartition hebdomadaire fait foi (C1, C2, U6) ?
+2. Tolérance et marqueur du poids (I1) : quelles valeurs ?
+3. Masse grasse en bulk (I2) : plafond ou zone symétrique ?
+4. Code mort : quels éléments puis-je supprimer (U1–U4, U7, U12, U14, U17) ?
+
+### Lot 2 (à poser ensuite)
+
+- Fibres inconnues (I4) : rendre `Macros.fiber` nullable ?
+- `Meal` / `DailyMeal` / `Recipe` : renommer pour coller à ta définition (« Meal = repas consommé ») ?
+- `weekPlanId`, `UserStatistics`, `SecondaryNutritionService` : garder ou retirer ?
+- Semaine du lundi au dimanche obligatoire, ou 7 jours consécutifs quelconques ?
+
+---
+
+## 6. Suivi des corrections
+
+Branche `audit/phase-2`. Après chaque lot : `dart analyze` sans erreur, `dart test` au vert.
+
+### Décisions du lot 1 (2 décembre 2026)
+
+| # | Question | Réponse |
+|---|---|---|
+| 1 | Mécanisme de répartition | Distribution + règle A2 ; la redistribution par score sera supprimée avec accord |
+| 2 | Poids | 1 kg pour l'affichage (« proche ») ; marqueur seulement si la cible est atteinte ou franchie |
+| 3 | Masse grasse en bulk | Plafond, comme le cahier |
+| 4 | Code mort | Suppression autorisée : fichiers orphelins, API redondantes, `WeeklyNutritionConfig` |
+
+### Commits
+
+| Commit | Nature | Constat | Tests |
+|---|---|---|---|
+| `e7e51cc` | Reprise | Travail en cours (refactor planning / redistribution) commité tel quel | 387 |
+| `8de7bc0` | Chore | `.dart_tool/` et `build/` ignorés | — |
+| `69f5410` | Correction | Doublon `nutritional_transition.dart` supprimé | — |
+| `83a3c1e` | Correction | Bornes masse grasse 3–60 % + tests aux limites | — |
+| `203bbff` | Doc | Rapport technique aligné sur le dépôt | — |
+| `47cabdf` | Style | **M1** : `dart format` | 387 |
+| `fda902d` | Nettoyage | **U1–U4, U7, U12, U14, U17** supprimés | 386 |
+| `9f58534` | Correction | **C1/C2** : règle A2 dans la Distribution (7 jours toujours, jour insuffisant visible en invalid, coefficient global, `targetMacros` prêt pour le bilan) | 392 |
+| `9e04e68` | Correction | **I1** : tolérance poids 1 kg pour l'affichage, état `near`, marqueur strict | 398 |
+| `673c9b4` | Correction | **I2** : masse grasse en bulk = plafond | 399 |
+| `f82e157` | Correction | **I8** : `referenceDate` obligatoire dans le calculateur (plus de `DateTime.now()`) | 399 |
+
+### État des constats
+
+| # | État |
+|---|---|
+| C1, C2 | **Corrigé** (la redistribution par score existe encore, en attente d'accord pour la supprimer) |
+| I1, I2, I8 | **Corrigé** |
+| M1 | **Corrigé** |
+| U1–U4, U7, U12, U14, U17 | **Supprimé** |
+| I3, I4, I5, I6, I7 | En attente de décision (lot 2) |
+| M3–M11, U5, U6, U8–U11, U13, U15, U16 | Ouvert
