@@ -127,6 +127,25 @@ void main() {
     expect(food.userId, isNull);
   });
 
+  test('horodatage relu en UTC (pas de glissement de jour civil)', () async {
+    final lateEvening = DateTime.utc(2026, 12, 1, 23, 30);
+    await db
+        .into(db.weightEntries)
+        .insert(
+          WeightEntriesCompanion.insert(
+            id: 'w1',
+            userId: 'u1',
+            weightKg: 70,
+            measuredAt: lateEvening,
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+    final row = await db.select(db.weightEntries).getSingle();
+    expect(row.measuredAt, lateEvening);
+    expect(row.measuredAt.isUtc, isTrue);
+  });
+
   test('formatCivilDay', () {
     expect(formatCivilDay(DateTime(2026, 1, 5, 23, 59)), '2026-01-05');
     expect(

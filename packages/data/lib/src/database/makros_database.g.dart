@@ -11615,6 +11615,9 @@ abstract class _$MakrosDatabase extends GeneratedDatabase {
     foodByBarcode,
     mealByUserDate,
   ];
+  @override
+  DriftDatabaseOptions get options =>
+      const DriftDatabaseOptions(storeDateTimeAsText: true);
 }
 
 typedef $$UserProfilesTableCreateCompanionBuilder =
