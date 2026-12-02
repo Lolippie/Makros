@@ -41,10 +41,14 @@ class BodyFatGoalProgressService {
     );
 
     final issues = goal.validationIssues;
-    final blocking = issues.where((issue) =>
-        issue.isBlocking &&
-        (issue.affectsIdentityOrPeriod || issue.affectsBodyFat) &&
-        issue != UserGoalValidationIssue.emptyMeasurementMethod).toList();
+    final blocking = issues
+        .where(
+          (issue) =>
+              issue.isBlocking &&
+              (issue.affectsIdentityOrPeriod || issue.affectsBodyFat) &&
+              issue != UserGoalValidationIssue.emptyMeasurementMethod,
+        )
+        .toList();
     if (blocking.isNotEmpty || (rawTarget != null && target == null)) {
       return make(BodyFatGoalState.invalidGoal);
     }

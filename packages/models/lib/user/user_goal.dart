@@ -129,10 +129,14 @@ class UserGoal {
     final markWeight = weight && !targetWeightAchieved;
     final markBodyFat = bodyFat && !targetBodyFatPercentageAchieved;
     if (!markWeight && !markBodyFat) return this;
-    final relevantIssues = validationIssues.where((issue) =>
-        issue.affectsIdentityOrPeriod ||
-        (markWeight && issue.affectsWeight) ||
-        (markBodyFat && issue.affectsBodyFat)).toList();
+    final relevantIssues = validationIssues
+        .where(
+          (issue) =>
+              issue.affectsIdentityOrPeriod ||
+              (markWeight && issue.affectsWeight) ||
+              (markBodyFat && issue.affectsBodyFat),
+        )
+        .toList();
     if (relevantIssues.isNotEmpty) {
       throw UserGoalValidationException(relevantIssues);
     }
@@ -161,10 +165,14 @@ class UserGoal {
           ? SetField<DateTime?>(achievementDay)
           : const KeepField<DateTime?>(),
     );
-    final resultIssues = result.validationIssues.where((issue) =>
-        issue.affectsIdentityOrPeriod ||
-        (markWeight && issue.affectsWeight) ||
-        (markBodyFat && issue.affectsBodyFat)).toList();
+    final resultIssues = result.validationIssues
+        .where(
+          (issue) =>
+              issue.affectsIdentityOrPeriod ||
+              (markWeight && issue.affectsWeight) ||
+              (markBodyFat && issue.affectsBodyFat),
+        )
+        .toList();
     if (resultIssues.isNotEmpty) {
       throw UserGoalValidationException(resultIssues);
     }

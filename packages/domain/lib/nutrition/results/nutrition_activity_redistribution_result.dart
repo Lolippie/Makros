@@ -40,5 +40,6 @@ class NutritionActivityRedistributionResult {
   final double appliedScale;
   final ActivityRedistributionLimitReason redistributionLimitedBy;
   final DateTime? limitingDate;
-  bool get hasInvalidMacros => days.any((d) => d.macroStatus == MacroCalculationStatus.invalid);
+  bool get hasInvalidMacros =>
+      days.any((d) => d.macroStatus == MacroCalculationStatus.invalid);
 }

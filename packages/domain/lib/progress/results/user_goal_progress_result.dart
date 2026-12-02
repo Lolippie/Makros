@@ -52,9 +52,15 @@ class UserGoalProgressResult {
 
   @override
   int get hashCode => Object.hash(
-        goalId, evaluationState, weightProgress, bodyFatProgress,
-        weightError, bodyFatError, nutritionError,
-        shouldMarkWeightAchieved, shouldMarkBodyFatAchieved,
-        shouldSuggestNutritionRecalculation,
-      );
+    goalId,
+    evaluationState,
+    weightProgress,
+    bodyFatProgress,
+    weightError,
+    bodyFatError,
+    nutritionError,
+    shouldMarkWeightAchieved,
+    shouldMarkBodyFatAchieved,
+    shouldSuggestNutritionRecalculation,
+  );
 }

@@ -11,5 +11,6 @@ class NutritionActivityRedistributionException implements Exception {
   final NutritionActivityRedistributionErrorCode code;
   final String message;
   @override
-  String toString() => 'NutritionActivityRedistributionException($code): $message';
+  String toString() =>
+      'NutritionActivityRedistributionException($code): $message';
 }

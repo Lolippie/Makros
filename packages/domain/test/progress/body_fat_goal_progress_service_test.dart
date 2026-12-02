@@ -1,4 +1,3 @@
-
 import 'package:makros_models/models.dart';
 import 'package:makros_nutrition/progress/body_fat_goal_progress_service.dart';
 import 'package:makros_nutrition/progress/results/body_fat_goal_progress_result.dart';
@@ -19,20 +18,20 @@ void main() {
     DateTime? achievedAt,
     DateTime? endDate,
     DateTime? startDate,
-  }) =>
-      UserGoal(
-        id: 'g1',
-        userId: 'u1',
-        type: type,
-        startDate: startDate ?? start,
-        endDate: endDate,
-        targetWeight: 65,
-        targetBodyFatPercentage: target,
-        targetBodyFatMeasurementMethod: method,
-        targetBodyFatPercentageAchieved: achieved,
-        targetBodyFatPercentageAchievedAt:
-            achieved ? (achievedAt ?? start) : achievedAt,
-      );
+  }) => UserGoal(
+    id: 'g1',
+    userId: 'u1',
+    type: type,
+    startDate: startDate ?? start,
+    endDate: endDate,
+    targetWeight: 65,
+    targetBodyFatPercentage: target,
+    targetBodyFatMeasurementMethod: method,
+    targetBodyFatPercentageAchieved: achieved,
+    targetBodyFatPercentageAchievedAt: achieved
+        ? (achievedAt ?? start)
+        : achievedAt,
+  );
 
   BodyFatProgressResult progress({
     double? current = 26,
@@ -48,27 +47,25 @@ void main() {
     double tolerance = 1,
     double epsilon = 1e-9,
     int windowDays = 28,
-  }) =>
-      BodyFatProgressResult(
-        userId: userId,
-        asOfDay: analysisDate ?? asOf,
-        earliestMeasurementDate: earliestDate ?? start,
-        measurementMethod: method,
-        trendWindowDays: windowDays,
-        hasSelectedMethod: hasSelectedMethod,
-        currentTrendPercentage: current,
-        previousTrendPercentage: 27,
-        changeBetweenWindowsPercentagePoints:
-            current == null ? null : current - 27,
-        weeklyChangePercentagePoints: null,
-        measurementDaysInCurrentWindow: currentDays,
-        measurementDaysInPreviousWindow: previousDays,
-        lastMeasurementDate: lastDate ?? asOf,
-        isTrendFresh: fresh,
-        trendStatus: BodyFatTrendStatus.stable,
-        goalTolerancePercentagePoints: tolerance,
-        comparisonEpsilonPercentagePoints: epsilon,
-      );
+  }) => BodyFatProgressResult(
+    userId: userId,
+    asOfDay: analysisDate ?? asOf,
+    earliestMeasurementDate: earliestDate ?? start,
+    measurementMethod: method,
+    trendWindowDays: windowDays,
+    hasSelectedMethod: hasSelectedMethod,
+    currentTrendPercentage: current,
+    previousTrendPercentage: 27,
+    changeBetweenWindowsPercentagePoints: current == null ? null : current - 27,
+    weeklyChangePercentagePoints: null,
+    measurementDaysInCurrentWindow: currentDays,
+    measurementDaysInPreviousWindow: previousDays,
+    lastMeasurementDate: lastDate ?? asOf,
+    isTrendFresh: fresh,
+    trendStatus: BodyFatTrendStatus.stable,
+    goalTolerancePercentagePoints: tolerance,
+    comparisonEpsilonPercentagePoints: epsilon,
+  );
 
   group('Validation des objectifs', () {
     test('objectif non encore actif', () {
@@ -102,20 +99,14 @@ void main() {
     });
 
     test('cible invalide', () {
-      final result = service.analyze(
-        goal: goal(target: 110),
-        asOf: asOf,
-      );
+      final result = service.analyze(goal: goal(target: 110), asOf: asOf);
 
       expect(result.state, BodyFatGoalState.invalidGoal);
       expect(result.shouldMarkAchieved, isFalse);
     });
 
     test('absence de méthode de mesure', () {
-      final result = service.analyze(
-        goal: goal(method: null),
-        asOf: asOf,
-      );
+      final result = service.analyze(goal: goal(method: null), asOf: asOf);
 
       expect(result.state, BodyFatGoalState.noMeasurementMethod);
       expect(result.shouldMarkAchieved, isFalse);
@@ -134,11 +125,7 @@ void main() {
 
   group('Disponibilité des analyses', () {
     test('absence d’analyse', () {
-      final result = service.analyze(
-        goal: goal(),
-        progress: null,
-        asOf: asOf,
-      );
+      final result = service.analyze(goal: goal(), progress: null, asOf: asOf);
 
       expect(result.goalId, 'g1');
       expect(result.state, BodyFatGoalState.noAnalysis);
@@ -149,10 +136,7 @@ void main() {
     test('données insuffisantes', () {
       final result = service.analyze(
         goal: goal(),
-        progress: progress(
-          current: null,
-          currentDays: 0,
-        ),
+        progress: progress(current: null, currentDays: 0),
         asOf: asOf,
       );
 
@@ -257,9 +241,7 @@ void main() {
 
     test('date historique hors période : pas de nouveau marquage', () {
       final result = service.analyze(
-        goal: goal(
-          achievedAt: DateTime.utc(2025, 12, 20),
-        ),
+        goal: goal(achievedAt: DateTime.utc(2025, 12, 20)),
         progress: progress(current: 24),
         asOf: asOf,
       );
