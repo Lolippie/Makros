@@ -390,6 +390,18 @@ Tests : core 2, models 8, domain 395, app 1. CI de la PR #1 : verte.
 
 Tests data : 32 (base SQLite en mémoire). Toutes les suppressions sont logiques, pour être propagées par la future synchronisation.
 
+### F11 : synchronisation Supabase (branche `feat/f11-supabase-sync`, basée sur F3)
+
+Décisions du 2 décembre 2026 : compte **facultatif** (l'app fonctionne en local sans compte), connexion **e-mail + mot de passe et Google**, projet Supabase créé par l'utilisatrice.
+
+| Commit | Contenu |
+|---|---|
+| `faded4c` | Schéma Postgres miroir, `user_id` sur chaque table, RLS `user_id = auth.uid()`, `server_updated_at` par trigger ; la CI applique la migration sur Postgres 16 et vérifie l'isolation ; CI sur toutes les branches |
+| `f7626b5` | `SyncEngine` : tirer puis pousser, dernière écriture gagnante, marqueurs « atteint » monotones, cache Open Food Facts jamais poussé, rattachement des données hors compte ; schéma local v2 (curseurs) |
+| `ad4c55f` | `SupabaseRemoteStore` (PostgREST, lecture paginée), `docs/SUPABASE.md`, configuration des builds par `--dart-define` |
+
+Tests data : 44 (dont 8 de synchronisation à deux appareils et 4 sur les requêtes PostgREST). Non vérifié : un aller-retour contre un vrai projet Supabase (projet pas encore créé).
+
 ### Reste à faire
 
-F11 (Supabase) → F4–F10 → F12. Questions encore ouvertes : U5 (`NutritionGoalType`), U16 (statut stocké des transitions).
+F4–F10 (app : socle Riverpod, écrans, connexion, Open Food Facts) → F12. Questions encore ouvertes : U5 (`NutritionGoalType`), U16 (statut stocké des transitions).
