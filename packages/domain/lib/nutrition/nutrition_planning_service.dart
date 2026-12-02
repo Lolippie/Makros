@@ -22,6 +22,34 @@ class NutritionPlanningService {
   final NutritionTransitionService transitionService;
   final NutritionTargetDistributionService distributionService;
 
+  /// Planifie une [WeekPlan] persistée : valide sa cohérence et son
+  /// appartenance à l'utilisateur, puis délègue à [planWeek].
+  NutritionPlanningResult planWeekPlan({
+    required WeekPlan weekPlan,
+    required UserProfile profile,
+    required UserGoal goal,
+    required double currentWeightKg,
+    MacroDistributionPreferences preferences =
+        const MacroDistributionPreferences(),
+    NutritionTransition? transition,
+    DateTime? referenceDate,
+  }) {
+    weekPlan.validate();
+    if (weekPlan.userId != profile.userId) {
+      throw ArgumentError('La semaine doit appartenir au profil fourni.');
+    }
+    return planWeek(
+      weekStart: weekPlan.weekStart,
+      profile: profile,
+      goal: goal,
+      currentWeightKg: currentWeightKg,
+      plannedDays: weekPlan.days,
+      preferences: preferences,
+      transition: transition,
+      referenceDate: referenceDate,
+    );
+  }
+
   NutritionPlanningResult planWeek({
     required DateTime weekStart,
     required UserProfile profile,
