@@ -1,4 +1,9 @@
-enum WeightGoalState { unknown, stale, notReached, reached }
+/// - [near] : dans la tolérance d'affichage, mais la cible n'est pas encore
+///   atteinte dans le sens de la phase. Ne pose jamais de marqueur.
+/// - [reached] : cible atteinte ou dépassée dans le sens de la phase
+///   (cut : poids ≤ cible ; bulk : poids ≥ cible). En maintenance, la
+///   tolérance définit la zone de stabilité (aucun marqueur historique).
+enum WeightGoalState { unknown, stale, notReached, near, reached }
 
 class GoalProgressResult {
   final String goalId;
@@ -15,7 +20,9 @@ class GoalProgressResult {
 
   bool get isEvaluable =>
       weightGoalState == WeightGoalState.notReached ||
+      weightGoalState == WeightGoalState.near ||
       weightGoalState == WeightGoalState.reached;
+  bool get isNearWeightGoal => weightGoalState == WeightGoalState.near;
   bool get isWeightGoalReached => weightGoalState == WeightGoalState.reached;
   bool get isStale => weightGoalState == WeightGoalState.stale;
 
