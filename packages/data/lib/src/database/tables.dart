@@ -260,6 +260,22 @@ class PlannedSessions extends Table with SyncColumns {
   Set<Column> get primaryKey => {id};
 }
 
+/// État de synchronisation par table (local uniquement, jamais synchronisé).
+@DataClassName('SyncCursorRow')
+class SyncCursors extends Table {
+  TextColumn get tableName_ => text().named('table_name')();
+
+  /// Horodatage local du dernier envoi réussi : les lignes modifiées
+  /// depuis sont à renvoyer.
+  DateTimeColumn get pushedAt => dateTime().nullable()();
+
+  /// Dernier server_updated_at reçu : curseur de réception.
+  DateTimeColumn get pulledCursor => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {tableName_};
+}
+
 /// Journée déclarée traitée sans repas (une ligne par utilisateur et jour).
 @DataClassName('DailyValidationRow')
 class DailyValidations extends Table with SyncColumns {
