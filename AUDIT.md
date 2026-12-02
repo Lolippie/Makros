@@ -274,13 +274,69 @@ Branche `audit/phase-2`. Après chaque lot : `dart analyze` sans erreur, `dart t
 
 `NutritionActivityRedistributionService` ne calcule rien à partir de l'objectif ni de la dépense. Il déplace des calories déjà fixées selon un score heuristique (minutes × coefficient de sport × 100 kcal par point). Il fait donc doublon avec la Distribution, en moins précis.
 
+### Lot 3 : suppression confirmée et mineurs (2 décembre 2026)
+
+Décisions : suppression de la redistribution par score confirmée ; corriger les mineurs sans impact visible, puis passer à la phase 3.
+
+| Commit | Nature | Constat | Tests |
+|---|---|---|---|
+| `a491548` | Nettoyage | **C2, U6, I6, I7** : `NutritionActivityRedistributionService` supprimé (+ config, exception, résultat, 22 tests) | 386 |
+| `12dc867` | Refactor | **M3** : un seul helper `civilDay` dans `makros_core` (+2 tests core) | 386 + 2 |
+| `d4a9ccb` | Correction | **M4** : prochain palier de transition en jour civil UTC | 386 + 2 |
+| `fe3f172` | Doc | **M5** : commentaire de `DailyNutritionValidation` conforme au contrat | — |
+| `fdc1a90` | Renommage | **M7** : `recepie/` → `recipe/`, `shopping_item_statut` → `shopping_item_status` | 386 + 2 |
+| `d0b29d7` | Ajout | **M10** : point d'entrée `makros_nutrition.dart` + test d'API publique | 387 + 2 |
+| `d3ff2e8` | CI | **M11** : GitHub Actions (format, analyse `--fatal-infos`, tests packages + app) | 387 + 2 |
+
 ### État des constats
 
 | # | État |
 |---|---|
-| C1, C2 | **Corrigé** (la redistribution par score existe encore, suppression à confirmer) |
-| I1, I2, I3, I4, I5, I8 | **Corrigé** |
-| I6, I7 | Sans objet si la redistribution par score est supprimée |
-| M1 | **Corrigé** |
-| U1–U4, U7, U12, U14, U17 | **Supprimé** |
-| M3–M11, U5, U6, U8–U11, U13, U15, U16 | Ouvert (mineur) |
+| C1, C2 | **Corrigé** |
+| I1–I8 | **Corrigé** (I6, I7 sans objet après suppression de la redistribution) |
+| M1, M3, M4, M5, M7, M10, M11 | **Corrigé** |
+| U1–U4, U6, U7, U12, U14, U17 | **Supprimé** |
+| M6 (unité des `MealItem`) | Ouvert : relève de la phase 3 (F1) |
+| M8 (SDK `^3.13.7` dans l'app, `^3.9.0` dans les packages) | Conservé : sans effet, le workspace résout sur le SDK installé (Dart 3.13.7) |
+| M9 (SIREN partagés) | Ouvert : à trancher avec le modèle des enseignes (phase 3) |
+| U5 (`NutritionGoalType` doublon de `GoalType`) | Ouvert : découplage acceptable, conversion testée |
+| U8, U9, U11, U13, U15, U16 | Ouvert : questions de la phase 3 |
+| U10 (`PlannedActiveDay.targetMacros` jamais rempli) | Ouvert : `DailyNutritionTarget.targetMacros` existe désormais ; le raccord est F2 en phase 3 |
+| **U18** (nouveau) | `nutrition/results/secondary_nutrition_result.dart` est vide ; exclu du point d'entrée, suppression à valider |
+
+### État des outils à la fin de la phase 2
+
+| Contrôle | Résultat |
+|---|---|
+| `dart format --set-exit-if-changed` | OK |
+| `dart analyze --fatal-infos` (core, models, domain, data) | Aucun problème |
+| `dart test` | core : 2 ; domain : 387 ; tous réussis |
+| `flutter analyze` / `flutter test` (app) | OK / 1 test |
+| CI GitHub Actions | Créée, **pas encore exécutée** (branche non poussée) |
+
+---
+
+## 7. Phase 3 : plan proposé (à valider)
+
+Hypothèses : décisions déjà prises (hors ligne d'abord avec Drift + Supabase ; Meal = repas consommé, Recipe distinct ; échéance lointaine). Complexité : S (≤ 1 jour), M (2–4 jours), L (≥ 1 semaine).
+
+| Ordre | Lot | Contenu | Dépend de | Cx | IDs couverts |
+|---|---|---|---|---|---|
+| F1 | **Modèles prêts pour la persistance** | Renommages Meal/Recipe ; classe `Recipe` (ingrédients, étapes, portions) ; `MealItem` avec unité et copie figée des valeurs nutritionnelles ; champs de synchro (`updatedAt`, `deletedAt`, `version`) ; cardinalité des séances ; nettoyage U8/U9/U11/U13/U18 | — | M | MEAL-02, LOG-02, NUT-08, M6 |
+| F2 | **Flux métier de bout en bout** | Raccord planning → `PlannedActiveDay.targetMacros` + `macroStatus` → bilan ; test d'intégration profil → objectif → semaine → repas → bilan → recalcul proposé | F1 | S | U10, roadmap n°2 |
+| F3 | **Couche data locale (Drift)** | Schéma, migrations, repositories, tests sur SQLite en mémoire ; révocation de la validation manuelle à l'ajout d'un repas ; écriture des marqueurs avec contrôle de version | F1 | L | USR-01/02, GOAL-06, LOG-03/06, BODY-01/02 |
+| F4 | **Socle de l'app** | Navigation (Accueil, Journal, Planning, Objectifs, Progression, Paramètres), gestion d'état, injection des repositories et services | F3 | M | — |
+| F5 | **Profil et objectifs** | Saisie et modification du profil, phase, cibles, méthode de mesure, transition, historique | F4 | M | USR-01/02, GOAL-01…06 |
+| F6 | **Journal alimentaire** | Repas par date, aliments personnalisés, recherche locale, quantités, modification et suppression, validation manuelle | F4 | L | LOG-01…04, LOG-06, LOG-08, FOOD-03 |
+| F7 | **Planning hebdomadaire** | Saisie des activités, cibles par jour, affichage et explication des jours invalides (A2) | F4, F2 | M | NUT-03, NUT-04 |
+| F8 | **Bilans** | Jour et semaine : couverture, réussite, jours sans cible, fibres inconnues | F6, F7 | M | LOG-04, LOG-05 |
+| F9 | **Mesures et progression** | Pesées, masse grasse avec méthode, tendances, états proche / atteint, suggestion de recalcul | F5 | M | BODY-01, 02, 04, 05, 06 |
+| F10 | **Open Food Facts** | Recherche, scan du code-barres, cache local, attribution ODbL, User-Agent, repli sur la saisie manuelle | F6 | L | FOOD-01, 02, 07 |
+| F11 | **Synchronisation Supabase** | Authentification, RLS par utilisateur, file d'opérations, règles de conflit (dernière écriture pour les repas, marqueurs monotones) | F3 | L | USR-03 |
+| F12 | **Avant partage** | Export et suppression des données, confidentialité | F11 | M | USR-05 |
+| V2 | Favoris, recettes (UI), copie de semaine, courses, tableau de bord, masse musculaire | — | — | — | LOG-07, MEAL-*, NUT-05, SHOP-*, BODY-03/07 |
+
+**Points des documents que je signale plutôt que d'implémenter tels quels :**
+- **SIREN pour les enseignes (SHOP-05)** : un SIREN désigne une société, pas une enseigne. Intermarché et Netto partagent déjà le même dans le code. Alternative : une table d'enseignes éditable avec libellé libre, en s'appuyant sur le champ `stores` d'Open Food Facts.
+- **Scan sur le Web (FOOD-02)** : l'accès caméra dans le navigateur est moins fiable. Alternative : scan sur Android, saisie manuelle du code-barres sur le Web.
+- **Courses générées depuis les repas (SHOP-04)** : la conversion d'unités (g, ml, pièce) est ambiguë. Il faut la reporter après la décision sur les unités en F1.
