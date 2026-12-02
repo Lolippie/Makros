@@ -340,3 +340,35 @@ Hypothèses : décisions déjà prises (hors ligne d'abord avec Drift + Supabase
 - **SIREN pour les enseignes (SHOP-05)** : un SIREN désigne une société, pas une enseigne. Intermarché et Netto partagent déjà le même dans le code. Alternative : une table d'enseignes éditable avec libellé libre, en s'appuyant sur le champ `stores` d'Open Food Facts.
 - **Scan sur le Web (FOOD-02)** : l'accès caméra dans le navigateur est moins fiable. Alternative : scan sur Android, saisie manuelle du code-barres sur le Web.
 - **Courses générées depuis les repas (SHOP-04)** : la conversion d'unités (g, ml, pièce) est ambiguë. Il faut la reporter après la décision sur les unités en F1.
+
+---
+
+## 8. Phase 3 : avancement
+
+### Décisions du plan (2 décembre 2026)
+
+| Sujet | Décision |
+|---|---|
+| Ordre | F1 → F2 → F3 (Drift) → **F11 (Supabase) juste après Drift** → F4–F10 → F12 |
+| Repas et recettes | `DailyMeal` → `Meal` (repas consommé), ancien `Meal` → `Recipe` |
+| Séances | Plusieurs séances par jour |
+| Gestion d'état | `riverpod: ^3.5.0` |
+| Android | APK signé sur GitHub Releases |
+| Web | **Consultation seule** (bilans, planning, progression) ; dépend de F11 pour afficher des données |
+| Hébergement Web | Cloudflare Pages (recommandé pour la grande échelle : CDN mondial, bande passante illimitée gratuite) |
+| Déploiement | Sur tag `vX.Y.Z` |
+
+### Fait
+
+| Commit | Lot | Contenu |
+|---|---|---|
+| `8bf1a73` | F1a | Renommages Meal / Recipe, `Recipe.macrosPerServing`, premiers tests models |
+| `7309d5a` | F1b | Unités g / ml / portion, copie figée des valeurs dans `MealItem` (M6) |
+| `3426c0f` | F1c | Plusieurs séances par jour (`PlannedSession`) |
+| `21f7f7f` | CI/CD | `release.yml` (APK + Web sur tag), signature Android, identifiant `io.github.lolippie.makros`, `docs/DEPLOIEMENT.md` |
+
+Tests : core 2, models 6, domain 390, app 1. Le build Web passe en local. **Le build APK n'a pas pu être vérifié en local** : le JDK d'Android Studio est incomplet (`jbr/lib/tzdb.dat` manquant). La CI utilise son propre JDK.
+
+### Reste à faire
+
+F2 → F3 → F11 → F4–F10 → F12, plus les questions ouvertes U8, U9, U13, U15, U16, U18.
