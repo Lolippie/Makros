@@ -2,7 +2,7 @@ import 'package:makros_models/models.dart';
 
 import 'config/weight_progress_config.dart';
 import 'results/weight_progress_result.dart';
-import '../utils/civil_calendar.dart';
+import 'package:makros_core/makros_core.dart';
 import 'exceptions/weight_progress_exception.dart';
 
 /// Analyse l'historique de poids sans modifier les pesées ou les objectifs.

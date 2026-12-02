@@ -226,7 +226,48 @@ void main() {
 
       expect(r.measurementMethod, 'impedance');
       expect(r.hasSelectedMethod, isTrue);
+      expect(r.methodSelection, BodyFatMethodSelection.explicit);
+      expect(r.isUsableForGoal, isTrue);
       expect(r.measurementDaysInCurrentWindow, 1);
+    });
+
+    test('provenance de la méthode exposée dans le résultat', () {
+      final mixed = [
+        m('a', 3, 24, month: 11),
+        m('b', 5, 25, method: 'caliper', month: 11),
+      ];
+      final exploratory = service.analyze(
+        userId: 'u1',
+        asOf: asOf,
+        measurements: mixed,
+        preferLatestMeasurementMethod: true,
+      );
+      expect(exploratory.measurementMethod, 'caliper');
+      expect(exploratory.methodSelection, BodyFatMethodSelection.exploratory);
+      expect(exploratory.hasSelectedMethod, isTrue);
+      expect(exploratory.isUsableForGoal, isFalse);
+
+      final implicit = service.analyze(
+        userId: 'u1',
+        asOf: asOf,
+        measurements: [m('a', 3, 24, month: 11)],
+      );
+      expect(implicit.methodSelection, BodyFatMethodSelection.implicit);
+      expect(implicit.isUsableForGoal, isTrue);
+
+      final unknown = service.analyze(
+        userId: 'u1',
+        asOf: asOf,
+        measurements: [m('a', 3, 24, method: null, month: 11)],
+        selectUnknownMethod: true,
+      );
+      expect(unknown.methodSelection, BodyFatMethodSelection.unknown);
+      expect(unknown.usesUnknownMethod, isTrue);
+
+      final none = service.analyze(userId: 'u1', asOf: asOf, measurements: []);
+      expect(none.methodSelection, BodyFatMethodSelection.none);
+      expect(none.hasSelectedMethod, isFalse);
+      expect(none.isUsableForGoal, isFalse);
     });
 
     test('normalise les variantes de casse et espaces', () {
@@ -304,6 +345,38 @@ void main() {
         ),
       );
     });
+
+    for (final value in [2.9, 60.1]) {
+      test('valeur $value hors bornes V5 (3–60 %) rejetée', () {
+        expect(
+          () => service.analyze(
+            userId: 'u1',
+            asOf: asOf,
+            measurements: [m('x', 5, value, month: 11)],
+          ),
+          throwsA(
+            isA<BodyFatProgressException>().having(
+              (e) => e.code,
+              'code',
+              BodyFatProgressErrorCode.invalidMeasurement,
+            ),
+          ),
+        );
+      });
+    }
+
+    for (final value in [3.0, 60.0]) {
+      test('valeur $value à la borne V5 acceptée', () {
+        expect(
+          () => service.analyze(
+            userId: 'u1',
+            asOf: asOf,
+            measurements: [m('x', 5, value, month: 11)],
+          ),
+          returnsNormally,
+        );
+      });
+    }
   });
 
   group('Configuration', () {
@@ -311,6 +384,8 @@ void main() {
       const config = BodyFatProgressConfig();
 
       expect(() => config.validate(), returnsNormally);
+      expect(config.minimumPlausibleBodyFatPercentage, 3.0);
+      expect(config.maximumPlausibleBodyFatPercentage, 60.0);
     });
 
     test('limite de fraîcheur trop grande rejetée', () {

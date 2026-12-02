@@ -1,7 +1,9 @@
+import 'package:makros_core/makros_core.dart';
 import 'package:makros_models/models.dart';
 
 import 'config/nutrition_target_distribution_config.dart';
 import 'nutrition_recommendation_service.dart';
+import 'results/macro_calculation_result.dart';
 import 'results/nutrition_target_distribution_result.dart';
 
 /// Distribue 7 jours civils. Les caloriesForDate sont les calories moyennes
@@ -33,7 +35,7 @@ class NutritionTargetDistributionService {
       goal: goal,
       preferences: preferences,
     );
-    final start = _civil(weekStart);
+    final start = civilDay(weekStart);
     if (start.weekday != DateTime.monday) {
       throw ArgumentError.value(
         weekStart,
@@ -43,7 +45,7 @@ class NutritionTargetDistributionService {
     }
     final byDate = <DateTime, PlannedActiveDay>{};
     for (final day in plannedDays) {
-      final date = _civil(day.date);
+      final date = civilDay(day.date);
       final offset = date.difference(start).inDays;
       if (offset < 0 || offset >= 7) {
         throw ArgumentError('Activité hors de la semaine demandée.');
@@ -79,83 +81,97 @@ class NutritionTargetDistributionService {
     _positive(fat, 'fatGrams');
     final fixedCalories = 4 * protein + 9 * fat;
     _positive(fixedCalories, 'fixedMacroCalories');
-
     final weeklyBudget = _sum(base, 'weeklyEnergyBudget');
-    // Les variations sportives sont à somme nulle, y compris lorsque
-    // la cible de transition change entre deux journées.
+    final issues = <NutritionDistributionIssue>{};
+
+    // Règle A2 — journées déjà insuffisantes avant toute redistribution.
+    final insufficientReference = [
+      for (final calories in base) calories < fixedCalories,
+    ];
+
+    // 1. Redistribution sportive à somme nulle : chaque séance remplace la
+    // moyenne hebdomadaire. Un coefficient global unique la réduit si besoin.
+    final shift = [for (final value in exercise) value - averageExercise];
+    var exerciseScale = 1.0;
+    for (var i = 0; i < 7; i++) {
+      if (shift[i] >= -_shiftEpsilon) continue;
+      if (insufficientReference[i]) {
+        // Une journée insuffisante ne finance jamais une autre journée.
+        exerciseScale = 0;
+        break;
+      }
+      final maxScale = (base[i] - fixedCalories) / -shift[i];
+      if (!maxScale.isFinite) {
+        throw StateError('Plafond de redistribution sportive non fini.');
+      }
+      if (maxScale < exerciseScale) exerciseScale = maxScale;
+    }
+    exerciseScale = exerciseScale.clamp(0.0, 1.0).toDouble();
+    if (exerciseScale < 1 && shift.any((v) => v.abs() > _shiftEpsilon)) {
+      issues.add(NutritionDistributionIssue.exerciseRedistributionLimited);
+    }
+
     final dailyEnergy = <double>[];
     final carbsEnergy = <double>[];
-    final issues = <NutritionDistributionIssue>{};
     for (var i = 0; i < 7; i++) {
-      final energy = base[i] + (exercise[i] - averageExercise);
-      if (!energy.isFinite) {
-        throw StateError('dailyEnergy : dépassement numérique.');
+      final energy = base[i] + exerciseScale * shift[i];
+      if (!energy.isFinite || energy <= 0) {
+        throw StateError('dailyEnergy : valeur numériquement invalide.');
       }
-      if (energy <= 0) {
-        issues.add(NutritionDistributionIssue.insufficientCaloriesForMacros);
-        dailyEnergy.add(energy);
-        carbsEnergy.add(energy - fixedCalories);
-        continue;
-      }
-      final remaining = energy - fixedCalories;
-      if (!remaining.isFinite) {
-        throw StateError('Dépassement numérique du budget glucidique.');
-      }
-      if (remaining < 0) {
-        issues.add(NutritionDistributionIssue.insufficientCaloriesForMacros);
-      }
-      final fatShare = 9 * fat / energy;
-      if (fatShare < 0.20 || fatShare > 0.35) {
-        issues.add(NutritionDistributionIssue.unrealisticFatEnergyShare);
+      var remaining = energy - fixedCalories;
+      // Le coefficient limite exactement une journée au minimum : seule une
+      // dérive flottante peut alors rendre la réserve infimement négative.
+      if (!insufficientReference[i] &&
+          remaining < 0 &&
+          remaining > -_numericalTolerance(fixedCalories)) {
+        remaining = 0;
       }
       dailyEnergy.add(energy);
       carbsEnergy.add(remaining);
     }
 
-    // Pas de macros négatives : un résultat impossible est explicitement
-    // signalé, sans modification silencieuse des objectifs de l'utilisateur.
-    if (issues.contains(
-      NutritionDistributionIssue.insufficientCaloriesForMacros,
-    )) {
-      return NutritionTargetDistributionResult(
-        days: const [],
-        issues: issues.toList(),
-        appliedRecommendation: recommendation,
-        mode: preferences.mode,
-        weeklyEnergyBudgetKcal: weeklyBudget,
-      );
-    }
-
+    // 2. Modulation des glucides : les jours de repos cèdent de l'énergie
+    // glucidique aux jours actifs. La modulation de 20 % est un choix produit.
     final activeCount = activity.where((value) => value).length;
     final restCount = 7 - activeCount;
-    if (activeCount == 0 || restCount == 0) {
-      if (preferences.carbCyclingAmplitudePercentage > 0) {
-        issues.add(NutritionDistributionIssue.noCarbCyclingContrast);
-      }
-    }
-    final minimumCarbEnergy = carbsEnergy.reduce((a, b) => a < b ? a : b);
-    // La modulation de 20 % est un choix de produit, pas une recommandation
-    // scientifique. La variation est centrée pour conserver le budget total.
     final activeFraction = activeCount / 7;
-    // Le pourcentage porte sur la réserve glucidique minimale. Pour les jours
-    // de repos, le prélèvement ne peut dépasser leur réserve propre.
-    // Cela évite les glucides négatifs sans ajustement silencieux.
-    final requestedTransfer =
-        minimumCarbEnergy * (preferences.carbCyclingAmplitudePercentage / 100);
-    _nonNegative(requestedTransfer, 'requestedCarbTransfer');
-    var transfer = requestedTransfer;
-    if (activeCount > 0 && restCount > 0) {
-      final restCapacity = <double>[
-        for (var i = 0; i < 7; i++)
-          if (!activity[i]) carbsEnergy[i] / activeFraction,
-      ].reduce((a, b) => a < b ? a : b);
-      if (transfer > restCapacity) {
-        transfer = restCapacity;
-        issues.add(NutritionDistributionIssue.carbCyclingAmplitudeLimited);
-      }
-    } else {
-      transfer = 0;
+    final hasContrast = activeCount > 0 && restCount > 0;
+    if (!hasContrast && preferences.carbCyclingAmplitudePercentage > 0) {
+      issues.add(NutritionDistributionIssue.noCarbCyclingContrast);
     }
+    final feasibleCarbs = [
+      for (final value in carbsEnergy)
+        if (value >= 0) value,
+    ];
+    var transfer = 0.0;
+    if (hasContrast &&
+        feasibleCarbs.isNotEmpty &&
+        preferences.carbCyclingAmplitudePercentage > 0) {
+      final minimumCarbEnergy = feasibleCarbs.reduce((a, b) => a < b ? a : b);
+      transfer =
+          minimumCarbEnergy *
+          (preferences.carbCyclingAmplitudePercentage / 100);
+      final restDays = [
+        for (var i = 0; i < 7; i++)
+          if (!activity[i]) i,
+      ];
+      if (restDays.any((i) => carbsEnergy[i] < 0)) {
+        // Un jour de repos insuffisant perdrait encore des calories (A2).
+        transfer = 0;
+        issues.add(NutritionDistributionIssue.carbCyclingAmplitudeLimited);
+      } else {
+        // Le prélèvement d'un jour de repos ne dépasse pas sa propre réserve.
+        final restCapacity = restDays
+            .map((i) => carbsEnergy[i] / activeFraction)
+            .reduce((a, b) => a < b ? a : b);
+        if (transfer > restCapacity) {
+          transfer = restCapacity;
+          issues.add(NutritionDistributionIssue.carbCyclingAmplitudeLimited);
+        }
+      }
+    }
+    _nonNegative(transfer, 'carbTransfer');
+
     final days = <DailyNutritionTarget>[];
     for (var i = 0; i < 7; i++) {
       final delta = transfer * ((activity[i] ? 1.0 : 0.0) - activeFraction);
@@ -163,21 +179,50 @@ class NutritionTargetDistributionService {
         throw StateError('Transfert glucidique : dépassement numérique.');
       }
       final adjustedCarbEnergy = carbsEnergy[i] + delta;
-      if (!adjustedCarbEnergy.isFinite || adjustedCarbEnergy < 0) {
-        throw StateError('Répartition glucidique numériquement invalide.');
+      final dayIssues = <NutritionDistributionIssue>[];
+      if (adjustedCarbEnergy < 0) {
+        // Journée insuffisante : visible, sans grammes ni macros négatives.
+        final calories = dailyEnergy[i] + delta;
+        _positive(calories, 'finalDailyCalories');
+        dayIssues.add(NutritionDistributionIssue.insufficientCaloriesForMacros);
+        issues.add(NutritionDistributionIssue.insufficientCaloriesForMacros);
+        days.add(
+          DailyNutritionTarget(
+            date: dates[i],
+            hasActivity: activity[i],
+            exerciseCaloriesKcal: exercise[i],
+            referenceCaloriesKcal: base[i],
+            caloriesKcal: calories,
+            macroStatus: MacroCalculationStatus.invalid,
+            proteinGrams: null,
+            fatGrams: null,
+            carbohydrateGrams: null,
+            issues: dayIssues,
+          ),
+        );
+        continue;
       }
-      final carbs = adjustedCarbEnergy / 4;
       final finalCalories = fixedCalories + adjustedCarbEnergy;
       _positive(finalCalories, 'finalDailyCalories');
+      final fatShare = 9 * fat / finalCalories;
+      if (fatShare < 0.20 || fatShare > 0.35) {
+        dayIssues.add(NutritionDistributionIssue.unrealisticFatEnergyShare);
+        issues.add(NutritionDistributionIssue.unrealisticFatEnergyShare);
+      }
       days.add(
         DailyNutritionTarget(
           date: dates[i],
           hasActivity: activity[i],
           exerciseCaloriesKcal: exercise[i],
+          referenceCaloriesKcal: base[i],
           caloriesKcal: finalCalories,
+          macroStatus: dayIssues.isEmpty
+              ? MacroCalculationStatus.valid
+              : MacroCalculationStatus.warning,
           proteinGrams: protein,
           fatGrams: fat,
-          carbohydrateGrams: carbs,
+          carbohydrateGrams: adjustedCarbEnergy / 4,
+          issues: dayIssues,
         ),
       );
     }
@@ -192,11 +237,14 @@ class NutritionTargetDistributionService {
       appliedRecommendation: recommendation,
       mode: preferences.mode,
       weeklyEnergyBudgetKcal: weeklyBudget,
+      exerciseRedistributionScale: exerciseScale,
     );
   }
 
-  DateTime _civil(DateTime date) =>
-      DateTime.utc(date.year, date.month, date.day);
+  static const double _shiftEpsilon = 1e-12;
+
+  static double _numericalTolerance(double reference) =>
+      1e-9 * (reference.abs() > 1 ? reference.abs() : 1);
 
   double _sum(Iterable<double> values, String label) {
     var result = 0.0;

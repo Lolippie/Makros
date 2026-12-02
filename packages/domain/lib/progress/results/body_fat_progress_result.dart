@@ -1,5 +1,30 @@
 /// Tendance entre fenêtres de mesures, indépendante des objectifs.
-enum BodyFatTrendStatus { insufficientData, decreasing, stable, increasing, unknown }
+enum BodyFatTrendStatus {
+  insufficientData,
+  decreasing,
+  stable,
+  increasing,
+  unknown,
+}
+
+/// Provenance de la méthode de mesure analysée.
+enum BodyFatMethodSelection {
+  /// Aucune méthode : aucune mesure dans le périmètre.
+  none,
+
+  /// Méthode demandée explicitement par l'appelant.
+  explicit,
+
+  /// Série « méthode inconnue » demandée explicitement.
+  unknown,
+
+  /// Une seule méthode présente dans le périmètre, retenue d'office.
+  implicit,
+
+  /// Méthode la plus récente parmi plusieurs : affichage seulement, ne doit
+  /// jamais servir à évaluer ni verrouiller un objectif.
+  exploratory,
+}
 
 class BodyFatProgressResult {
   final String userId;
@@ -7,10 +32,16 @@ class BodyFatProgressResult {
   final DateTime? earliestMeasurementDate;
   final String? measurementMethod;
   final int trendWindowDays;
+  final BodyFatMethodSelection methodSelection;
 
   /// Indique si une méthode a été sélectionnée, même si elle est inconnue.
-  final bool hasSelectedMethod;
+  bool get hasSelectedMethod => methodSelection != BodyFatMethodSelection.none;
   bool get usesUnknownMethod => hasSelectedMethod && measurementMethod == null;
+
+  /// Vrai si l'analyse peut servir à évaluer un objectif.
+  bool get isUsableForGoal =>
+      hasSelectedMethod &&
+      methodSelection != BodyFatMethodSelection.exploratory;
 
   final double? currentTrendPercentage;
   final double? previousTrendPercentage;
@@ -30,7 +61,7 @@ class BodyFatProgressResult {
     required this.earliestMeasurementDate,
     required this.measurementMethod,
     this.trendWindowDays = 28,
-    required this.hasSelectedMethod,
+    required this.methodSelection,
     required this.currentTrendPercentage,
     required this.previousTrendPercentage,
     required this.changeBetweenWindowsPercentagePoints,
@@ -56,7 +87,7 @@ class BodyFatProgressResult {
           other.earliestMeasurementDate == earliestMeasurementDate &&
           other.measurementMethod == measurementMethod &&
           other.trendWindowDays == trendWindowDays &&
-          other.hasSelectedMethod == hasSelectedMethod &&
+          other.methodSelection == methodSelection &&
           other.currentTrendPercentage == currentTrendPercentage &&
           other.previousTrendPercentage == previousTrendPercentage &&
           other.changeBetweenWindowsPercentagePoints ==
@@ -81,7 +112,7 @@ class BodyFatProgressResult {
     earliestMeasurementDate,
     measurementMethod,
     trendWindowDays,
-    hasSelectedMethod,
+    methodSelection,
     currentTrendPercentage,
     previousTrendPercentage,
     changeBetweenWindowsPercentagePoints,
@@ -102,7 +133,7 @@ class BodyFatProgressResult {
       'earliestMeasurementDate: $earliestMeasurementDate, '
       'measurementMethod: $measurementMethod, '
       'trendWindowDays: $trendWindowDays, '
-      'hasSelectedMethod: $hasSelectedMethod, '
+      'methodSelection: $methodSelection, '
       'currentTrendPercentage: $currentTrendPercentage, '
       'previousTrendPercentage: $previousTrendPercentage, '
       'changeBetweenWindowsPercentagePoints: $changeBetweenWindowsPercentagePoints, '

@@ -1,311 +1,186 @@
-import 'dart:math';
-
+import 'package:makros_core/makros_core.dart';
 import 'package:makros_models/models.dart';
 
-import 'config/nutrition_planning_config.dart';
-import 'exceptions/nutrition_planning_exception.dart';
-import 'macro_calculator_service.dart';
-import 'nutrition_calendar.dart';
-import 'results/macro_calculation_result.dart';
+import 'config/nutrition_target_distribution_config.dart';
+import 'nutrition_calculator_service.dart';
+import 'nutrition_target_distribution_service.dart';
+import 'nutrition_transition_service.dart';
 import 'results/nutrition_planning_result.dart';
 
-/// Construit un planning nutritionnel sans modifier les données d'entrée.
+/// Orchestre le calcul énergétique, la transition éventuelle et la répartition.
 ///
-/// [ArgumentError] : erreur de programmation/configuration (ex. poids invalide).
-/// [NutritionPlanningException] : incohérence de données métier (ex. date
-/// manquante, durée persistée invalide, contrat de macros rompu).
-///
-/// Option A2 : une référence déjà inférieure au minimum mathématique reste
-/// dans le résultat avec statut invalid et n'est jamais réduite davantage.
-/// Avec le coefficient global, cela peut neutraliser la redistribution.
-/// Les autres journées initialement réalisables restent réalisables.
-/// La somme hebdomadaire est conservée à l'erreur flottante près ;
-/// un clamp infinitésimal peut introduire un écart au dernier bit.
+/// Le même planning sportif sert au calcul de la moyenne hebdomadaire et
+/// à la redistribution journalière : aucune séance n'est comptée deux fois.
 class NutritionPlanningService {
-  static const int _planLength = 7;
-  static const double _scoreEpsilon = 1e-12;
-  static const double _relativeNumericalTolerance = 1e-12;
-
-  final NutritionPlanningConfig config;
-  final MacroCalculatorService macroCalculator;
-
   const NutritionPlanningService({
-    this.config = const NutritionPlanningConfig(),
-    this.macroCalculator = const MacroCalculatorService(),
+    this.calculator = const NutritionCalculatorService(),
+    this.transitionService = const NutritionTransitionService(),
+    this.distributionService = const NutritionTargetDistributionService(),
   });
 
-  double calculateActivityScore({required PlannedActiveDay day}) {
-    config.validate();
-    return _calculateActivityScore(day);
-  }
+  final NutritionCalculatorService calculator;
+  final NutritionTransitionService transitionService;
+  final NutritionTargetDistributionService distributionService;
 
-  /// Exige sept jours civils du lundi au dimanche, comme le bilan hebdomadaire.
-  /// Les références hors des sept jours sont validées mais ignorées.
-  NutritionPlanningResult calculateWeeklyPlan({
-    required List<PlannedActiveDay> days,
-    required Map<DateTime, double> referenceCaloriesByDate,
-    required double weightKg,
-    required GoalType goalType,
+  /// Planifie une [WeekPlan] persistée : valide sa cohérence et son
+  /// appartenance à l'utilisateur, puis délègue à [planWeek].
+  NutritionPlanningResult planWeekPlan({
+    required WeekPlan weekPlan,
+    required UserProfile profile,
+    required UserGoal goal,
+    required double currentWeightKg,
+    MacroDistributionPreferences preferences =
+        const MacroDistributionPreferences(),
+    NutritionTransition? transition,
+    DateTime? referenceDate,
   }) {
-    config.validate();
-    _validatePositive(weightKg, 'Le poids');
-    final inputs = _buildInputs(days, referenceCaloriesByDate);
-    final minimumCalories = macroCalculator.calculateMinimumCalories(
-      weightKg: weightKg,
-      goalType: goalType,
+    weekPlan.validate();
+    if (weekPlan.userId != profile.userId) {
+      throw ArgumentError('La semaine doit appartenir au profil fourni.');
+    }
+    return planWeek(
+      weekStart: weekPlan.weekStart,
+      profile: profile,
+      goal: goal,
+      currentWeightKg: currentWeightKg,
+      plannedDays: weekPlan.days,
+      preferences: preferences,
+      transition: transition,
+      referenceDate: referenceDate,
     );
-    if (!minimumCalories.isFinite || minimumCalories <= 0) {
-      throw const NutritionPlanningException(
-        NutritionPlanningErrorCode.invalidMacroContract,
-        'minimumCalories',
+  }
+
+  NutritionPlanningResult planWeek({
+    required DateTime weekStart,
+    required UserProfile profile,
+    required UserGoal goal,
+    required double currentWeightKg,
+    required List<PlannedActiveDay> plannedDays,
+    MacroDistributionPreferences preferences =
+        const MacroDistributionPreferences(),
+    NutritionTransition? transition,
+    DateTime? referenceDate,
+  }) {
+    final start = civilDay(weekStart);
+    if (start.weekday != DateTime.monday) {
+      throw ArgumentError.value(
+        weekStart,
+        'weekStart',
+        'Le début de semaine doit être un lundi civil.',
+      );
+    }
+    // Audit 1 : valider les dates du planning avant les calculs énergétiques.
+    final seenDays = <DateTime>{};
+    for (final day in plannedDays) {
+      final civilDate = civilDay(day.date);
+      if (civilDate.isBefore(start) ||
+          !civilDate.isBefore(start.add(const Duration(days: 7)))) {
+        throw ArgumentError('Activité hors de la semaine demandée.');
+      }
+      if (!seenDays.add(civilDate)) {
+        throw ArgumentError('Deux entrées pour le même jour civil.');
+      }
+    }
+    if (transition != null && transition.userGoalId != goal.id) {
+      throw ArgumentError(
+        'La transition doit appartenir à l’objectif utilisateur fourni.',
       );
     }
 
-    final mean = inputs.scores.reduce((a, b) => a + b) / _planLength;
-    final centered = inputs.scores.map((score) => score - mean).toList();
-    final decision = _computeScale(inputs, centered, minimumCalories);
-    final scale = decision.scale;
+    // Audit 2 : la date de référence doit représenter une journée de la
+    // semaine calculée, pour éviter une estimation historique incohérente.
+    if (referenceDate != null) {
+      final civilReference = civilDay(referenceDate);
+      if (civilReference.isBefore(start) ||
+          !civilReference.isBefore(start.add(const Duration(days: 7)))) {
+        throw ArgumentError(
+          'referenceDate doit appartenir à la semaine demandée.',
+        );
+      }
+    }
 
-    final results = <PlannedNutritionDayResult>[];
-    for (var i = 0; i < _planLength; i++) {
-      final reference = inputs.references[i];
-      var planned = reference + centered[i] * scale;
-      // Correction uniquement d'une dérive flottante, pas d'une violation
-      // réelle des contraintes. Les ajustements ne sont donc pas exactement
-      // à somme nulle au dernier bit du double.
-      if (reference >= minimumCalories && planned < minimumCalories) {
-        final drift = minimumCalories - planned;
-        final tolerance =
-            _relativeNumericalTolerance *
-            max(1.0, max(reference.abs(), minimumCalories.abs()));
-        if (drift > tolerance) {
-          throw NutritionPlanningException(
-            NutritionPlanningErrorCode.numericalConstraintViolation,
-            dayLabel(inputs.dates[i]),
-          );
-        }
-        planned = minimumCalories;
-      }
-      if (!planned.isFinite || planned <= 0) {
-        throw NutritionPlanningException(
-          NutritionPlanningErrorCode.invalidMacroContract,
-          dayLabel(inputs.dates[i]),
-        );
-      }
-      final macroResult = macroCalculator.calculate(
-        weightKg: weightKg,
-        targetCalories: planned,
-        goalType: goalType,
-      );
-      final valid =
-          macroResult.status == MacroCalculationStatus.valid ||
-          macroResult.status == MacroCalculationStatus.warning;
-      if (valid != (macroResult.macros != null)) {
-        throw NutritionPlanningException(
-          NutritionPlanningErrorCode.invalidMacroContract,
-          dayLabel(inputs.dates[i]),
-        );
-      }
-      results.add(
-        PlannedNutritionDayResult(
-          date: inputs.dates[i],
-          referenceCalories: inputs.references[i],
-          plannedCalories: planned,
-          activityScore: inputs.scores[i],
-          targetMacros: macroResult.macros,
-          macroStatus: macroResult.status,
-          macroIssues: List.unmodifiable(macroResult.issues),
-        ),
+    // Une date explicite évite un résultat dépendant de l'horloge système.
+    // Par défaut, les besoins sont évalués au début de la semaine demandée.
+    final calculation = calculator.calculate(
+      profile: profile,
+      goal: goal,
+      currentWeightKg: currentWeightKg,
+      plannedDays: plannedDays,
+      referenceDate: referenceDate ?? start,
+    );
+
+    // Une transition créée à partir d'une ancienne cible ne doit pas être
+    // réutilisée silencieusement après un recalcul des besoins énergétiques.
+    if (transition != null &&
+        (!transition.targetCalories.isFinite ||
+            (transition.targetCalories - calculation.targetCaloriesKcal).abs() >
+                0.01)) {
+      throw StateError(
+        'La cible de la transition ne correspond pas à la cible recalculée. '
+        'Recréer ou actualiser la transition avant de planifier.',
       );
     }
+
+    // Audit 4 : une seule estimation par séance est partagée avec le
+    // distributeur. Le calculateur utilise la même formule et le même poids.
+    final sessionCaloriesByDate = <DateTime, double>{};
+    for (final day in plannedDays) {
+      if (!day.hasActivity) continue;
+      // Somme de toutes les séances du jour (plusieurs séances possibles).
+      sessionCaloriesByDate[civilDay(day.date)] = calculator
+          .calculateDayExerciseCalories(weightKg: currentWeightKg, day: day);
+    }
+    final summedSessionCalories = sessionCaloriesByDate.values.fold<double>(
+      0.0,
+      (total, value) => total + value,
+    );
+    final expectedSessionCalories = calculation.weeklyExerciseCaloriesKcal;
+    final tolerance =
+        1e-9 *
+        (expectedSessionCalories.abs() > 1.0
+            ? expectedSessionCalories.abs()
+            : 1.0);
+    if (!summedSessionCalories.isFinite ||
+        (summedSessionCalories - expectedSessionCalories).abs() > tolerance) {
+      throw StateError('Incohérence entre les dépenses sportives calculées.');
+    }
+
+    final distribution = distributionService.distribute(
+      weekStart: start,
+      weightKg: currentWeightKg,
+      goal: _distributionGoal(goal.type),
+      preferences: preferences,
+      plannedDays: plannedDays,
+      caloriesForDate: (date) => transition == null
+          ? calculation.targetCaloriesKcal
+          : transitionService.calculateCaloriesAtDate(
+              transition: transition,
+              date: date,
+            ),
+      exerciseCaloriesForDay: (day) =>
+          sessionCaloriesByDate[civilDay(day.date)] ?? 0.0,
+    );
+
+    // Règle A2 : les journées insuffisantes restent visibles, donc le
+    // distributeur retourne toujours sept journées.
+    if (distribution.days.length != 7) {
+      throw StateError('Un planning doit contenir sept journées.');
+    }
+    if (!distribution.weeklyEnergyBudgetKcal.isFinite ||
+        distribution.weeklyEnergyBudgetKcal <= 0) {
+      throw StateError('Budget énergétique hebdomadaire invalide.');
+    }
+
     return NutritionPlanningResult(
-      days: List.unmodifiable(results),
-      redistributionLimitedBy: decision.reason,
-      requestedScale: config.caloriesPerActivityScorePoint,
-      appliedScale: scale,
-      limitingDate: decision.limitingDate,
+      calculation: calculation,
+      distribution: distribution,
+      usesTransition: transition != null,
     );
   }
 
-  _PlanningInputs _buildInputs(
-    List<PlannedActiveDay> days,
-    Map<DateTime, double> referenceCaloriesByDate,
-  ) {
-    if (days.length != _planLength) {
-      throw const NutritionPlanningException(
-        NutritionPlanningErrorCode.invalidDayCount,
-        'dayCount',
-      );
-    }
-    final sorted = [...days]
-      ..sort((a, b) => calendarDay(a.date).compareTo(calendarDay(b.date)));
-    final normalized = <DateTime, double>{};
-    for (final entry in referenceCaloriesByDate.entries) {
-      final date = calendarDay(entry.key);
-      if (normalized.containsKey(date)) {
-        throw NutritionPlanningException(
-          NutritionPlanningErrorCode.duplicateReferenceDate,
-          dayLabel(date),
-        );
-      }
-      if (!entry.value.isFinite || entry.value <= 0) {
-        throw NutritionPlanningException(
-          NutritionPlanningErrorCode.invalidReference,
-          dayLabel(date),
-        );
-      }
-      normalized[date] = entry.value;
-    }
-
-    final dates = <DateTime>[];
-    final references = <double>[];
-    final scores = <double>[];
-    final limits = <double>[];
-    for (final day in sorted) {
-      final date = calendarDay(day.date);
-      if (dates.isNotEmpty && date == dates.last) {
-        throw NutritionPlanningException(
-          NutritionPlanningErrorCode.duplicateDay,
-          dayLabel(date),
-        );
-      }
-      if (dates.isNotEmpty && date.difference(dates.last).inDays != 1) {
-        throw NutritionPlanningException(
-          NutritionPlanningErrorCode.nonConsecutiveDays,
-          dayLabel(date),
-        );
-      }
-      if (dates.isEmpty && date.weekday != DateTime.monday) {
-        throw NutritionPlanningException(
-          NutritionPlanningErrorCode.invalidWeekStart,
-          dayLabel(date),
-        );
-      }
-      final reference = normalized[date];
-      if (reference == null) {
-        throw NutritionPlanningException(
-          NutritionPlanningErrorCode.missingReference,
-          dayLabel(date),
-        );
-      }
-      dates.add(date);
-      references.add(reference);
-      scores.add(_calculateActivityScore(day));
-      limits.add(
-        min(
-          reference * config.maxDailyVariationFraction,
-          config.maxDailyVariationCalories,
-        ),
-      );
-    }
-    return _PlanningInputs(dates, references, scores, limits);
-  }
-
-  _ScaleDecision _computeScale(
-    _PlanningInputs inputs,
-    List<double> centered,
-    double minimumCalories,
-  ) {
-    var scale = config.caloriesPerActivityScorePoint;
-    var reason = RedistributionLimitReason.none;
-    DateTime? limitingDate;
-    for (var i = 0; i < _planLength; i++) {
-      final score = centered[i];
-      if (score.abs() < _scoreEpsilon) continue;
-      final dailyBound = inputs.limits[i] / score.abs();
-      if (dailyBound < scale) {
-        scale = dailyBound;
-        reason = RedistributionLimitReason.dailyLimit;
-        limitingDate = inputs.dates[i];
-      }
-      if (score >= 0) continue;
-
-      final reference = inputs.references[i];
-      if (reference < minimumCalories) {
-        // A2 : une journée déjà insuffisante ne perd aucune calorie.
-        // Le coefficient étant global, toute la semaine est neutralisée.
-        return _ScaleDecision(
-          0.0,
-          RedistributionLimitReason.minimumCalories,
-          inputs.dates[i],
-        );
-      }
-      final available = reference - minimumCalories;
-      final bound = max(0.0, available / score.abs());
-      if (bound < scale ||
-          (bound == scale &&
-              reason != RedistributionLimitReason.minimumCalories)) {
-        scale = bound;
-        reason = RedistributionLimitReason.minimumCalories;
-        limitingDate = inputs.dates[i];
-      }
-    }
-    return _ScaleDecision(scale, reason, limitingDate);
-  }
-
-  double _calculateActivityScore(PlannedActiveDay day) {
-    if (!day.hasActivity) return 0.0;
-    final duration =
-        day.plannedDurationMinutes ?? config.defaultActivityDurationMinutes;
-    if (duration <= 0) {
-      throw const NutritionPlanningException(
-        NutritionPlanningErrorCode.invalidActivityDuration,
-        'duration',
-      );
-    }
-    final score =
-        _getSportWeight(day.sportType) *
-        duration /
-        config.referenceDurationMinutes;
-    if (!score.isFinite) {
-      throw const NutritionPlanningException(
-        NutritionPlanningErrorCode.invalidActivityScore,
-        'activityScore',
-      );
-    }
-    return min(score, config.maxActivityScore);
-  }
-
-  double _getSportWeight(SportType? type) {
-    switch (type) {
-      case SportType.gym:
-        return config.gymWeight;
-      case SportType.running:
-        return config.runningWeight;
-      case SportType.walking:
-        return config.walkingWeight;
-      case SportType.cycling:
-        return config.cyclingWeight;
-      case SportType.swimming:
-        return config.swimmingWeight;
-      case SportType.cardio:
-        return config.cardioWeight;
-      case SportType.other:
-      case null:
-        return config.otherWeight;
-    }
-  }
-
-  void _validatePositive(double value, String label) {
-    if (!value.isFinite || value <= 0) {
-      throw ArgumentError('$label doit être strictement positif et fini.');
-    }
-  }
-}
-
-class _PlanningInputs {
-  final List<DateTime> dates;
-  final List<double> references;
-  final List<double> scores;
-  final List<double> limits;
-
-  const _PlanningInputs(this.dates, this.references, this.scores, this.limits);
-}
-
-class _ScaleDecision {
-  final double scale;
-  final RedistributionLimitReason reason;
-  final DateTime? limitingDate;
-
-  const _ScaleDecision(this.scale, this.reason, this.limitingDate);
+  NutritionGoalType _distributionGoal(GoalType goal) => switch (goal) {
+    GoalType.cut => NutritionGoalType.cut,
+    GoalType.maintenance => NutritionGoalType.maintenance,
+    GoalType.bulk => NutritionGoalType.bulk,
+  };
 }

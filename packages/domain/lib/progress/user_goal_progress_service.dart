@@ -1,6 +1,6 @@
 import 'package:makros_models/models.dart';
 
-import '../utils/civil_calendar.dart';
+import 'package:makros_core/makros_core.dart';
 import 'body_fat_goal_progress_service.dart';
 import 'exceptions/goal_progress_exception.dart';
 import 'goal_progress_service.dart';
@@ -35,7 +35,8 @@ class UserGoalProgressService {
       (issue) => issue.isBlocking && issue.affectsIdentityOrPeriod,
     )) {
       throw GoalProgressException(
-        GoalProgressErrorCode.invalidGoal, goalId: goal.id,
+        GoalProgressErrorCode.invalidGoal,
+        goalId: goal.id,
       );
     }
     final active = !day.isBefore(start) && (end == null || !day.isAfter(end));
@@ -46,13 +47,19 @@ class UserGoalProgressService {
       final analysis = nutritionWeightProgress;
       if (analysis.userId != goal.userId) {
         nutritionError = GoalProgressException(
-          GoalProgressErrorCode.userMismatch, goalId: goal.id);
+          GoalProgressErrorCode.userMismatch,
+          goalId: goal.id,
+        );
       } else if (civilDay(analysis.asOfDay) != day) {
         nutritionError = GoalProgressException(
-          GoalProgressErrorCode.analysisDateMismatch, goalId: goal.id);
+          GoalProgressErrorCode.analysisDateMismatch,
+          goalId: goal.id,
+        );
       } else if (analysis.earliestMeasurementDate != null) {
         nutritionError = GoalProgressException(
-          GoalProgressErrorCode.invalidWeightAnalysis, goalId: goal.id);
+          GoalProgressErrorCode.invalidWeightAnalysis,
+          goalId: goal.id,
+        );
       } else {
         recalc = analysis.shouldSuggestRecalculation;
       }
@@ -62,7 +69,10 @@ class UserGoalProgressService {
     GoalProgressException? bodyFatError;
     try {
       bodyFat = bodyFatGoalProgressService.analyze(
-        goal: goal, asOf: asOf, progress: bodyFatProgress);
+        goal: goal,
+        asOf: asOf,
+        progress: bodyFatProgress,
+      );
     } on GoalProgressException catch (error) {
       bodyFatError = error;
     }
@@ -77,10 +87,14 @@ class UserGoalProgressService {
       if (target == null) {
         state = UserGoalEvaluationState.noTarget;
       } else if (goal.validationIssues.any(
-        (issue) => issue.isBlocking && issue.affectsWeight,
-      ) || !target.isFinite || target <= 0) {
+            (issue) => issue.isBlocking && issue.affectsWeight,
+          ) ||
+          !target.isFinite ||
+          target <= 0) {
         weightError = GoalProgressException(
-          GoalProgressErrorCode.invalidGoal, goalId: goal.id);
+          GoalProgressErrorCode.invalidGoal,
+          goalId: goal.id,
+        );
       } else if (weightProgress == null) {
         state = UserGoalEvaluationState.noAnalysis;
       } else {
@@ -107,15 +121,20 @@ class UserGoalProgressService {
             state = UserGoalEvaluationState.evaluated;
             final last = analysis.lastMeasurementDate;
             final lastDay = last == null ? null : civilDay(last);
-            final inPeriod = lastDay != null &&
-                !lastDay.isBefore(start) && !lastDay.isAfter(day);
+            final inPeriod =
+                lastDay != null &&
+                !lastDay.isBefore(start) &&
+                !lastDay.isAfter(day);
             final historicalIssue = goal.validationIssues.any(
               (issue) => issue.isHistorical && issue.affectsWeight,
             );
-            markWeight = goal.type != GoalType.maintenance &&
-                !goal.targetWeightAchieved && !historicalIssue &&
+            markWeight =
+                goal.type != GoalType.maintenance &&
+                !goal.targetWeightAchieved &&
+                !historicalIssue &&
                 weight.weightGoalState == WeightGoalState.reached &&
-                analysis.isTrendFresh && inPeriod;
+                analysis.isTrendFresh &&
+                inPeriod;
           } on GoalProgressException catch (error) {
             weightError = error;
           }

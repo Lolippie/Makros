@@ -1,3 +1,4 @@
+import 'package:makros_core/makros_core.dart';
 import 'package:makros_models/models.dart';
 
 import 'config/daily_nutrition_config.dart';
@@ -32,7 +33,7 @@ class DailyNutritionService {
   DailyNutritionResult calculate({
     required String userId,
     required DateTime date,
-    required List<DailyMeal> meals,
+    required List<Meal> meals,
     PlannedActiveDay? plannedDay,
     Macros? fallbackTarget,
     MacroCalculationStatus? macroStatus,
@@ -41,8 +42,8 @@ class DailyNutritionService {
   }) {
     config.validate();
     _validateUserId(userId);
-    final selectedDay = calendarDay(date);
-    final today = calendarDay(asOf);
+    final selectedDay = civilDay(date);
+    final today = civilDay(asOf);
     final dayStatus = dayStatusFor(selectedDay, today);
 
     _validateInputs(
@@ -117,7 +118,7 @@ class DailyNutritionService {
         );
       }
     } else {
-      if (calendarDay(planned.date) != selectedDay) {
+      if (civilDay(planned.date) != selectedDay) {
         throw DailyNutritionException(
           DailyNutritionErrorCode.invalidPlanning,
           planned.id,
@@ -142,7 +143,7 @@ class DailyNutritionService {
     }
     if (validation != null &&
         (validation.userId != userId ||
-            calendarDay(validation.date) != selectedDay)) {
+            civilDay(validation.date) != selectedDay)) {
       throw const DailyNutritionException(
         DailyNutritionErrorCode.invalidManualValidation,
         'mismatched-user-or-day',
@@ -150,16 +151,15 @@ class DailyNutritionService {
     }
   }
 
-  List<DailyMeal> _filterAndValidateMeals(
-    List<DailyMeal> meals,
+  List<Meal> _filterAndValidateMeals(
+    List<Meal> meals,
     String userId,
     DateTime selectedDay,
   ) {
     // Les repas hors périmètre sont ignorés, y compris leurs doublons.
     final selected = meals
         .where(
-          (meal) =>
-              meal.userId == userId && calendarDay(meal.date) == selectedDay,
+          (meal) => meal.userId == userId && civilDay(meal.date) == selectedDay,
         )
         .toList();
     final ids = <String>{};
@@ -175,7 +175,7 @@ class DailyNutritionService {
     return selected;
   }
 
-  Macros _sumMeals(List<DailyMeal> meals) {
+  Macros _sumMeals(List<Meal> meals) {
     var total = const Macros(
       calories: 0,
       protein: 0,
@@ -243,7 +243,7 @@ class DailyNutritionService {
     }
   }
 
-  void _validateMeal(DailyMeal meal) {
+  void _validateMeal(Meal meal) {
     if (meal.id.trim().isEmpty) {
       throw DailyNutritionException(
         DailyNutritionErrorCode.invalidMeal,
@@ -258,15 +258,18 @@ class DailyNutritionService {
           item.id,
         );
       }
-      if (item.food.id.trim().isEmpty ||
+      // Unité incompatible (ex. ml pour un aliment « pour 100 g », portion
+      // sans taille) : aucune conversion n'est inventée.
+      if (item.foodId.trim().isEmpty ||
           !item.quantity.isFinite ||
-          item.quantity <= 0) {
+          item.quantity <= 0 ||
+          !item.hasCompatibleUnit) {
         throw DailyNutritionException(
           DailyNutritionErrorCode.invalidMealItem,
           item.id,
         );
       }
-      validateNutritionMacros(item.food.macros, item.food.id);
+      validateNutritionMacros(item.macrosPer100, item.foodId);
       validateNutritionMacros(item.macros, item.id);
     }
   }

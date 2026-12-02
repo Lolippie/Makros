@@ -1,6 +1,7 @@
 import 'package:makros_models/models.dart';
 import 'package:makros_nutrition/nutrition/daily_nutrition_day_status.dart';
 import 'package:makros_nutrition/nutrition/results/daily_nutrition_result.dart';
+import 'package:makros_nutrition/nutrition/daily_nutrition_service.dart';
 import 'package:makros_nutrition/nutrition/weekly_nutrition_service.dart';
 import 'package:makros_nutrition/nutrition/exceptions/daily_nutrition_exception.dart';
 import 'package:makros_nutrition/nutrition/results/macro_calculation_result.dart';
@@ -367,4 +368,52 @@ void main() {
     expect(r.manuallyValidatedDayCount, 1);
     expect(r.unevaluableCompletedDayCount, 2);
   });
+
+  test(
+    'jour clos aux fibres inconnues : accepté et évalué sans les fibres',
+    () {
+      final monday = DateTime(2026, 11, 2);
+      final asOf = DateTime(2026, 11, 5);
+      const withoutFiber = Macros(
+        calories: 2000,
+        protein: 120,
+        carbohydrates: 250,
+        fat: 60,
+      );
+      final daily = const DailyNutritionService().calculate(
+        userId: 'user-1',
+        date: monday,
+        asOf: asOf,
+        fallbackTarget: target,
+        meals: [
+          Meal(
+            id: 'm1',
+            userId: 'user-1',
+            date: monday,
+            type: MealType.lunch,
+            items: [
+              MealItem.fromFood(
+                id: 'i1',
+                food: const Food(id: 'f1', name: 'OFF', macros: withoutFiber),
+                quantity: 100,
+              ),
+            ],
+            createdAt: monday,
+            updatedAt: monday,
+          ),
+        ],
+      );
+      expect(daily.consumed.fiber, isNull);
+
+      final r = service.calculate(
+        userId: 'user-1',
+        dateInWeek: monday,
+        asOf: asOf,
+        dailyResults: [daily],
+      );
+      expect(r.evaluatedCompletedDays, 1);
+      expect(r.successfulCompletedDays, 1);
+      expect(r.totalConsumed.fiber, isNull);
+    },
+  );
 }

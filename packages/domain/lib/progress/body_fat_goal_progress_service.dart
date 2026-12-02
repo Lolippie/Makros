@@ -1,5 +1,5 @@
 import 'package:makros_models/models.dart';
-import '../utils/civil_calendar.dart';
+import 'package:makros_core/makros_core.dart';
 import 'exceptions/goal_progress_exception.dart';
 import 'results/body_fat_goal_progress_result.dart';
 import 'results/body_fat_progress_result.dart';
@@ -41,10 +41,14 @@ class BodyFatGoalProgressService {
     );
 
     final issues = goal.validationIssues;
-    final blocking = issues.where((issue) =>
-        issue.isBlocking &&
-        (issue.affectsIdentityOrPeriod || issue.affectsBodyFat) &&
-        issue != UserGoalValidationIssue.emptyMeasurementMethod).toList();
+    final blocking = issues
+        .where(
+          (issue) =>
+              issue.isBlocking &&
+              (issue.affectsIdentityOrPeriod || issue.affectsBodyFat) &&
+              issue != UserGoalValidationIssue.emptyMeasurementMethod,
+        )
+        .toList();
     if (blocking.isNotEmpty || (rawTarget != null && target == null)) {
       return make(BodyFatGoalState.invalidGoal);
     }
@@ -82,7 +86,9 @@ class BodyFatGoalProgressService {
         goalId: goal.id,
       );
     }
-    if (!progress.hasSelectedMethod ||
+    // Une analyse exploratoire (méthode la plus récente parmi plusieurs) est
+    // réservée à l'affichage : elle ne peut ni évaluer ni verrouiller.
+    if (!progress.isUsableForGoal ||
         normalizeMeasurementMethod(progress.measurementMethod) != method) {
       throw GoalProgressException(
         GoalProgressErrorCode.measurementMethodMismatch,
@@ -135,11 +141,13 @@ class BodyFatGoalProgressService {
 
     final reached = switch (goal.type) {
       GoalType.cut => current <= target + tolerance + epsilon,
-      GoalType.bulk => (current - target).abs() <= tolerance + epsilon,
+      // En bulk, la cible de gras est un plafond (cahier des fonctionnalités) :
+      // l'objectif est respecté tant que le gras ne dépasse pas cible + tolérance.
+      GoalType.bulk => current <= target + tolerance + epsilon,
       GoalType.maintenance => (current - target).abs() <= tolerance + epsilon,
     };
     // La tolérance sert à l'affichage, pas au verrou historique.
-    // En bulk, la cible est symétrique mais le verrou reste désactivé.
+    // En bulk et en maintenance, aucun verrou historique.
     final strictlyReached = switch (goal.type) {
       GoalType.cut => current <= target + epsilon,
       GoalType.bulk || GoalType.maintenance => false,

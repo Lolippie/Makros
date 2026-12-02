@@ -3,24 +3,43 @@ class Macros {
   final double protein;
   final double carbohydrates;
   final double fat;
-  final double fiber;
+
+  /// Fibres en grammes. `null` signifie « inconnu » (donnée absente, par
+  /// exemple sur une fiche Open Food Facts) : ce n'est jamais assimilé à 0.
+  /// Pour une cible, `null` ou 0 signifie que les fibres ne sont pas suivies.
+  final double? fiber;
 
   const Macros({
     required this.calories,
     required this.protein,
     required this.carbohydrates,
     required this.fat,
-    this.fiber = 0,
+    this.fiber,
   });
 
-  // Additionne deux ensembles de macros.
+  /// Élément neutre des sommes : un ensemble vide d'aliments contient
+  /// zéro fibre connue.
+  static const Macros zero = Macros(
+    calories: 0,
+    protein: 0,
+    carbohydrates: 0,
+    fat: 0,
+    fiber: 0,
+  );
+
+  bool get hasKnownFiber => fiber != null;
+
+  // Additionne deux ensembles de macros. Une fibre inconnue rend la somme
+  // inconnue : on ne sous-estime pas silencieusement le total.
   Macros operator +(Macros other) {
     return Macros(
       calories: calories + other.calories,
       protein: protein + other.protein,
       carbohydrates: carbohydrates + other.carbohydrates,
       fat: fat + other.fat,
-      fiber: fiber + other.fiber,
+      fiber: fiber == null || other.fiber == null
+          ? null
+          : fiber! + other.fiber!,
     );
   }
 
@@ -31,7 +50,7 @@ class Macros {
       protein: protein * multiplier,
       carbohydrates: carbohydrates * multiplier,
       fat: fat * multiplier,
-      fiber: fiber * multiplier,
+      fiber: fiber == null ? null : fiber! * multiplier,
     );
   }
 }

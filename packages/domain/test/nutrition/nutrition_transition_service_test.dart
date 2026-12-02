@@ -1,3 +1,4 @@
+import 'package:makros_core/makros_core.dart';
 import 'package:makros_models/models.dart';
 import 'package:makros_nutrition/nutrition/nutrition_transition_service.dart';
 import 'package:test/test.dart';
@@ -248,7 +249,7 @@ void main() {
       expect(result.currentCalories, 1000);
       expect(result.progressPercentage, 0);
       expect(result.status, NutritionTransitionStatus.pending);
-      expect(result.nextStepDate, day(2));
+      expect(result.nextStepDate, civilDay(day(2)));
       expect(result.isCompleted, isFalse);
     });
 
@@ -261,7 +262,7 @@ void main() {
       expect(result.currentCalories, 1100);
       expect(result.progressPercentage, closeTo(100 / 3, 0.0001));
       expect(result.status, NutritionTransitionStatus.inProgress);
-      expect(result.nextStepDate, day(4));
+      expect(result.nextStepDate, civilDay(day(4)));
       expect(result.isCompleted, isFalse);
     });
 
@@ -351,7 +352,7 @@ void main() {
       () {
         expect(
           service.calculateNextStepDate(transition: transition(), date: day(0)),
-          day(2),
+          civilDay(day(2)),
         );
         expect(
           service.calculateNextStepDate(
@@ -379,7 +380,7 @@ void main() {
         date: day(-5),
       );
 
-      expect(result, day(2));
+      expect(result, civilDay(day(2)));
     });
 
     test('returns the next step after the current boundary', () {
@@ -388,7 +389,7 @@ void main() {
         date: day(2),
       );
 
-      expect(result, day(4));
+      expect(result, civilDay(day(4)));
     });
 
     test('returns null when the final target has been reached', () {

@@ -37,17 +37,23 @@ void main() {
   PlannedActiveDay activeDay({
     DateTime? date,
     bool hasActivity = true,
-    SportType? sportType = SportType.running,
-    ActivityIntensity? intensity = ActivityIntensity.moderate,
-    int? duration = 60,
+    SportType sportType = SportType.running,
+    ActivityIntensity intensity = ActivityIntensity.moderate,
+    int duration = 60,
   }) => PlannedActiveDay(
     id: 'day-1',
     weekPlanId: 'week-1',
     date: date ?? DateTime(2025, 6, 15),
-    hasActivity: hasActivity,
-    sportType: sportType,
-    intensity: intensity,
-    plannedDurationMinutes: duration,
+    sessions: hasActivity
+        ? [
+            PlannedSession(
+              id: 's1',
+              sportType: sportType,
+              intensity: intensity,
+              durationMinutes: duration,
+            ),
+          ]
+        : const [],
   );
 
   group('Dépense énergétique de repos', () {
@@ -249,12 +255,65 @@ void main() {
       );
     });
 
-    test('séance active incomplète rejetée', () {
+    // Une séance incomplète n'est plus représentable (champs obligatoires).
+    test('plusieurs séances le même jour : dépenses additionnées', () {
+      final day = PlannedActiveDay(
+        id: 'day-1',
+        weekPlanId: 'week-1',
+        date: DateTime(2025, 6, 15),
+        sessions: const [
+          PlannedSession(
+            id: 'matin',
+            sportType: SportType.running,
+            intensity: ActivityIntensity.moderate,
+            durationMinutes: 60,
+          ),
+          PlannedSession(
+            id: 'soir',
+            sportType: SportType.gym,
+            intensity: ActivityIntensity.high,
+            durationMinutes: 30,
+          ),
+        ],
+      );
+      // Course : (8 − 1) × 1,05 × 70 × 1 = 514,5 ;
+      // muscu : (6 − 1) × 1,05 × 70 × 0,5 = 183,75.
       expect(
-        () => service.calculateWeeklyExerciseCalories(
+        service.calculateDayExerciseCalories(weightKg: 70, day: day),
+        closeTo(698.25, 1e-9),
+      );
+      expect(
+        service.calculateWeeklyExerciseCalories(
           weightKg: 70,
-          plannedDays: [activeDay(duration: null)],
+          plannedDays: [day],
         ),
+        closeTo(698.25, 1e-9),
+      );
+      expect(day.totalDurationMinutes, 90);
+    });
+
+    test('identifiants de séance dupliqués dans une journée rejetés', () {
+      final day = PlannedActiveDay(
+        id: 'day-1',
+        weekPlanId: 'week-1',
+        date: DateTime(2025, 6, 15),
+        sessions: const [
+          PlannedSession(
+            id: 's',
+            sportType: SportType.running,
+            intensity: ActivityIntensity.low,
+            durationMinutes: 30,
+          ),
+          PlannedSession(
+            id: 's',
+            sportType: SportType.running,
+            intensity: ActivityIntensity.low,
+            durationMinutes: 30,
+          ),
+        ],
+      );
+      expect(
+        () => service.calculateDayExerciseCalories(weightKg: 70, day: day),
         throwsArgumentError,
       );
     });
@@ -353,38 +412,6 @@ void main() {
       expect(result.maintenanceCaloriesKcal, 2346.75);
       expect(result.adjustmentPercentage, -15);
       expect(result.targetCaloriesKcal, closeTo(1994.7375, 0.0001));
-    });
-
-    test('seuil de variation du poids inclus et symétrique', () {
-      expect(
-        service.shouldRecalculateForWeightChange(
-          currentWeight: 71,
-          referenceWeight: 70,
-        ),
-        isTrue,
-      );
-      expect(
-        service.shouldRecalculateForWeightChange(
-          currentWeight: 69,
-          referenceWeight: 70,
-        ),
-        isTrue,
-      );
-      expect(
-        service.shouldRecalculateForWeightChange(
-          currentWeight: 70.5,
-          referenceWeight: 70,
-        ),
-        isFalse,
-      );
-      expect(
-        () => service.shouldRecalculateForWeightChange(
-          currentWeight: 70,
-          referenceWeight: 70,
-          threshold: 0,
-        ),
-        throwsArgumentError,
-      );
     });
   });
 

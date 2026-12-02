@@ -22,12 +22,12 @@ void main() {
     fiber: 30,
   );
 
-  DailyMeal createMeal({
+  Meal createMeal({
     String id = 'meal-1',
     String userId = 'user-1',
     DateTime? mealDate,
   }) {
-    return DailyMeal(
+    return Meal(
       id: id,
       userId: userId,
       date: mealDate ?? date,
@@ -38,7 +38,7 @@ void main() {
     );
   }
 
-  DailyMeal createMealWithMacros({
+  Meal createMealWithMacros({
     required Macros macrosPer100g,
     double quantity = 100,
     String id = 'meal-1',
@@ -47,12 +47,14 @@ void main() {
   }) {
     final food = Food(id: 'food-$id', name: 'Test food', macros: macrosPer100g);
 
-    return DailyMeal(
+    return Meal(
       id: id,
       userId: userId,
       date: mealDate ?? date,
       type: MealType.values.first,
-      items: [MealItem(id: 'item-$id', food: food, quantity: quantity)],
+      items: [
+        MealItem.fromFood(id: 'item-$id', food: food, quantity: quantity),
+      ],
       createdAt: date,
       updatedAt: date,
     );
@@ -66,13 +68,12 @@ void main() {
       id: 'day-1',
       weekPlanId: 'week-1',
       date: plannedDate ?? date,
-      hasActivity: false,
       targetMacros: targetMacros,
     );
   }
 
   DailyNutritionResult calculate({
-    List<DailyMeal> meals = const [],
+    List<Meal> meals = const [],
     PlannedActiveDay? plannedDay,
     Macros? fallbackTarget,
     String userId = 'user-1',
@@ -789,14 +790,14 @@ void main() {
           fat: 5,
         ),
       );
-      final meal = DailyMeal(
+      final meal = Meal(
         id: 'mixed-meal',
         userId: 'user-1',
         date: date,
         type: MealType.values.first,
         items: [
-          MealItem(id: 'bad', food: invalidFood, quantity: 100),
-          MealItem(id: 'good', food: validFood, quantity: 100),
+          MealItem.fromFood(id: 'bad', food: invalidFood, quantity: 100),
+          MealItem.fromFood(id: 'good', food: validFood, quantity: 100),
         ],
         createdAt: date,
         updatedAt: date,
@@ -1387,6 +1388,127 @@ void main() {
         fallbackTarget: target,
       );
       expect(result.targetSource, DailyNutritionTargetSource.fallback);
+    });
+  });
+
+  group('Unités des ingrédients', () {
+    test('unité incompatible rejetée sans conversion inventée', () {
+      const solid = Food(
+        id: 'f',
+        name: 'Solide',
+        macros: Macros(calories: 100, protein: 10, carbohydrates: 10, fat: 2),
+      );
+      final meal = Meal(
+        id: 'm',
+        userId: 'user-1',
+        date: date,
+        type: MealType.lunch,
+        items: [
+          MealItem.fromFood(
+            id: 'i',
+            food: solid,
+            quantity: 100,
+            unit: QuantityUnit.milliliter,
+          ),
+        ],
+        createdAt: date,
+        updatedAt: date,
+      );
+      expect(
+        () => calculate(meals: [meal], fallbackTarget: target),
+        throwsA(
+          isA<DailyNutritionException>().having(
+            (e) => e.code,
+            'code',
+            DailyNutritionErrorCode.invalidMealItem,
+          ),
+        ),
+      );
+    });
+  });
+
+  group('Fibres inconnues (décision du 2 décembre 2026)', () {
+    // Les autres macros tombent exactement sur la cible : seul le
+    // traitement des fibres décide du verdict.
+    List<Meal> mealsWithFiber(double? secondFiber) => [
+      createMealWithMacros(
+        id: 'a',
+        macrosPer100g: const Macros(
+          calories: 1000,
+          protein: 65,
+          carbohydrates: 125,
+          fat: 30,
+          fiber: 5,
+        ),
+      ),
+      createMealWithMacros(
+        id: 'b',
+        macrosPer100g: Macros(
+          calories: 1000,
+          protein: 65,
+          carbohydrates: 125,
+          fat: 30,
+          fiber: secondFiber,
+        ),
+      ),
+    ];
+
+    test('un aliment sans fibres rend le total inconnu, sans échec', () {
+      final result = calculate(
+        meals: mealsWithFiber(null),
+        fallbackTarget: target,
+      );
+
+      expect(result.consumed.fiber, isNull);
+      expect(result.isFiberConsumptionUnknown, isTrue);
+      expect(result.goalStatuses!.fiber, isNull);
+      expect(result.achievement!.fiber, isNull);
+      expect(result.fiberProgress, isNull);
+      // Avant : 5 g comptés contre 30 g visés, donc journée « manquée ».
+      expect(result.allGoalsReached, isTrue);
+      expect(result.variance!.difference.fiber, isNull);
+    });
+
+    test('fibres toutes connues : objectif évalué normalement', () {
+      final result = calculate(
+        meals: mealsWithFiber(10),
+        fallbackTarget: target,
+      );
+
+      expect(result.consumed.fiber, 15);
+      expect(result.isFiberConsumptionUnknown, isFalse);
+      expect(result.goalStatuses!.fiber, NutritionGoalStatus.missed);
+      expect(result.allGoalsReached, isFalse);
+    });
+
+    test('cible sans fibres : fibres non suivies', () {
+      const noFiberTarget = Macros(
+        calories: 2000,
+        protein: 130,
+        carbohydrates: 250,
+        fat: 60,
+      );
+      final result = calculate(
+        meals: mealsWithFiber(null),
+        fallbackTarget: noFiberTarget,
+      );
+      expect(result.isFiberConsumptionUnknown, isFalse);
+      expect(result.allGoalsReached, isTrue);
+    });
+
+    test('somme et produit propagent l’inconnu', () {
+      const known = Macros(
+        calories: 1,
+        protein: 1,
+        carbohydrates: 1,
+        fat: 1,
+        fiber: 2,
+      );
+      const unknown = Macros(calories: 1, protein: 1, carbohydrates: 1, fat: 1);
+      expect((known + known).fiber, 4);
+      expect((known + unknown).fiber, isNull);
+      expect((unknown * 2).fiber, isNull);
+      expect((Macros.zero + known).fiber, 2);
     });
   });
 }

@@ -1,3 +1,4 @@
+import 'package:makros_core/makros_core.dart';
 import 'package:makros_models/models.dart';
 
 import 'daily_nutrition_day_status.dart';
@@ -31,15 +32,15 @@ class WeeklyNutritionService {
       throw ArgumentError.value(userId, 'userId', 'Identifiant vide');
     }
 
-    final today = calendarDay(asOf);
-    final date = calendarDay(dateInWeek);
+    final today = civilDay(asOf);
+    final date = civilDay(dateInWeek);
     final start = date.subtract(Duration(days: date.weekday - DateTime.monday));
     final end = start.add(const Duration(days: 6));
     final byDate = <DateTime, DailyNutritionResult>{};
 
     for (final result in dailyResults) {
       if (result.userId != userId) continue;
-      final day = calendarDay(result.date);
+      final day = civilDay(result.date);
       if (day.isBefore(start) || day.isAfter(end)) continue;
       if (byDate.containsKey(day)) {
         throw DailyNutritionException(
@@ -179,11 +180,15 @@ class WeeklyNutritionService {
       diff.protein - expected.protein,
       diff.carbohydrates - expected.carbohydrates,
       diff.fat - expected.fat,
-      diff.fiber - expected.fiber,
+      if (diff.fiber != null && expected.fiber != null)
+        diff.fiber! - expected.fiber!,
     ];
-    if (differences.any(
-      (v) => !v.isFinite || v.abs() > _varianceConsistencyEpsilon,
-    )) {
+    // Fibres : l'écart et sa valeur attendue doivent être connus ensemble.
+    final fiberMismatch = (diff.fiber == null) != (expected.fiber == null);
+    if (fiberMismatch ||
+        differences.any(
+          (v) => !v.isFinite || v.abs() > _varianceConsistencyEpsilon,
+        )) {
       throw DailyNutritionException(
         DailyNutritionErrorCode.invalidDailyResult,
         dayLabel(day),
@@ -195,27 +200,22 @@ class WeeklyNutritionService {
 /// Tolérance arithmétique pour contrôler les écarts, distincte des seuils métier.
 const double _varianceConsistencyEpsilon = 1e-6;
 
-const Macros _zeroMacros = Macros(
-  calories: 0,
-  protein: 0,
-  carbohydrates: 0,
-  fat: 0,
-  fiber: 0,
-);
+const Macros _zeroMacros = Macros.zero;
 
 bool _isZero(Macros value) =>
     value.calories == 0 &&
     value.protein == 0 &&
     value.carbohydrates == 0 &&
     value.fat == 0 &&
-    value.fiber == 0;
+    (value.fiber ?? 0) == 0;
 
+/// Une fibre inconnue d'un côté rend l'écart de fibres inconnu.
 Macros _subtract(Macros a, Macros b) => Macros(
   calories: a.calories - b.calories,
   protein: a.protein - b.protein,
   carbohydrates: a.carbohydrates - b.carbohydrates,
   fat: a.fat - b.fat,
-  fiber: a.fiber - b.fiber,
+  fiber: a.fiber == null || b.fiber == null ? null : a.fiber! - b.fiber!,
 );
 
 /// Accumulateur interne : aucun état partagé entre deux appels à calculate.

@@ -1,3 +1,4 @@
+import 'package:makros_core/makros_core.dart';
 import 'package:makros_models/models.dart';
 
 import 'config/nutrition_calculation_config.dart';
@@ -14,22 +15,20 @@ class NutritionCalculatorService {
   double calculateRestingEnergyExpenditure({
     required UserProfile profile,
     required double weightKg,
-    DateTime? referenceDate,
+    required DateTime referenceDate,
   }) {
     _validateConfig();
     _validatePositive(weightKg, 'Le poids');
     _validatePositive(profile.height, 'La taille');
 
-    final calculationDate = referenceDate ?? DateTime.now();
+    final calculationDate = referenceDate;
     final age = _calculateAge(
       birthDate: profile.birthDate,
       referenceDate: calculationDate,
     );
     if (age < 0 ||
         (age == 0 &&
-            _calendarDay(
-              profile.birthDate,
-            ).isAfter(_calendarDay(calculationDate)))) {
+            civilDay(profile.birthDate).isAfter(civilDay(calculationDate)))) {
       throw ArgumentError(
         'La date de naissance ne peut pas être dans le futur.',
       );
@@ -108,8 +107,36 @@ class NutritionCalculatorService {
     return metValue;
   }
 
+  /// Dépense sportive nette d'une journée : somme de ses séances.
+  /// Deux séances d'une même journée ne peuvent pas partager un identifiant.
+  double calculateDayExerciseCalories({
+    required double weightKg,
+    required PlannedActiveDay day,
+  }) {
+    _validateConfig();
+    _validatePositive(weightKg, 'Le poids');
+    final sessionIds = <String>{};
+    var total = 0.0;
+    for (final session in day.sessions) {
+      if (session.id.trim().isEmpty || !sessionIds.add(session.id)) {
+        throw ArgumentError(
+          'Identifiant de séance vide ou dupliqué : ${session.id}.',
+        );
+      }
+      total += calculateSessionCalories(
+        weightKg: weightKg,
+        durationMinutes: session.durationMinutes,
+        metValue: getMetValue(
+          sportType: session.sportType,
+          intensity: session.intensity,
+        ),
+      );
+      _requireFiniteNonNegative(total, 'La dépense sportive du jour');
+    }
+    return total;
+  }
+
   /// Somme des dépenses des séances d'une période glissante de 7 jours.
-  /// Une journée sans activité peut conserver des champs sportifs : ils sont ignorés.
   /// Le service n’impose pas que les dates soient liées à referenceDate :
   /// l’appelant choisit la période de 7 jours à analyser.
   double calculateWeeklyExerciseCalories({
@@ -122,20 +149,9 @@ class NutritionCalculatorService {
     var totalCalories = 0.0;
 
     for (final day in plannedDays) {
-      if (!day.hasActivity) continue;
-      final sportType = day.sportType;
-      final intensity = day.intensity;
-      final duration = day.plannedDurationMinutes;
-      if (sportType == null || intensity == null || duration == null) {
-        throw ArgumentError(
-          'Une journée active doit avoir un sport, une intensité et une durée.',
-        );
-      }
-      final metValue = getMetValue(sportType: sportType, intensity: intensity);
-      totalCalories += calculateSessionCalories(
+      totalCalories += calculateDayExerciseCalories(
         weightKg: weightKg,
-        durationMinutes: duration,
-        metValue: metValue,
+        day: day,
       );
       _requireFiniteNonNegative(totalCalories, 'Le total sportif hebdomadaire');
     }
@@ -144,7 +160,7 @@ class NutritionCalculatorService {
 
   void _validateWeeklyDates(List<PlannedActiveDay> plannedDays) {
     if (plannedDays.isEmpty) return;
-    final dates = plannedDays.map((day) => _calendarDay(day.date)).toList();
+    final dates = plannedDays.map((day) => civilDay(day.date)).toList();
     if (dates.toSet().length != dates.length) {
       throw ArgumentError(
         'Le planning contient plusieurs entrées pour une même journée.',
@@ -181,7 +197,7 @@ class NutritionCalculatorService {
     required UserGoal goal,
     required double currentWeightKg,
     required List<PlannedActiveDay> plannedDays,
-    DateTime? referenceDate,
+    required DateTime referenceDate,
   }) {
     _validateConfig();
     if (profile.userId.trim().isEmpty || goal.userId.trim().isEmpty) {
@@ -233,17 +249,6 @@ class NutritionCalculatorService {
     );
   }
 
-  bool shouldRecalculateForWeightChange({
-    required double currentWeight,
-    required double referenceWeight,
-    double threshold = 1.0,
-  }) {
-    _validatePositive(currentWeight, 'Le poids actuel');
-    _validatePositive(referenceWeight, 'Le poids de référence');
-    _validatePositive(threshold, 'Le seuil');
-    return (currentWeight - referenceWeight).abs() >= threshold;
-  }
-
   void _validateConfig() => config.validate();
 
   void _validateAdjustment(double value, double maximum, String label) {
@@ -251,9 +256,6 @@ class NutritionCalculatorService {
       throw ArgumentError('Le $label doit être compris entre 0 et $maximum %.');
     }
   }
-
-  static DateTime _calendarDay(DateTime date) =>
-      DateTime.utc(date.year, date.month, date.day);
 
   void _validatePositive(double value, String label) {
     if (!value.isFinite || value <= 0) {
