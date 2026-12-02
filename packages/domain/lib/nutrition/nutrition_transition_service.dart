@@ -148,8 +148,8 @@ class NutritionTransitionService {
         ? 0
         : elapsedDays ~/ transition.stepDurationDays;
 
-    // Le constructeur normalise les jours : pas de décalage lié au DST.
-    final nextStepDate = DateTime(
+    // Jour civil UTC, comme le reste du domaine : pas de décalage lié au DST.
+    final nextStepDate = DateTime.utc(
       start.year,
       start.month,
       start.day + (completedSteps + 1) * transition.stepDurationDays,
