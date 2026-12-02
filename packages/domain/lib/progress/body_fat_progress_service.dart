@@ -1,6 +1,6 @@
 import 'package:makros_models/models.dart';
 
-import '../utils/civil_calendar.dart';
+import 'package:makros_core/makros_core.dart';
 import 'config/body_fat_progress_config.dart';
 import 'exceptions/body_fat_progress_exception.dart';
 import 'results/body_fat_progress_result.dart';

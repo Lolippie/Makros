@@ -1,3 +1,4 @@
+import 'package:makros_core/makros_core.dart';
 import 'package:makros_models/models.dart';
 
 import 'config/nutrition_calculation_config.dart';
@@ -27,9 +28,7 @@ class NutritionCalculatorService {
     );
     if (age < 0 ||
         (age == 0 &&
-            _calendarDay(
-              profile.birthDate,
-            ).isAfter(_calendarDay(calculationDate)))) {
+            civilDay(profile.birthDate).isAfter(civilDay(calculationDate)))) {
       throw ArgumentError(
         'La date de naissance ne peut pas être dans le futur.',
       );
@@ -144,7 +143,7 @@ class NutritionCalculatorService {
 
   void _validateWeeklyDates(List<PlannedActiveDay> plannedDays) {
     if (plannedDays.isEmpty) return;
-    final dates = plannedDays.map((day) => _calendarDay(day.date)).toList();
+    final dates = plannedDays.map((day) => civilDay(day.date)).toList();
     if (dates.toSet().length != dates.length) {
       throw ArgumentError(
         'Le planning contient plusieurs entrées pour une même journée.',
@@ -240,9 +239,6 @@ class NutritionCalculatorService {
       throw ArgumentError('Le $label doit être compris entre 0 et $maximum %.');
     }
   }
-
-  static DateTime _calendarDay(DateTime date) =>
-      DateTime.utc(date.year, date.month, date.day);
 
   void _validatePositive(double value, String label) {
     if (!value.isFinite || value <= 0) {

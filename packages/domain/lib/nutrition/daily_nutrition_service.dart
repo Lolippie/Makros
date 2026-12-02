@@ -1,3 +1,4 @@
+import 'package:makros_core/makros_core.dart';
 import 'package:makros_models/models.dart';
 
 import 'config/daily_nutrition_config.dart';
@@ -41,8 +42,8 @@ class DailyNutritionService {
   }) {
     config.validate();
     _validateUserId(userId);
-    final selectedDay = calendarDay(date);
-    final today = calendarDay(asOf);
+    final selectedDay = civilDay(date);
+    final today = civilDay(asOf);
     final dayStatus = dayStatusFor(selectedDay, today);
 
     _validateInputs(
@@ -117,7 +118,7 @@ class DailyNutritionService {
         );
       }
     } else {
-      if (calendarDay(planned.date) != selectedDay) {
+      if (civilDay(planned.date) != selectedDay) {
         throw DailyNutritionException(
           DailyNutritionErrorCode.invalidPlanning,
           planned.id,
@@ -142,7 +143,7 @@ class DailyNutritionService {
     }
     if (validation != null &&
         (validation.userId != userId ||
-            calendarDay(validation.date) != selectedDay)) {
+            civilDay(validation.date) != selectedDay)) {
       throw const DailyNutritionException(
         DailyNutritionErrorCode.invalidManualValidation,
         'mismatched-user-or-day',
@@ -158,8 +159,7 @@ class DailyNutritionService {
     // Les repas hors périmètre sont ignorés, y compris leurs doublons.
     final selected = meals
         .where(
-          (meal) =>
-              meal.userId == userId && calendarDay(meal.date) == selectedDay,
+          (meal) => meal.userId == userId && civilDay(meal.date) == selectedDay,
         )
         .toList();
     final ids = <String>{};
