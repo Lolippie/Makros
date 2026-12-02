@@ -304,6 +304,38 @@ void main() {
         ),
       );
     });
+
+    for (final value in [2.9, 60.1]) {
+      test('valeur $value hors bornes V5 (3–60 %) rejetée', () {
+        expect(
+          () => service.analyze(
+            userId: 'u1',
+            asOf: asOf,
+            measurements: [m('x', 5, value, month: 11)],
+          ),
+          throwsA(
+            isA<BodyFatProgressException>().having(
+              (e) => e.code,
+              'code',
+              BodyFatProgressErrorCode.invalidMeasurement,
+            ),
+          ),
+        );
+      });
+    }
+
+    for (final value in [3.0, 60.0]) {
+      test('valeur $value à la borne V5 acceptée', () {
+        expect(
+          () => service.analyze(
+            userId: 'u1',
+            asOf: asOf,
+            measurements: [m('x', 5, value, month: 11)],
+          ),
+          returnsNormally,
+        );
+      });
+    }
   });
 
   group('Configuration', () {
@@ -311,6 +343,8 @@ void main() {
       const config = BodyFatProgressConfig();
 
       expect(() => config.validate(), returnsNormally);
+      expect(config.minimumPlausibleBodyFatPercentage, 3.0);
+      expect(config.maximumPlausibleBodyFatPercentage, 60.0);
     });
 
     test('limite de fraîcheur trop grande rejetée', () {

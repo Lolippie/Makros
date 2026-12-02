@@ -21,8 +21,8 @@ class BodyFatProgressConfig {
     this.stableThresholdPercentagePoints = 0.5,
     this.goalTolerancePercentagePoints = 1.0,
     this.comparisonEpsilonPercentagePoints = 1e-9,
-    this.minimumPlausibleBodyFatPercentage = 1.0,
-    this.maximumPlausibleBodyFatPercentage = 75.0,
+    this.minimumPlausibleBodyFatPercentage = 3.0,
+    this.maximumPlausibleBodyFatPercentage = 60.0,
   });
 
   void validate() {
