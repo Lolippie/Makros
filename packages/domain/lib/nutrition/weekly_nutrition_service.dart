@@ -1,3 +1,4 @@
+import 'package:makros_core/makros_core.dart';
 import 'package:makros_models/models.dart';
 
 import 'daily_nutrition_day_status.dart';
@@ -31,15 +32,15 @@ class WeeklyNutritionService {
       throw ArgumentError.value(userId, 'userId', 'Identifiant vide');
     }
 
-    final today = calendarDay(asOf);
-    final date = calendarDay(dateInWeek);
+    final today = civilDay(asOf);
+    final date = civilDay(dateInWeek);
     final start = date.subtract(Duration(days: date.weekday - DateTime.monday));
     final end = start.add(const Duration(days: 6));
     final byDate = <DateTime, DailyNutritionResult>{};
 
     for (final result in dailyResults) {
       if (result.userId != userId) continue;
-      final day = calendarDay(result.date);
+      final day = civilDay(result.date);
       if (day.isBefore(start) || day.isAfter(end)) continue;
       if (byDate.containsKey(day)) {
         throw DailyNutritionException(

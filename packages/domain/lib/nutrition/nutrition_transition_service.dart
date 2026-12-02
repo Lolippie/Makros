@@ -1,3 +1,4 @@
+import 'package:makros_core/makros_core.dart';
 import 'dart:math';
 
 import 'package:makros_models/models.dart';
@@ -255,8 +256,8 @@ class NutritionTransitionService {
   /// Nombre de jours calendaires entre deux dates (end - start),
   /// indépendant des heures et du changement d'heure.
   int _calendarDaysBetween(DateTime start, DateTime end) {
-    final startUtc = DateTime.utc(start.year, start.month, start.day);
-    final endUtc = DateTime.utc(end.year, end.month, end.day);
+    final startUtc = civilDay(start);
+    final endUtc = civilDay(end);
 
     return endUtc.difference(startUtc).inDays;
   }

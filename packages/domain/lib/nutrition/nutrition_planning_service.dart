@@ -1,3 +1,4 @@
+import 'package:makros_core/makros_core.dart';
 import 'package:makros_models/models.dart';
 
 import 'config/nutrition_target_distribution_config.dart';
@@ -32,7 +33,7 @@ class NutritionPlanningService {
     NutritionTransition? transition,
     DateTime? referenceDate,
   }) {
-    final start = DateTime.utc(weekStart.year, weekStart.month, weekStart.day);
+    final start = civilDay(weekStart);
     if (start.weekday != DateTime.monday) {
       throw ArgumentError.value(
         weekStart,
@@ -43,11 +44,7 @@ class NutritionPlanningService {
     // Audit 1 : valider les dates du planning avant les calculs énergétiques.
     final seenDays = <DateTime>{};
     for (final day in plannedDays) {
-      final civilDate = DateTime.utc(
-        day.date.year,
-        day.date.month,
-        day.date.day,
-      );
+      final civilDate = civilDay(day.date);
       if (civilDate.isBefore(start) ||
           !civilDate.isBefore(start.add(const Duration(days: 7)))) {
         throw ArgumentError('Activité hors de la semaine demandée.');
@@ -65,11 +62,7 @@ class NutritionPlanningService {
     // Audit 2 : la date de référence doit représenter une journée de la
     // semaine calculée, pour éviter une estimation historique incohérente.
     if (referenceDate != null) {
-      final civilReference = DateTime.utc(
-        referenceDate.year,
-        referenceDate.month,
-        referenceDate.day,
-      );
+      final civilReference = civilDay(referenceDate);
       if (civilReference.isBefore(start) ||
           !civilReference.isBefore(start.add(const Duration(days: 7)))) {
         throw ArgumentError(
@@ -113,7 +106,7 @@ class NutritionPlanningService {
           'Une journée active nécessite sport, intensité et durée.',
         );
       }
-      final date = DateTime.utc(day.date.year, day.date.month, day.date.day);
+      final date = civilDay(day.date);
       sessionCaloriesByDate[date] = calculator.calculateSessionCalories(
         weightKg: currentWeightKg,
         durationMinutes: duration,
@@ -151,12 +144,7 @@ class NutritionPlanningService {
               date: date,
             ),
       exerciseCaloriesForDay: (day) =>
-          sessionCaloriesByDate[DateTime.utc(
-            day.date.year,
-            day.date.month,
-            day.date.day,
-          )] ??
-          0.0,
+          sessionCaloriesByDate[civilDay(day.date)] ?? 0.0,
     );
 
     // Règle A2 : les journées insuffisantes restent visibles, donc le

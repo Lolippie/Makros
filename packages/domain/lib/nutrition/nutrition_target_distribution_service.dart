@@ -1,3 +1,4 @@
+import 'package:makros_core/makros_core.dart';
 import 'package:makros_models/models.dart';
 
 import 'config/nutrition_target_distribution_config.dart';
@@ -34,7 +35,7 @@ class NutritionTargetDistributionService {
       goal: goal,
       preferences: preferences,
     );
-    final start = _civil(weekStart);
+    final start = civilDay(weekStart);
     if (start.weekday != DateTime.monday) {
       throw ArgumentError.value(
         weekStart,
@@ -44,7 +45,7 @@ class NutritionTargetDistributionService {
     }
     final byDate = <DateTime, PlannedActiveDay>{};
     for (final day in plannedDays) {
-      final date = _civil(day.date);
+      final date = civilDay(day.date);
       final offset = date.difference(start).inDays;
       if (offset < 0 || offset >= 7) {
         throw ArgumentError('Activité hors de la semaine demandée.');
@@ -244,9 +245,6 @@ class NutritionTargetDistributionService {
 
   static double _numericalTolerance(double reference) =>
       1e-9 * (reference.abs() > 1 ? reference.abs() : 1);
-
-  DateTime _civil(DateTime date) =>
-      DateTime.utc(date.year, date.month, date.day);
 
   double _sum(Iterable<double> values, String label) {
     var result = 0.0;

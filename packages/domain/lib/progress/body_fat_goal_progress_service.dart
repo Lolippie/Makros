@@ -1,5 +1,5 @@
 import 'package:makros_models/models.dart';
-import '../utils/civil_calendar.dart';
+import 'package:makros_core/makros_core.dart';
 import 'exceptions/goal_progress_exception.dart';
 import 'results/body_fat_goal_progress_result.dart';
 import 'results/body_fat_progress_result.dart';
