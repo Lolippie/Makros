@@ -1,9 +1,10 @@
 name: CI
 
 on:
+  # Toutes les branches ; les résultats s'affichent aussi sur les PR
+  # (rattachés au commit). Les tags sont gérés par release.yml.
   push:
-    branches: [main]
-  pull_request:
+    branches: ["**"]
   # Réutilisée par release.yml : rien n'est publié si un contrôle échoue.
   workflow_call:
 
@@ -11,6 +12,32 @@ permissions:
   contents: read
 
 jobs:
+  # Applique les migrations Supabase sur un Postgres nu et vérifie la RLS.
+  supabase-schema:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: ci
+    steps:
+      - uses: actions/checkout@v4
+      - name: Migrations et tests RLS
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/auth_stub.sql
+          for f in supabase/migrations/*.sql; do
+            psql -v ON_ERROR_STOP=1 -f "$f"
+          done
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/rls_test.sql
+
   check:
     runs-on: ubuntu-latest
     steps:
