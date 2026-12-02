@@ -25,10 +25,16 @@ void main() {
     id: 'day-$offset',
     weekPlanId: 'week-1',
     date: monday.add(Duration(days: offset)),
-    hasActivity: active,
-    sportType: active ? SportType.running : null,
-    intensity: active ? ActivityIntensity.moderate : null,
-    plannedDurationMinutes: active ? 60 : null,
+    sessions: active
+        ? const [
+            PlannedSession(
+              id: 'run',
+              sportType: SportType.running,
+              intensity: ActivityIntensity.moderate,
+              durationMinutes: 60,
+            ),
+          ]
+        : const [],
   );
 
   NutritionTransition transition(
@@ -358,5 +364,46 @@ void main() {
         throwsArgumentError,
       );
     });
+
+    test(
+      'deux séances le même jour : une seule journée, dépenses cumulées',
+      () {
+        final doubleDay = PlannedActiveDay(
+          id: 'double',
+          weekPlanId: 'week-1',
+          date: monday,
+          sessions: const [
+            PlannedSession(
+              id: 'run',
+              sportType: SportType.running,
+              intensity: ActivityIntensity.moderate,
+              durationMinutes: 60,
+            ),
+            PlannedSession(
+              id: 'gym',
+              sportType: SportType.gym,
+              intensity: ActivityIntensity.high,
+              durationMinutes: 30,
+            ),
+          ],
+        );
+        final result = service.planWeek(
+          weekStart: monday,
+          profile: profile(),
+          goal: goal(),
+          currentWeightKg: 70,
+          plannedDays: [doubleDay],
+        );
+        expect(result.days.first.exerciseCaloriesKcal, closeTo(698.25, 1e-9));
+        expect(
+          result.calculation.weeklyExerciseCaloriesKcal,
+          closeTo(698.25, 1e-9),
+        );
+        expect(
+          result.distribution.weeklyCaloriesKcal,
+          closeTo(result.weeklyEnergyBudgetKcal, 1e-7),
+        );
+      },
+    );
   });
 }

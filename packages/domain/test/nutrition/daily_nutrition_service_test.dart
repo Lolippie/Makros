@@ -68,7 +68,6 @@ void main() {
       id: 'day-1',
       weekPlanId: 'week-1',
       date: plannedDate ?? date,
-      hasActivity: false,
       targetMacros: targetMacros,
     );
   }
