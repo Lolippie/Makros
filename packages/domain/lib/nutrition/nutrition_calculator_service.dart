@@ -149,7 +149,10 @@ class NutritionCalculatorService {
     var totalCalories = 0.0;
 
     for (final day in plannedDays) {
-      totalCalories += calculateDayExerciseCalories(weightKg: weightKg, day: day);
+      totalCalories += calculateDayExerciseCalories(
+        weightKg: weightKg,
+        day: day,
+      );
       _requireFiniteNonNegative(totalCalories, 'Le total sportif hebdomadaire');
     }
     return totalCalories;
