@@ -32,6 +32,7 @@ jobs:
             packages/core/lib packages/core/test \
             packages/models/lib packages/models/test \
             packages/domain/lib packages/domain/test \
+            packages/data/lib packages/data/test \
             apps/makros_app/lib apps/makros_app/test
 
       - name: Analyse des packages Dart
@@ -45,6 +46,14 @@ jobs:
           (cd packages/core && dart test)
           (cd packages/models && dart test)
           (cd packages/domain && dart test)
+          (cd packages/data && dart test)
+
+      # Le code Drift généré est versionné : il doit correspondre au schéma.
+      - name: Code généré à jour
+        working-directory: packages/data
+        run: |
+          dart run build_runner build
+          git diff --exit-code -- lib
 
       - name: Analyse et tests de l'app
         working-directory: apps/makros_app
