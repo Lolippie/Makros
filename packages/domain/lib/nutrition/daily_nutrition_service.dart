@@ -33,7 +33,7 @@ class DailyNutritionService {
   DailyNutritionResult calculate({
     required String userId,
     required DateTime date,
-    required List<DailyMeal> meals,
+    required List<Meal> meals,
     PlannedActiveDay? plannedDay,
     Macros? fallbackTarget,
     MacroCalculationStatus? macroStatus,
@@ -151,8 +151,8 @@ class DailyNutritionService {
     }
   }
 
-  List<DailyMeal> _filterAndValidateMeals(
-    List<DailyMeal> meals,
+  List<Meal> _filterAndValidateMeals(
+    List<Meal> meals,
     String userId,
     DateTime selectedDay,
   ) {
@@ -175,7 +175,7 @@ class DailyNutritionService {
     return selected;
   }
 
-  Macros _sumMeals(List<DailyMeal> meals) {
+  Macros _sumMeals(List<Meal> meals) {
     var total = const Macros(
       calories: 0,
       protein: 0,
@@ -243,7 +243,7 @@ class DailyNutritionService {
     }
   }
 
-  void _validateMeal(DailyMeal meal) {
+  void _validateMeal(Meal meal) {
     if (meal.id.trim().isEmpty) {
       throw DailyNutritionException(
         DailyNutritionErrorCode.invalidMeal,

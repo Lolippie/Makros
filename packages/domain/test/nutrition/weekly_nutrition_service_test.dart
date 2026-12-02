@@ -386,7 +386,7 @@ void main() {
         asOf: asOf,
         fallbackTarget: target,
         meals: [
-          DailyMeal(
+          Meal(
             id: 'm1',
             userId: 'user-1',
             date: monday,

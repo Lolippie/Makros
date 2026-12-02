@@ -10,3 +10,5 @@ resolution: workspace
 
 dependencies:
   makros_core: any
+dev_dependencies:
+  test: ^1.26.3
