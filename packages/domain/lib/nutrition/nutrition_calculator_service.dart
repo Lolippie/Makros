@@ -14,13 +14,13 @@ class NutritionCalculatorService {
   double calculateRestingEnergyExpenditure({
     required UserProfile profile,
     required double weightKg,
-    DateTime? referenceDate,
+    required DateTime referenceDate,
   }) {
     _validateConfig();
     _validatePositive(weightKg, 'Le poids');
     _validatePositive(profile.height, 'La taille');
 
-    final calculationDate = referenceDate ?? DateTime.now();
+    final calculationDate = referenceDate;
     final age = _calculateAge(
       birthDate: profile.birthDate,
       referenceDate: calculationDate,
@@ -181,7 +181,7 @@ class NutritionCalculatorService {
     required UserGoal goal,
     required double currentWeightKg,
     required List<PlannedActiveDay> plannedDays,
-    DateTime? referenceDate,
+    required DateTime referenceDate,
   }) {
     _validateConfig();
     if (profile.userId.trim().isEmpty || goal.userId.trim().isEmpty) {
