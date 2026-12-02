@@ -107,8 +107,36 @@ class NutritionCalculatorService {
     return metValue;
   }
 
+  /// Dépense sportive nette d'une journée : somme de ses séances.
+  /// Deux séances d'une même journée ne peuvent pas partager un identifiant.
+  double calculateDayExerciseCalories({
+    required double weightKg,
+    required PlannedActiveDay day,
+  }) {
+    _validateConfig();
+    _validatePositive(weightKg, 'Le poids');
+    final sessionIds = <String>{};
+    var total = 0.0;
+    for (final session in day.sessions) {
+      if (session.id.trim().isEmpty || !sessionIds.add(session.id)) {
+        throw ArgumentError(
+          'Identifiant de séance vide ou dupliqué : ${session.id}.',
+        );
+      }
+      total += calculateSessionCalories(
+        weightKg: weightKg,
+        durationMinutes: session.durationMinutes,
+        metValue: getMetValue(
+          sportType: session.sportType,
+          intensity: session.intensity,
+        ),
+      );
+      _requireFiniteNonNegative(total, 'La dépense sportive du jour');
+    }
+    return total;
+  }
+
   /// Somme des dépenses des séances d'une période glissante de 7 jours.
-  /// Une journée sans activité peut conserver des champs sportifs : ils sont ignorés.
   /// Le service n’impose pas que les dates soient liées à referenceDate :
   /// l’appelant choisit la période de 7 jours à analyser.
   double calculateWeeklyExerciseCalories({
@@ -121,21 +149,7 @@ class NutritionCalculatorService {
     var totalCalories = 0.0;
 
     for (final day in plannedDays) {
-      if (!day.hasActivity) continue;
-      final sportType = day.sportType;
-      final intensity = day.intensity;
-      final duration = day.plannedDurationMinutes;
-      if (sportType == null || intensity == null || duration == null) {
-        throw ArgumentError(
-          'Une journée active doit avoir un sport, une intensité et une durée.',
-        );
-      }
-      final metValue = getMetValue(sportType: sportType, intensity: intensity);
-      totalCalories += calculateSessionCalories(
-        weightKg: weightKg,
-        durationMinutes: duration,
-        metValue: metValue,
-      );
+      totalCalories += calculateDayExerciseCalories(weightKg: weightKg, day: day);
       _requireFiniteNonNegative(totalCalories, 'Le total sportif hebdomadaire');
     }
     return totalCalories;

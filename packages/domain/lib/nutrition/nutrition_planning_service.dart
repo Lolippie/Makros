@@ -98,23 +98,9 @@ class NutritionPlanningService {
     final sessionCaloriesByDate = <DateTime, double>{};
     for (final day in plannedDays) {
       if (!day.hasActivity) continue;
-      final sportType = day.sportType;
-      final intensity = day.intensity;
-      final duration = day.plannedDurationMinutes;
-      if (sportType == null || intensity == null || duration == null) {
-        throw ArgumentError(
-          'Une journée active nécessite sport, intensité et durée.',
-        );
-      }
-      final date = civilDay(day.date);
-      sessionCaloriesByDate[date] = calculator.calculateSessionCalories(
-        weightKg: currentWeightKg,
-        durationMinutes: duration,
-        metValue: calculator.getMetValue(
-          sportType: sportType,
-          intensity: intensity,
-        ),
-      );
+      // Somme de toutes les séances du jour (plusieurs séances possibles).
+      sessionCaloriesByDate[civilDay(day.date)] = calculator
+          .calculateDayExerciseCalories(weightKg: currentWeightKg, day: day);
     }
     final summedSessionCalories = sessionCaloriesByDate.values.fold<double>(
       0.0,

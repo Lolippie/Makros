@@ -6,6 +6,15 @@ import 'package:makros_nutrition/nutrition/nutrition_target_distribution_service
 import 'package:makros_nutrition/nutrition/results/macro_calculation_result.dart';
 import 'package:makros_nutrition/nutrition/results/nutrition_target_distribution_result.dart';
 
+// La dépense est fournie par le callback exerciseCaloriesForDay :
+// la séance sert seulement à marquer la journée comme active.
+const _session = PlannedSession(
+  id: 's',
+  sportType: SportType.gym,
+  intensity: ActivityIntensity.moderate,
+  durationMinutes: 60,
+);
+
 void main() {
   const service = NutritionTargetDistributionService();
   final monday = DateTime.utc(2026, 11, 2);
@@ -15,7 +24,7 @@ void main() {
         id: date.toIso8601String(),
         weekPlanId: 'week-1',
         date: date,
-        hasActivity: active,
+        sessions: active ? const [_session] : const [],
       );
 
   NutritionTargetDistributionResult distribute({
