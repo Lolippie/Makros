@@ -30,9 +30,6 @@ class DailyMeal {
   });
 
   Macros get totalMacros {
-    return items.fold(
-      Macros.zero,
-      (total, item) => total + item.macros,
-    );
+    return items.fold(Macros.zero, (total, item) => total + item.macros);
   }
 }
