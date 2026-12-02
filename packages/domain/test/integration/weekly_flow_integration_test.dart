@@ -151,6 +151,44 @@ void main() {
     expect(result.hasInvalidPlanning, isTrue);
   });
 
+  test('WeekPlan persistée : même résultat que la liste de journées', () {
+    final weekPlan = WeekPlan(
+      id: 'w45',
+      userId: 'u1',
+      weekStart: monday,
+      days: [runMonday],
+      createdAt: monday,
+      updatedAt: monday,
+    );
+    final fromPlan = const NutritionPlanningService().planWeekPlan(
+      weekPlan: weekPlan,
+      profile: profile,
+      goal: goal,
+      currentWeightKg: 65,
+    );
+    expect(fromPlan.weeklyEnergyBudgetKcal, plan().weeklyEnergyBudgetKcal);
+    expect(
+      fromPlan.days.map((d) => d.caloriesKcal),
+      plan().days.map((d) => d.caloriesKcal),
+    );
+    final otherUser = WeekPlan(
+      id: 'w45',
+      userId: 'u2',
+      weekStart: monday,
+      createdAt: monday,
+      updatedAt: monday,
+    );
+    expect(
+      () => const NutritionPlanningService().planWeekPlan(
+        weekPlan: otherUser,
+        profile: profile,
+        goal: goal,
+        currentWeightKg: 65,
+      ),
+      throwsArgumentError,
+    );
+  });
+
   test('dailyInputFor refuse une date hors semaine ou incohérente', () {
     final week = plan();
     expect(

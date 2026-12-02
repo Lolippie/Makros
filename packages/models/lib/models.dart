@@ -26,6 +26,7 @@ export 'alimentation/daily_nutrition_validation.dart';
 // Sport
 export 'sport/planned_active_day.dart';
 export 'sport/sport_type.dart';
+export 'sport/week_plan.dart';
 
 // Recipe
 export 'recipe/recipe.dart';
