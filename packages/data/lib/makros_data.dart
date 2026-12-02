@@ -5,5 +5,6 @@ library;
 export 'src/database/converters.dart' show formatCivilDay;
 export 'src/database/makros_database.dart';
 export 'src/repositories/meal_repository.dart';
+export 'src/repositories/profile_repository.dart';
 export 'src/repositories/repository_support.dart'
     show Clock, systemClock, ConcurrentModificationException, Versioned;
