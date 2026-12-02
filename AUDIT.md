@@ -255,14 +255,32 @@ Branche `audit/phase-2`. Après chaque lot : `dart analyze` sans erreur, `dart t
 | `9e04e68` | Correction | **I1** : tolérance poids 1 kg pour l'affichage, état `near`, marqueur strict | 398 |
 | `673c9b4` | Correction | **I2** : masse grasse en bulk = plafond | 399 |
 | `f82e157` | Correction | **I8** : `referenceDate` obligatoire dans le calculateur (plus de `DateTime.now()`) | 399 |
+| `1362358` | Correction | **I5** : coefficients de macros dans une config unique, lipides bulk 1,0 g/kg | 400 |
+| `7c32d48` | Correction | **I3** : provenance de la méthode de gras (`BodyFatMethodSelection`), analyse exploratoire refusée pour les objectifs | 403 |
+| `c210b7a` | Correction | **I4** : `Macros.fiber` nullable, fibres inconnues jamais comptées à 0 | 408 |
+
+### Décisions du lot 2 (2 décembre 2026)
+
+| # | Question | Réponse |
+|---|---|---|
+| 5 | Supprimer la redistribution par score ? | Précision donnée : le but est de calculer les calories de la semaine selon l'objectif et la dépense prévue. **Confirmation de suppression en attente** (voir ci-dessous). |
+| 6 | Fibres inconnues | `null`, jamais 0 |
+| 7 | Méthode de gras exploratoire | Ajouter le mode de sélection, refuser l'exploratoire pour les objectifs |
+| 8 | Coefficients de macros | Config unique, lipides bulk 1,0 g/kg |
+
+**À propos de la question 5.** Le calcul des calories de la semaine selon l'objectif et la dépense prévue est assuré par `NutritionPlanningService` :
+- le calculateur part du métabolisme de repos × activité hors sport, ajoute les séances prévues (MET × durée × poids), puis applique l'ajustement cut/bulk pour obtenir le budget ;
+- la Distribution donne à chaque jour la dépense réelle de sa séance, avec la règle A2.
+
+`NutritionActivityRedistributionService` ne calcule rien à partir de l'objectif ni de la dépense. Il déplace des calories déjà fixées selon un score heuristique (minutes × coefficient de sport × 100 kcal par point). Il fait donc doublon avec la Distribution, en moins précis.
 
 ### État des constats
 
 | # | État |
 |---|---|
-| C1, C2 | **Corrigé** (la redistribution par score existe encore, en attente d'accord pour la supprimer) |
-| I1, I2, I8 | **Corrigé** |
+| C1, C2 | **Corrigé** (la redistribution par score existe encore, suppression à confirmer) |
+| I1, I2, I3, I4, I5, I8 | **Corrigé** |
+| I6, I7 | Sans objet si la redistribution par score est supprimée |
 | M1 | **Corrigé** |
 | U1–U4, U7, U12, U14, U17 | **Supprimé** |
-| I3, I4, I5, I6, I7 | En attente de décision (lot 2) |
-| M3–M11, U5, U6, U8–U11, U13, U15, U16 | Ouvert
+| M3–M11, U5, U6, U8–U11, U13, U15, U16 | Ouvert (mineur) |
