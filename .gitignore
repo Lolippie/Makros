@@ -6,3 +6,6 @@ build/
 *.jks
 *.keystore
 key.properties
+
+# Configuration locale (copie de config/supabase.example.json)
+apps/makros_app/config/supabase.json
