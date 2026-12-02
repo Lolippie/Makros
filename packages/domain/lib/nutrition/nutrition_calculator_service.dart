@@ -233,16 +233,6 @@ class NutritionCalculatorService {
     );
   }
 
-  bool shouldRecalculateForWeightChange({
-    required double currentWeight,
-    required double referenceWeight,
-    double threshold = 1.0,
-  }) {
-    _validatePositive(currentWeight, 'Le poids actuel');
-    _validatePositive(referenceWeight, 'Le poids de référence');
-    _validatePositive(threshold, 'Le seuil');
-    return (currentWeight - referenceWeight).abs() >= threshold;
-  }
 
   void _validateConfig() => config.validate();
 
