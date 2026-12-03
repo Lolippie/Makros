@@ -57,6 +57,9 @@ class FoodRepository {
             carbohydrates: m.carbohydrates,
             fat: m.fat,
             fiber: Value(m.fiber),
+            sugars: Value(food.secondaryNutrients?.sugars),
+            saturatedFat: Value(food.secondaryNutrients?.saturatedFat),
+            salt: Value(food.secondaryNutrients?.salt),
             createdAt: existing?.createdAt ?? now,
             updatedAt: now,
             deletedAt: const Value(null),
@@ -136,5 +139,13 @@ class FoodRepository {
       fat: row.fat,
       fiber: row.fiber,
     ),
+    secondaryNutrients:
+        row.sugars == null && row.saturatedFat == null && row.salt == null
+        ? null
+        : SecondaryNutrients(
+            sugars: row.sugars,
+            saturatedFat: row.saturatedFat,
+            salt: row.salt,
+          ),
   );
 }
