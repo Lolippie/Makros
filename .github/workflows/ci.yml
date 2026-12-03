@@ -17,7 +17,7 @@ jobs:
   secrets-scan:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Gitleaks
@@ -42,7 +42,7 @@ jobs:
       PGUSER: postgres
       PGPASSWORD: ci
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Migrations et tests RLS
         run: |
           psql -v ON_ERROR_STOP=1 -f supabase/tests/auth_stub.sql
@@ -54,7 +54,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Même version que l'environnement de développement (Dart 3.13.7).
       - uses: subosito/flutter-action@v2
