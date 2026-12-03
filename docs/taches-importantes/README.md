@@ -11,6 +11,10 @@ Légende : **🔴 avant tout partage**, **🟠 avant la première release**, **�
 - [ ] 🟠 **Client OAuth Android « release ».** Après la création de la clé de signature release (voir plus bas), créer un second client Android (package `io.github.lolippie.makros`, SHA-1 de la clé release) et ajouter son ID au champ *Client IDs* de Supabase. Sans lui, la connexion Google échoue sur l'APK publié.
 - [ ] 🟢 Supabase *Authentication → Policies* : longueur minimale de mot de passe à 10, exiger lettres et chiffres.
 
+## Schéma Supabase
+
+- [ ] 🟠 **Appliquer `supabase/migrations/20261203000000_daily_target_snapshots.sql`** sur le projet Supabase (*SQL Editor → New query*, coller le fichier, *Run*), après la fusion de la PR des cibles figées. Sans elle, la synchronisation échoue sur la table `daily_target_snapshots`. Règle générale : **chaque nouveau fichier de `supabase/migrations/` doit être appliqué une fois**, dans l'ordre des noms.
+
 ## Mise en production
 
 - [ ] 🟠 **Clé de signature Android** : la générer, la **sauvegarder hors du dépôt** (sa perte empêche toute mise à jour), puis ajouter les 4 secrets `ANDROID_*` (voir `docs/DEPLOIEMENT.md`).

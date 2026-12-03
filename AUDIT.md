@@ -446,3 +446,20 @@ Décisions du 3 décembre 2026 : **pas de front pour l'instant** (le début de F
 Vérifié contre la vraie API : l'ancienne recherche `/cgi/search.pl` renvoie une page de maintenance (HTTP 200), d'où le choix du nouveau moteur ; l'API omet l'unité du produit quand `nutriments` est demandé sans `quantity`, ce qui classait les boissons « pour 100 g » (corrigé, revérifié).
 
 Tests data : 62 (dont 18 Open Food Facts).
+
+---
+
+## 11. Cibles du jour figées (branche `feat/daily-target-snapshots`)
+
+Décision du 3 décembre 2026 : **la cible d'un jour est figée dès que ce jour commence** (aujourd'hui compris). Jour futur : recalculé à chaque planification. Jour passé : jamais écrit ; sans cible, il reste « sans cible » plutôt que de recevoir une cible inventée après coup.
+
+| Couche | Contenu |
+|---|---|
+| models | `DailyTargetSnapshot`, `DailyTargetFreezePolicy` |
+| domain | `toSnapshots` (planning → instantanés), `dailyInputFromSnapshot` (instantané → bilan) |
+| data | Table `daily_target_snapshots` (schéma v3, migration testée sur une base v2), `DailyTargetRepository` (règle appliquée à l'écriture), synchronisation |
+| supabase | Migration `20261203000000_daily_target_snapshots.sql` (RLS, contrainte « invalide = sans macros »), testée en CI ; **à appliquer sur le projet** |
+
+Corrigé au passage : `pubspec.lock` régénéré par Dependabot avec des versions de test incompatibles avec Flutter 3.47.9.
+
+Tests : models 13, domain 397, data 70.
