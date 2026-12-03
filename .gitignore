@@ -6,3 +6,28 @@ build/
 *.jks
 *.keystore
 key.properties
+
+# Configuration locale (copie de config/supabase.example.json)
+apps/makros_app/config/supabase.json
+
+# Secrets et identifiants, quel que soit l'outil
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.key
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist
+*service-account*.json
+*credentials*.json
+local.properties
+
+# Supabase CLI (lien vers le projet, état local)
+supabase/.temp/
+supabase/.branches/
+
+# Réglages locaux d'outils (peuvent contenir des chemins ou jetons)
+.claude/settings.local.json
+.vscode/settings.json

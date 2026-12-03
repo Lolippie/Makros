@@ -378,6 +378,55 @@ Décisions du 2 décembre 2026 : `SecondaryNutritionService` est conservé pour 
 
 Tests : core 2, models 8, domain 395, app 1. CI de la PR #1 : verte.
 
+### F3 : couche data locale (branche `feat/f3-data-drift`)
+
+| Commit | Contenu |
+|---|---|
+| `031227a` | Schéma Drift : 16 tables, jours civils en texte, enums par nom, colonnes de synchro (`updatedAt`, `deletedAt`, `version`), clés étrangères ; CI : tests data et vérification du code généré |
+| `4a47704` | `MealRepository` (révocation de la validation manuelle à l'ajout d'un repas, validation refusée si repas) ; **correctif** : horodatages stockés en ISO 8601, sinon relus en heure locale et le jour civil d'une pesée pouvait changer |
+| `2e3c25e` | `ProfileRepository` : profil, objectifs, verrou optimiste (`ConcurrentModificationException`) pour les marqueurs |
+| `dc7e6b9` | `MeasurementRepository`, `WeekPlanRepository` (séances multiples) |
+| `aac2b45` | `FoodRepository` (cache Open Food Facts, recherche insensible à la casse, code-barres), `RecipeRepository`, `TransitionRepository` |
+
+Tests data : 32 (base SQLite en mémoire). Toutes les suppressions sont logiques, pour être propagées par la future synchronisation.
+
+### F11 : synchronisation Supabase (branche `feat/f11-supabase-sync`, basée sur F3)
+
+Décisions du 2 décembre 2026 : compte **facultatif** (l'app fonctionne en local sans compte), connexion **e-mail + mot de passe et Google**, projet Supabase créé par l'utilisatrice.
+
+| Commit | Contenu |
+|---|---|
+| `faded4c` | Schéma Postgres miroir, `user_id` sur chaque table, RLS `user_id = auth.uid()`, `server_updated_at` par trigger ; la CI applique la migration sur Postgres 16 et vérifie l'isolation ; CI sur toutes les branches |
+| `f7626b5` | `SyncEngine` : tirer puis pousser, dernière écriture gagnante, marqueurs « atteint » monotones, cache Open Food Facts jamais poussé, rattachement des données hors compte ; schéma local v2 (curseurs) |
+| `ad4c55f` | `SupabaseRemoteStore` (PostgREST, lecture paginée), `docs/SUPABASE.md`, configuration des builds par `--dart-define` |
+
+Tests data : 44 (dont 8 de synchronisation à deux appareils et 4 sur les requêtes PostgREST). Non vérifié : un aller-retour contre un vrai projet Supabase (projet pas encore créé).
+
 ### Reste à faire
 
-F3 (Drift) → F11 (Supabase) → F4–F10 → F12. Questions encore ouvertes : U5 (`NutritionGoalType`), U16 (statut stocké des transitions).
+F4–F10 (app : socle Riverpod, écrans, connexion, Open Food Facts) → F12. Questions encore ouvertes : U5 (`NutritionGoalType`), U16 (statut stocké des transitions).
+
+---
+
+## 9. Audit de sécurité (3 décembre 2026)
+
+Périmètre : fichiers actuels **et tout l'historique Git** (toutes les branches, dépôt public), plus la configuration Supabase vue depuis l'extérieur.
+
+| Contrôle | Résultat |
+|---|---|
+| Clés, jetons, mots de passe, clés privées dans l'historique (Supabase `sb_secret_`/`service_role`, `GOCSPX-`, JWT, AWS, GitHub, Slack, Google API, PEM) | **Aucun.** Seuls des faux positifs : lectures de secrets GitHub dans `release.yml`, exemples `...` dans la doc |
+| Fichiers sensibles jamais commités (`.env`, `key.properties`, `.jks`, `local.properties`, `google-services.json`, config Supabase) | **Aucun** |
+| Config Supabase locale (`apps/makros_app/config/supabase.json`) | Ignorée par Git ; seul un modèle sans valeurs est versionné |
+| Clé Supabase utilisée par l'app | Clé publique (publishable), conçue pour être embarquée ; la sécurité repose sur la RLS |
+| RLS sur le vrai projet Supabase | Vérifiée : écriture anonyme refusée (`42501`, HTTP 401), lecture anonyme vide |
+| Secret client Google (`GOCSPX-…`) | Uniquement dans Supabase, jamais transmis ni versionné |
+| ID clients Google | Non secrets ; ID Web dans la config locale et une variable GitHub |
+| Fichiers IDE suivis (`.idea/`, `*.iml`) | Configurations d'exécution Melos, sans chemin ni donnée personnelle |
+| Historique : ancien `.dart_tool/package_config.json` | Révèle le nom d'utilisateur Windows et le chemin du cache Pub ; gravité faible, réécriture de l'historique non justifiée |
+| **E-mail personnel des commits** | **66 commits publics avec l'adresse Gmail** : à corriger pour les prochains commits (voir `docs/taches-importantes/`) |
+
+Mesures ajoutées :
+- `.gitignore` durci (`.env*`, `*.pem`, `*.p12`, `*.key`, `google-services.json`, comptes de service, état de la CLI Supabase, réglages locaux) ;
+- **CI : scan gitleaks** de tout l'historique à chaque push (règles par défaut + clé secrète Supabase + secret OAuth Google, `.gitleaks.toml`) ;
+- **Dependabot** : mises à jour hebdomadaires des packages Pub et des actions GitHub ;
+- liste des actions hors code dans `docs/taches-importantes/README.md`.

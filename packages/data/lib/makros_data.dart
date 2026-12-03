@@ -1,0 +1,19 @@
+/// Couche data de Makros : base locale Drift (hors ligne d'abord),
+/// repositories et, plus tard, synchronisation Supabase.
+library;
+
+export 'src/database/converters.dart' show formatCivilDay;
+export 'src/database/makros_database.dart';
+export 'src/repositories/food_repository.dart';
+export 'src/repositories/meal_repository.dart';
+export 'src/repositories/measurement_repository.dart';
+export 'src/repositories/profile_repository.dart';
+export 'src/repositories/recipe_repository.dart';
+export 'src/repositories/transition_repository.dart';
+export 'src/sync/in_memory_remote_store.dart';
+export 'src/sync/remote_store.dart';
+export 'src/sync/supabase_remote_store.dart';
+export 'src/sync/sync_engine.dart';
+export 'src/repositories/week_plan_repository.dart';
+export 'src/repositories/repository_support.dart'
+    show Clock, systemClock, ConcurrentModificationException, Versioned;
