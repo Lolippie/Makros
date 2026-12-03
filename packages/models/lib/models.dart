@@ -23,6 +23,7 @@ export 'alimentation/nutrition_transition.dart';
 export 'alimentation/secondary_nutrients.dart';
 
 export 'alimentation/daily_nutrition_validation.dart';
+export 'alimentation/daily_target_snapshot.dart';
 // Sport
 export 'sport/planned_active_day.dart';
 export 'sport/sport_type.dart';
