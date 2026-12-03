@@ -11547,6 +11547,1061 @@ class DailyValidationsCompanion extends UpdateCompanion<DailyValidationRow> {
   }
 }
 
+class $DailyTargetSnapshotsTable extends DailyTargetSnapshots
+    with TableInfo<$DailyTargetSnapshotsTable, DailyTargetSnapshotRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DailyTargetSnapshotsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, String> date =
+      GeneratedColumn<String>(
+        'date',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($DailyTargetSnapshotsTable.$converterdate);
+  @override
+  late final GeneratedColumnWithTypeConverter<TargetFeasibility, String>
+  feasibility =
+      GeneratedColumn<String>(
+        'feasibility',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<TargetFeasibility>(
+        $DailyTargetSnapshotsTable.$converterfeasibility,
+      );
+  static const VerificationMeta _caloriesKcalMeta = const VerificationMeta(
+    'caloriesKcal',
+  );
+  @override
+  late final GeneratedColumn<double> caloriesKcal = GeneratedColumn<double>(
+    'calories_kcal',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _proteinMeta = const VerificationMeta(
+    'protein',
+  );
+  @override
+  late final GeneratedColumn<double> protein = GeneratedColumn<double>(
+    'protein',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _carbohydratesMeta = const VerificationMeta(
+    'carbohydrates',
+  );
+  @override
+  late final GeneratedColumn<double> carbohydrates = GeneratedColumn<double>(
+    'carbohydrates',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fatMeta = const VerificationMeta('fat');
+  @override
+  late final GeneratedColumn<double> fat = GeneratedColumn<double>(
+    'fat',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fiberMeta = const VerificationMeta('fiber');
+  @override
+  late final GeneratedColumn<double> fiber = GeneratedColumn<double>(
+    'fiber',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _referenceCaloriesKcalMeta =
+      const VerificationMeta('referenceCaloriesKcal');
+  @override
+  late final GeneratedColumn<double> referenceCaloriesKcal =
+      GeneratedColumn<double>(
+        'reference_calories_kcal',
+        aliasedName,
+        false,
+        type: DriftSqlType.double,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _exerciseCaloriesKcalMeta =
+      const VerificationMeta('exerciseCaloriesKcal');
+  @override
+  late final GeneratedColumn<double> exerciseCaloriesKcal =
+      GeneratedColumn<double>(
+        'exercise_calories_kcal',
+        aliasedName,
+        false,
+        type: DriftSqlType.double,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _calculationVersionMeta =
+      const VerificationMeta('calculationVersion');
+  @override
+  late final GeneratedColumn<String> calculationVersion =
+      GeneratedColumn<String>(
+        'calculation_version',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _computedAtMeta = const VerificationMeta(
+    'computedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> computedAt = GeneratedColumn<DateTime>(
+    'computed_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _goalIdMeta = const VerificationMeta('goalId');
+  @override
+  late final GeneratedColumn<String> goalId = GeneratedColumn<String>(
+    'goal_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _weekPlanIdMeta = const VerificationMeta(
+    'weekPlanId',
+  );
+  @override
+  late final GeneratedColumn<String> weekPlanId = GeneratedColumn<String>(
+    'week_plan_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    createdAt,
+    updatedAt,
+    deletedAt,
+    version,
+    userId,
+    date,
+    feasibility,
+    caloriesKcal,
+    protein,
+    carbohydrates,
+    fat,
+    fiber,
+    referenceCaloriesKcal,
+    exerciseCaloriesKcal,
+    calculationVersion,
+    computedAt,
+    goalId,
+    weekPlanId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'daily_target_snapshots';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DailyTargetSnapshotRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('calories_kcal')) {
+      context.handle(
+        _caloriesKcalMeta,
+        caloriesKcal.isAcceptableOrUnknown(
+          data['calories_kcal']!,
+          _caloriesKcalMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_caloriesKcalMeta);
+    }
+    if (data.containsKey('protein')) {
+      context.handle(
+        _proteinMeta,
+        protein.isAcceptableOrUnknown(data['protein']!, _proteinMeta),
+      );
+    }
+    if (data.containsKey('carbohydrates')) {
+      context.handle(
+        _carbohydratesMeta,
+        carbohydrates.isAcceptableOrUnknown(
+          data['carbohydrates']!,
+          _carbohydratesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('fat')) {
+      context.handle(
+        _fatMeta,
+        fat.isAcceptableOrUnknown(data['fat']!, _fatMeta),
+      );
+    }
+    if (data.containsKey('fiber')) {
+      context.handle(
+        _fiberMeta,
+        fiber.isAcceptableOrUnknown(data['fiber']!, _fiberMeta),
+      );
+    }
+    if (data.containsKey('reference_calories_kcal')) {
+      context.handle(
+        _referenceCaloriesKcalMeta,
+        referenceCaloriesKcal.isAcceptableOrUnknown(
+          data['reference_calories_kcal']!,
+          _referenceCaloriesKcalMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_referenceCaloriesKcalMeta);
+    }
+    if (data.containsKey('exercise_calories_kcal')) {
+      context.handle(
+        _exerciseCaloriesKcalMeta,
+        exerciseCaloriesKcal.isAcceptableOrUnknown(
+          data['exercise_calories_kcal']!,
+          _exerciseCaloriesKcalMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_exerciseCaloriesKcalMeta);
+    }
+    if (data.containsKey('calculation_version')) {
+      context.handle(
+        _calculationVersionMeta,
+        calculationVersion.isAcceptableOrUnknown(
+          data['calculation_version']!,
+          _calculationVersionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_calculationVersionMeta);
+    }
+    if (data.containsKey('computed_at')) {
+      context.handle(
+        _computedAtMeta,
+        computedAt.isAcceptableOrUnknown(data['computed_at']!, _computedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_computedAtMeta);
+    }
+    if (data.containsKey('goal_id')) {
+      context.handle(
+        _goalIdMeta,
+        goalId.isAcceptableOrUnknown(data['goal_id']!, _goalIdMeta),
+      );
+    }
+    if (data.containsKey('week_plan_id')) {
+      context.handle(
+        _weekPlanIdMeta,
+        weekPlanId.isAcceptableOrUnknown(
+          data['week_plan_id']!,
+          _weekPlanIdMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {userId, date};
+  @override
+  DailyTargetSnapshotRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DailyTargetSnapshotRow(
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+      date: $DailyTargetSnapshotsTable.$converterdate.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}date'],
+        )!,
+      ),
+      feasibility: $DailyTargetSnapshotsTable.$converterfeasibility.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}feasibility'],
+        )!,
+      ),
+      caloriesKcal: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}calories_kcal'],
+      )!,
+      protein: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}protein'],
+      ),
+      carbohydrates: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}carbohydrates'],
+      ),
+      fat: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}fat'],
+      ),
+      fiber: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}fiber'],
+      ),
+      referenceCaloriesKcal: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}reference_calories_kcal'],
+      )!,
+      exerciseCaloriesKcal: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}exercise_calories_kcal'],
+      )!,
+      calculationVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}calculation_version'],
+      )!,
+      computedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}computed_at'],
+      )!,
+      goalId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}goal_id'],
+      ),
+      weekPlanId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}week_plan_id'],
+      ),
+    );
+  }
+
+  @override
+  $DailyTargetSnapshotsTable createAlias(String alias) {
+    return $DailyTargetSnapshotsTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<DateTime, String> $converterdate =
+      const CivilDayConverter();
+  static JsonTypeConverter2<TargetFeasibility, String, String>
+  $converterfeasibility = const EnumNameConverter<TargetFeasibility>(
+    TargetFeasibility.values,
+  );
+}
+
+class DailyTargetSnapshotRow extends DataClass
+    implements Insertable<DailyTargetSnapshotRow> {
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final int version;
+  final String userId;
+  final DateTime date;
+  final TargetFeasibility feasibility;
+  final double caloriesKcal;
+  final double? protein;
+  final double? carbohydrates;
+  final double? fat;
+  final double? fiber;
+  final double referenceCaloriesKcal;
+  final double exerciseCaloriesKcal;
+  final String calculationVersion;
+  final DateTime computedAt;
+  final String? goalId;
+  final String? weekPlanId;
+  const DailyTargetSnapshotRow({
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.version,
+    required this.userId,
+    required this.date,
+    required this.feasibility,
+    required this.caloriesKcal,
+    this.protein,
+    this.carbohydrates,
+    this.fat,
+    this.fiber,
+    required this.referenceCaloriesKcal,
+    required this.exerciseCaloriesKcal,
+    required this.calculationVersion,
+    required this.computedAt,
+    this.goalId,
+    this.weekPlanId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['version'] = Variable<int>(version);
+    map['user_id'] = Variable<String>(userId);
+    {
+      map['date'] = Variable<String>(
+        $DailyTargetSnapshotsTable.$converterdate.toSql(date),
+      );
+    }
+    {
+      map['feasibility'] = Variable<String>(
+        $DailyTargetSnapshotsTable.$converterfeasibility.toSql(feasibility),
+      );
+    }
+    map['calories_kcal'] = Variable<double>(caloriesKcal);
+    if (!nullToAbsent || protein != null) {
+      map['protein'] = Variable<double>(protein);
+    }
+    if (!nullToAbsent || carbohydrates != null) {
+      map['carbohydrates'] = Variable<double>(carbohydrates);
+    }
+    if (!nullToAbsent || fat != null) {
+      map['fat'] = Variable<double>(fat);
+    }
+    if (!nullToAbsent || fiber != null) {
+      map['fiber'] = Variable<double>(fiber);
+    }
+    map['reference_calories_kcal'] = Variable<double>(referenceCaloriesKcal);
+    map['exercise_calories_kcal'] = Variable<double>(exerciseCaloriesKcal);
+    map['calculation_version'] = Variable<String>(calculationVersion);
+    map['computed_at'] = Variable<DateTime>(computedAt);
+    if (!nullToAbsent || goalId != null) {
+      map['goal_id'] = Variable<String>(goalId);
+    }
+    if (!nullToAbsent || weekPlanId != null) {
+      map['week_plan_id'] = Variable<String>(weekPlanId);
+    }
+    return map;
+  }
+
+  DailyTargetSnapshotsCompanion toCompanion(bool nullToAbsent) {
+    return DailyTargetSnapshotsCompanion(
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      version: Value(version),
+      userId: Value(userId),
+      date: Value(date),
+      feasibility: Value(feasibility),
+      caloriesKcal: Value(caloriesKcal),
+      protein: protein == null && nullToAbsent
+          ? const Value.absent()
+          : Value(protein),
+      carbohydrates: carbohydrates == null && nullToAbsent
+          ? const Value.absent()
+          : Value(carbohydrates),
+      fat: fat == null && nullToAbsent ? const Value.absent() : Value(fat),
+      fiber: fiber == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fiber),
+      referenceCaloriesKcal: Value(referenceCaloriesKcal),
+      exerciseCaloriesKcal: Value(exerciseCaloriesKcal),
+      calculationVersion: Value(calculationVersion),
+      computedAt: Value(computedAt),
+      goalId: goalId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(goalId),
+      weekPlanId: weekPlanId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(weekPlanId),
+    );
+  }
+
+  factory DailyTargetSnapshotRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DailyTargetSnapshotRow(
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      version: serializer.fromJson<int>(json['version']),
+      userId: serializer.fromJson<String>(json['userId']),
+      date: serializer.fromJson<DateTime>(json['date']),
+      feasibility: $DailyTargetSnapshotsTable.$converterfeasibility.fromJson(
+        serializer.fromJson<String>(json['feasibility']),
+      ),
+      caloriesKcal: serializer.fromJson<double>(json['caloriesKcal']),
+      protein: serializer.fromJson<double?>(json['protein']),
+      carbohydrates: serializer.fromJson<double?>(json['carbohydrates']),
+      fat: serializer.fromJson<double?>(json['fat']),
+      fiber: serializer.fromJson<double?>(json['fiber']),
+      referenceCaloriesKcal: serializer.fromJson<double>(
+        json['referenceCaloriesKcal'],
+      ),
+      exerciseCaloriesKcal: serializer.fromJson<double>(
+        json['exerciseCaloriesKcal'],
+      ),
+      calculationVersion: serializer.fromJson<String>(
+        json['calculationVersion'],
+      ),
+      computedAt: serializer.fromJson<DateTime>(json['computedAt']),
+      goalId: serializer.fromJson<String?>(json['goalId']),
+      weekPlanId: serializer.fromJson<String?>(json['weekPlanId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'version': serializer.toJson<int>(version),
+      'userId': serializer.toJson<String>(userId),
+      'date': serializer.toJson<DateTime>(date),
+      'feasibility': serializer.toJson<String>(
+        $DailyTargetSnapshotsTable.$converterfeasibility.toJson(feasibility),
+      ),
+      'caloriesKcal': serializer.toJson<double>(caloriesKcal),
+      'protein': serializer.toJson<double?>(protein),
+      'carbohydrates': serializer.toJson<double?>(carbohydrates),
+      'fat': serializer.toJson<double?>(fat),
+      'fiber': serializer.toJson<double?>(fiber),
+      'referenceCaloriesKcal': serializer.toJson<double>(referenceCaloriesKcal),
+      'exerciseCaloriesKcal': serializer.toJson<double>(exerciseCaloriesKcal),
+      'calculationVersion': serializer.toJson<String>(calculationVersion),
+      'computedAt': serializer.toJson<DateTime>(computedAt),
+      'goalId': serializer.toJson<String?>(goalId),
+      'weekPlanId': serializer.toJson<String?>(weekPlanId),
+    };
+  }
+
+  DailyTargetSnapshotRow copyWith({
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    int? version,
+    String? userId,
+    DateTime? date,
+    TargetFeasibility? feasibility,
+    double? caloriesKcal,
+    Value<double?> protein = const Value.absent(),
+    Value<double?> carbohydrates = const Value.absent(),
+    Value<double?> fat = const Value.absent(),
+    Value<double?> fiber = const Value.absent(),
+    double? referenceCaloriesKcal,
+    double? exerciseCaloriesKcal,
+    String? calculationVersion,
+    DateTime? computedAt,
+    Value<String?> goalId = const Value.absent(),
+    Value<String?> weekPlanId = const Value.absent(),
+  }) => DailyTargetSnapshotRow(
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    version: version ?? this.version,
+    userId: userId ?? this.userId,
+    date: date ?? this.date,
+    feasibility: feasibility ?? this.feasibility,
+    caloriesKcal: caloriesKcal ?? this.caloriesKcal,
+    protein: protein.present ? protein.value : this.protein,
+    carbohydrates: carbohydrates.present
+        ? carbohydrates.value
+        : this.carbohydrates,
+    fat: fat.present ? fat.value : this.fat,
+    fiber: fiber.present ? fiber.value : this.fiber,
+    referenceCaloriesKcal: referenceCaloriesKcal ?? this.referenceCaloriesKcal,
+    exerciseCaloriesKcal: exerciseCaloriesKcal ?? this.exerciseCaloriesKcal,
+    calculationVersion: calculationVersion ?? this.calculationVersion,
+    computedAt: computedAt ?? this.computedAt,
+    goalId: goalId.present ? goalId.value : this.goalId,
+    weekPlanId: weekPlanId.present ? weekPlanId.value : this.weekPlanId,
+  );
+  DailyTargetSnapshotRow copyWithCompanion(DailyTargetSnapshotsCompanion data) {
+    return DailyTargetSnapshotRow(
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      version: data.version.present ? data.version.value : this.version,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      date: data.date.present ? data.date.value : this.date,
+      feasibility: data.feasibility.present
+          ? data.feasibility.value
+          : this.feasibility,
+      caloriesKcal: data.caloriesKcal.present
+          ? data.caloriesKcal.value
+          : this.caloriesKcal,
+      protein: data.protein.present ? data.protein.value : this.protein,
+      carbohydrates: data.carbohydrates.present
+          ? data.carbohydrates.value
+          : this.carbohydrates,
+      fat: data.fat.present ? data.fat.value : this.fat,
+      fiber: data.fiber.present ? data.fiber.value : this.fiber,
+      referenceCaloriesKcal: data.referenceCaloriesKcal.present
+          ? data.referenceCaloriesKcal.value
+          : this.referenceCaloriesKcal,
+      exerciseCaloriesKcal: data.exerciseCaloriesKcal.present
+          ? data.exerciseCaloriesKcal.value
+          : this.exerciseCaloriesKcal,
+      calculationVersion: data.calculationVersion.present
+          ? data.calculationVersion.value
+          : this.calculationVersion,
+      computedAt: data.computedAt.present
+          ? data.computedAt.value
+          : this.computedAt,
+      goalId: data.goalId.present ? data.goalId.value : this.goalId,
+      weekPlanId: data.weekPlanId.present
+          ? data.weekPlanId.value
+          : this.weekPlanId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DailyTargetSnapshotRow(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('userId: $userId, ')
+          ..write('date: $date, ')
+          ..write('feasibility: $feasibility, ')
+          ..write('caloriesKcal: $caloriesKcal, ')
+          ..write('protein: $protein, ')
+          ..write('carbohydrates: $carbohydrates, ')
+          ..write('fat: $fat, ')
+          ..write('fiber: $fiber, ')
+          ..write('referenceCaloriesKcal: $referenceCaloriesKcal, ')
+          ..write('exerciseCaloriesKcal: $exerciseCaloriesKcal, ')
+          ..write('calculationVersion: $calculationVersion, ')
+          ..write('computedAt: $computedAt, ')
+          ..write('goalId: $goalId, ')
+          ..write('weekPlanId: $weekPlanId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    createdAt,
+    updatedAt,
+    deletedAt,
+    version,
+    userId,
+    date,
+    feasibility,
+    caloriesKcal,
+    protein,
+    carbohydrates,
+    fat,
+    fiber,
+    referenceCaloriesKcal,
+    exerciseCaloriesKcal,
+    calculationVersion,
+    computedAt,
+    goalId,
+    weekPlanId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DailyTargetSnapshotRow &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.version == this.version &&
+          other.userId == this.userId &&
+          other.date == this.date &&
+          other.feasibility == this.feasibility &&
+          other.caloriesKcal == this.caloriesKcal &&
+          other.protein == this.protein &&
+          other.carbohydrates == this.carbohydrates &&
+          other.fat == this.fat &&
+          other.fiber == this.fiber &&
+          other.referenceCaloriesKcal == this.referenceCaloriesKcal &&
+          other.exerciseCaloriesKcal == this.exerciseCaloriesKcal &&
+          other.calculationVersion == this.calculationVersion &&
+          other.computedAt == this.computedAt &&
+          other.goalId == this.goalId &&
+          other.weekPlanId == this.weekPlanId);
+}
+
+class DailyTargetSnapshotsCompanion
+    extends UpdateCompanion<DailyTargetSnapshotRow> {
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> version;
+  final Value<String> userId;
+  final Value<DateTime> date;
+  final Value<TargetFeasibility> feasibility;
+  final Value<double> caloriesKcal;
+  final Value<double?> protein;
+  final Value<double?> carbohydrates;
+  final Value<double?> fat;
+  final Value<double?> fiber;
+  final Value<double> referenceCaloriesKcal;
+  final Value<double> exerciseCaloriesKcal;
+  final Value<String> calculationVersion;
+  final Value<DateTime> computedAt;
+  final Value<String?> goalId;
+  final Value<String?> weekPlanId;
+  final Value<int> rowid;
+  const DailyTargetSnapshotsCompanion({
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.date = const Value.absent(),
+    this.feasibility = const Value.absent(),
+    this.caloriesKcal = const Value.absent(),
+    this.protein = const Value.absent(),
+    this.carbohydrates = const Value.absent(),
+    this.fat = const Value.absent(),
+    this.fiber = const Value.absent(),
+    this.referenceCaloriesKcal = const Value.absent(),
+    this.exerciseCaloriesKcal = const Value.absent(),
+    this.calculationVersion = const Value.absent(),
+    this.computedAt = const Value.absent(),
+    this.goalId = const Value.absent(),
+    this.weekPlanId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DailyTargetSnapshotsCompanion.insert({
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    required String userId,
+    required DateTime date,
+    required TargetFeasibility feasibility,
+    required double caloriesKcal,
+    this.protein = const Value.absent(),
+    this.carbohydrates = const Value.absent(),
+    this.fat = const Value.absent(),
+    this.fiber = const Value.absent(),
+    required double referenceCaloriesKcal,
+    required double exerciseCaloriesKcal,
+    required String calculationVersion,
+    required DateTime computedAt,
+    this.goalId = const Value.absent(),
+    this.weekPlanId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       userId = Value(userId),
+       date = Value(date),
+       feasibility = Value(feasibility),
+       caloriesKcal = Value(caloriesKcal),
+       referenceCaloriesKcal = Value(referenceCaloriesKcal),
+       exerciseCaloriesKcal = Value(exerciseCaloriesKcal),
+       calculationVersion = Value(calculationVersion),
+       computedAt = Value(computedAt);
+  static Insertable<DailyTargetSnapshotRow> custom({
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? version,
+    Expression<String>? userId,
+    Expression<String>? date,
+    Expression<String>? feasibility,
+    Expression<double>? caloriesKcal,
+    Expression<double>? protein,
+    Expression<double>? carbohydrates,
+    Expression<double>? fat,
+    Expression<double>? fiber,
+    Expression<double>? referenceCaloriesKcal,
+    Expression<double>? exerciseCaloriesKcal,
+    Expression<String>? calculationVersion,
+    Expression<DateTime>? computedAt,
+    Expression<String>? goalId,
+    Expression<String>? weekPlanId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (version != null) 'version': version,
+      if (userId != null) 'user_id': userId,
+      if (date != null) 'date': date,
+      if (feasibility != null) 'feasibility': feasibility,
+      if (caloriesKcal != null) 'calories_kcal': caloriesKcal,
+      if (protein != null) 'protein': protein,
+      if (carbohydrates != null) 'carbohydrates': carbohydrates,
+      if (fat != null) 'fat': fat,
+      if (fiber != null) 'fiber': fiber,
+      if (referenceCaloriesKcal != null)
+        'reference_calories_kcal': referenceCaloriesKcal,
+      if (exerciseCaloriesKcal != null)
+        'exercise_calories_kcal': exerciseCaloriesKcal,
+      if (calculationVersion != null) 'calculation_version': calculationVersion,
+      if (computedAt != null) 'computed_at': computedAt,
+      if (goalId != null) 'goal_id': goalId,
+      if (weekPlanId != null) 'week_plan_id': weekPlanId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DailyTargetSnapshotsCompanion copyWith({
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? version,
+    Value<String>? userId,
+    Value<DateTime>? date,
+    Value<TargetFeasibility>? feasibility,
+    Value<double>? caloriesKcal,
+    Value<double?>? protein,
+    Value<double?>? carbohydrates,
+    Value<double?>? fat,
+    Value<double?>? fiber,
+    Value<double>? referenceCaloriesKcal,
+    Value<double>? exerciseCaloriesKcal,
+    Value<String>? calculationVersion,
+    Value<DateTime>? computedAt,
+    Value<String?>? goalId,
+    Value<String?>? weekPlanId,
+    Value<int>? rowid,
+  }) {
+    return DailyTargetSnapshotsCompanion(
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      version: version ?? this.version,
+      userId: userId ?? this.userId,
+      date: date ?? this.date,
+      feasibility: feasibility ?? this.feasibility,
+      caloriesKcal: caloriesKcal ?? this.caloriesKcal,
+      protein: protein ?? this.protein,
+      carbohydrates: carbohydrates ?? this.carbohydrates,
+      fat: fat ?? this.fat,
+      fiber: fiber ?? this.fiber,
+      referenceCaloriesKcal:
+          referenceCaloriesKcal ?? this.referenceCaloriesKcal,
+      exerciseCaloriesKcal: exerciseCaloriesKcal ?? this.exerciseCaloriesKcal,
+      calculationVersion: calculationVersion ?? this.calculationVersion,
+      computedAt: computedAt ?? this.computedAt,
+      goalId: goalId ?? this.goalId,
+      weekPlanId: weekPlanId ?? this.weekPlanId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<String>(
+        $DailyTargetSnapshotsTable.$converterdate.toSql(date.value),
+      );
+    }
+    if (feasibility.present) {
+      map['feasibility'] = Variable<String>(
+        $DailyTargetSnapshotsTable.$converterfeasibility.toSql(
+          feasibility.value,
+        ),
+      );
+    }
+    if (caloriesKcal.present) {
+      map['calories_kcal'] = Variable<double>(caloriesKcal.value);
+    }
+    if (protein.present) {
+      map['protein'] = Variable<double>(protein.value);
+    }
+    if (carbohydrates.present) {
+      map['carbohydrates'] = Variable<double>(carbohydrates.value);
+    }
+    if (fat.present) {
+      map['fat'] = Variable<double>(fat.value);
+    }
+    if (fiber.present) {
+      map['fiber'] = Variable<double>(fiber.value);
+    }
+    if (referenceCaloriesKcal.present) {
+      map['reference_calories_kcal'] = Variable<double>(
+        referenceCaloriesKcal.value,
+      );
+    }
+    if (exerciseCaloriesKcal.present) {
+      map['exercise_calories_kcal'] = Variable<double>(
+        exerciseCaloriesKcal.value,
+      );
+    }
+    if (calculationVersion.present) {
+      map['calculation_version'] = Variable<String>(calculationVersion.value);
+    }
+    if (computedAt.present) {
+      map['computed_at'] = Variable<DateTime>(computedAt.value);
+    }
+    if (goalId.present) {
+      map['goal_id'] = Variable<String>(goalId.value);
+    }
+    if (weekPlanId.present) {
+      map['week_plan_id'] = Variable<String>(weekPlanId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DailyTargetSnapshotsCompanion(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('userId: $userId, ')
+          ..write('date: $date, ')
+          ..write('feasibility: $feasibility, ')
+          ..write('caloriesKcal: $caloriesKcal, ')
+          ..write('protein: $protein, ')
+          ..write('carbohydrates: $carbohydrates, ')
+          ..write('fat: $fat, ')
+          ..write('fiber: $fiber, ')
+          ..write('referenceCaloriesKcal: $referenceCaloriesKcal, ')
+          ..write('exerciseCaloriesKcal: $exerciseCaloriesKcal, ')
+          ..write('calculationVersion: $calculationVersion, ')
+          ..write('computedAt: $computedAt, ')
+          ..write('goalId: $goalId, ')
+          ..write('weekPlanId: $weekPlanId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $SyncCursorsTable extends SyncCursors
     with TableInfo<$SyncCursorsTable, SyncCursorRow> {
   @override
@@ -11856,6 +12911,8 @@ abstract class _$MakrosDatabase extends GeneratedDatabase {
   late final $DailyValidationsTable dailyValidations = $DailyValidationsTable(
     this,
   );
+  late final $DailyTargetSnapshotsTable dailyTargetSnapshots =
+      $DailyTargetSnapshotsTable(this);
   late final $SyncCursorsTable syncCursors = $SyncCursorsTable(this);
   late final Index weightByUserDate = Index(
     'weight_by_user_date',
@@ -11894,6 +12951,7 @@ abstract class _$MakrosDatabase extends GeneratedDatabase {
     plannedDays,
     plannedSessions,
     dailyValidations,
+    dailyTargetSnapshots,
     syncCursors,
     weightByUserDate,
     bodyFatByUserDate,
@@ -18785,6 +19843,500 @@ typedef $$DailyValidationsTableProcessedTableManager =
       DailyValidationRow,
       PrefetchHooks Function()
     >;
+typedef $$DailyTargetSnapshotsTableCreateCompanionBuilder =
+    DailyTargetSnapshotsCompanion Function({
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> version,
+      required String userId,
+      required DateTime date,
+      required TargetFeasibility feasibility,
+      required double caloriesKcal,
+      Value<double?> protein,
+      Value<double?> carbohydrates,
+      Value<double?> fat,
+      Value<double?> fiber,
+      required double referenceCaloriesKcal,
+      required double exerciseCaloriesKcal,
+      required String calculationVersion,
+      required DateTime computedAt,
+      Value<String?> goalId,
+      Value<String?> weekPlanId,
+      Value<int> rowid,
+    });
+typedef $$DailyTargetSnapshotsTableUpdateCompanionBuilder =
+    DailyTargetSnapshotsCompanion Function({
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<String> userId,
+      Value<DateTime> date,
+      Value<TargetFeasibility> feasibility,
+      Value<double> caloriesKcal,
+      Value<double?> protein,
+      Value<double?> carbohydrates,
+      Value<double?> fat,
+      Value<double?> fiber,
+      Value<double> referenceCaloriesKcal,
+      Value<double> exerciseCaloriesKcal,
+      Value<String> calculationVersion,
+      Value<DateTime> computedAt,
+      Value<String?> goalId,
+      Value<String?> weekPlanId,
+      Value<int> rowid,
+    });
+
+class $$DailyTargetSnapshotsTableFilterComposer
+    extends Composer<_$MakrosDatabase, $DailyTargetSnapshotsTable> {
+  $$DailyTargetSnapshotsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<DateTime, DateTime, String> get date =>
+      $composableBuilder(
+        column: $table.date,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<TargetFeasibility, TargetFeasibility, String>
+  get feasibility => $composableBuilder(
+    column: $table.feasibility,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<double> get caloriesKcal => $composableBuilder(
+    column: $table.caloriesKcal,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get protein => $composableBuilder(
+    column: $table.protein,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get carbohydrates => $composableBuilder(
+    column: $table.carbohydrates,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get fat => $composableBuilder(
+    column: $table.fat,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get fiber => $composableBuilder(
+    column: $table.fiber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get referenceCaloriesKcal => $composableBuilder(
+    column: $table.referenceCaloriesKcal,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get exerciseCaloriesKcal => $composableBuilder(
+    column: $table.exerciseCaloriesKcal,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get calculationVersion => $composableBuilder(
+    column: $table.calculationVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get computedAt => $composableBuilder(
+    column: $table.computedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get goalId => $composableBuilder(
+    column: $table.goalId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get weekPlanId => $composableBuilder(
+    column: $table.weekPlanId,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$DailyTargetSnapshotsTableOrderingComposer
+    extends Composer<_$MakrosDatabase, $DailyTargetSnapshotsTable> {
+  $$DailyTargetSnapshotsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get feasibility => $composableBuilder(
+    column: $table.feasibility,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get caloriesKcal => $composableBuilder(
+    column: $table.caloriesKcal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get protein => $composableBuilder(
+    column: $table.protein,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get carbohydrates => $composableBuilder(
+    column: $table.carbohydrates,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get fat => $composableBuilder(
+    column: $table.fat,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get fiber => $composableBuilder(
+    column: $table.fiber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get referenceCaloriesKcal => $composableBuilder(
+    column: $table.referenceCaloriesKcal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get exerciseCaloriesKcal => $composableBuilder(
+    column: $table.exerciseCaloriesKcal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get calculationVersion => $composableBuilder(
+    column: $table.calculationVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get computedAt => $composableBuilder(
+    column: $table.computedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get goalId => $composableBuilder(
+    column: $table.goalId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get weekPlanId => $composableBuilder(
+    column: $table.weekPlanId,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DailyTargetSnapshotsTableAnnotationComposer
+    extends Composer<_$MakrosDatabase, $DailyTargetSnapshotsTable> {
+  $$DailyTargetSnapshotsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<DateTime, String> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<TargetFeasibility, String> get feasibility =>
+      $composableBuilder(
+        column: $table.feasibility,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<double> get caloriesKcal => $composableBuilder(
+    column: $table.caloriesKcal,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get protein =>
+      $composableBuilder(column: $table.protein, builder: (column) => column);
+
+  GeneratedColumn<double> get carbohydrates => $composableBuilder(
+    column: $table.carbohydrates,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get fat =>
+      $composableBuilder(column: $table.fat, builder: (column) => column);
+
+  GeneratedColumn<double> get fiber =>
+      $composableBuilder(column: $table.fiber, builder: (column) => column);
+
+  GeneratedColumn<double> get referenceCaloriesKcal => $composableBuilder(
+    column: $table.referenceCaloriesKcal,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get exerciseCaloriesKcal => $composableBuilder(
+    column: $table.exerciseCaloriesKcal,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get calculationVersion => $composableBuilder(
+    column: $table.calculationVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get computedAt => $composableBuilder(
+    column: $table.computedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get goalId =>
+      $composableBuilder(column: $table.goalId, builder: (column) => column);
+
+  GeneratedColumn<String> get weekPlanId => $composableBuilder(
+    column: $table.weekPlanId,
+    builder: (column) => column,
+  );
+}
+
+class $$DailyTargetSnapshotsTableTableManager
+    extends
+        RootTableManager<
+          _$MakrosDatabase,
+          $DailyTargetSnapshotsTable,
+          DailyTargetSnapshotRow,
+          $$DailyTargetSnapshotsTableFilterComposer,
+          $$DailyTargetSnapshotsTableOrderingComposer,
+          $$DailyTargetSnapshotsTableAnnotationComposer,
+          $$DailyTargetSnapshotsTableCreateCompanionBuilder,
+          $$DailyTargetSnapshotsTableUpdateCompanionBuilder,
+          (
+            DailyTargetSnapshotRow,
+            BaseReferences<
+              _$MakrosDatabase,
+              $DailyTargetSnapshotsTable,
+              DailyTargetSnapshotRow
+            >,
+          ),
+          DailyTargetSnapshotRow,
+          PrefetchHooks Function()
+        > {
+  $$DailyTargetSnapshotsTableTableManager(
+    _$MakrosDatabase db,
+    $DailyTargetSnapshotsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DailyTargetSnapshotsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DailyTargetSnapshotsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$DailyTargetSnapshotsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<String> userId = const Value.absent(),
+                Value<DateTime> date = const Value.absent(),
+                Value<TargetFeasibility> feasibility = const Value.absent(),
+                Value<double> caloriesKcal = const Value.absent(),
+                Value<double?> protein = const Value.absent(),
+                Value<double?> carbohydrates = const Value.absent(),
+                Value<double?> fat = const Value.absent(),
+                Value<double?> fiber = const Value.absent(),
+                Value<double> referenceCaloriesKcal = const Value.absent(),
+                Value<double> exerciseCaloriesKcal = const Value.absent(),
+                Value<String> calculationVersion = const Value.absent(),
+                Value<DateTime> computedAt = const Value.absent(),
+                Value<String?> goalId = const Value.absent(),
+                Value<String?> weekPlanId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DailyTargetSnapshotsCompanion(
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                version: version,
+                userId: userId,
+                date: date,
+                feasibility: feasibility,
+                caloriesKcal: caloriesKcal,
+                protein: protein,
+                carbohydrates: carbohydrates,
+                fat: fat,
+                fiber: fiber,
+                referenceCaloriesKcal: referenceCaloriesKcal,
+                exerciseCaloriesKcal: exerciseCaloriesKcal,
+                calculationVersion: calculationVersion,
+                computedAt: computedAt,
+                goalId: goalId,
+                weekPlanId: weekPlanId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                required String userId,
+                required DateTime date,
+                required TargetFeasibility feasibility,
+                required double caloriesKcal,
+                Value<double?> protein = const Value.absent(),
+                Value<double?> carbohydrates = const Value.absent(),
+                Value<double?> fat = const Value.absent(),
+                Value<double?> fiber = const Value.absent(),
+                required double referenceCaloriesKcal,
+                required double exerciseCaloriesKcal,
+                required String calculationVersion,
+                required DateTime computedAt,
+                Value<String?> goalId = const Value.absent(),
+                Value<String?> weekPlanId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DailyTargetSnapshotsCompanion.insert(
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                version: version,
+                userId: userId,
+                date: date,
+                feasibility: feasibility,
+                caloriesKcal: caloriesKcal,
+                protein: protein,
+                carbohydrates: carbohydrates,
+                fat: fat,
+                fiber: fiber,
+                referenceCaloriesKcal: referenceCaloriesKcal,
+                exerciseCaloriesKcal: exerciseCaloriesKcal,
+                calculationVersion: calculationVersion,
+                computedAt: computedAt,
+                goalId: goalId,
+                weekPlanId: weekPlanId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $DailyTargetSnapshotsTable,
+                    DailyTargetSnapshotRow
+                  >(table),
+                  BaseReferences<
+                    _$MakrosDatabase,
+                    $DailyTargetSnapshotsTable,
+                    DailyTargetSnapshotRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$DailyTargetSnapshotsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$MakrosDatabase,
+      $DailyTargetSnapshotsTable,
+      DailyTargetSnapshotRow,
+      $$DailyTargetSnapshotsTableFilterComposer,
+      $$DailyTargetSnapshotsTableOrderingComposer,
+      $$DailyTargetSnapshotsTableAnnotationComposer,
+      $$DailyTargetSnapshotsTableCreateCompanionBuilder,
+      $$DailyTargetSnapshotsTableUpdateCompanionBuilder,
+      (
+        DailyTargetSnapshotRow,
+        BaseReferences<
+          _$MakrosDatabase,
+          $DailyTargetSnapshotsTable,
+          DailyTargetSnapshotRow
+        >,
+      ),
+      DailyTargetSnapshotRow,
+      PrefetchHooks Function()
+    >;
 typedef $$SyncCursorsTableCreateCompanionBuilder =
     SyncCursorsCompanion Function({
       required String tableName_,
@@ -18996,6 +20548,8 @@ class $MakrosDatabaseManager {
       $$PlannedSessionsTableTableManager(_db, _db.plannedSessions);
   $$DailyValidationsTableTableManager get dailyValidations =>
       $$DailyValidationsTableTableManager(_db, _db.dailyValidations);
+  $$DailyTargetSnapshotsTableTableManager get dailyTargetSnapshots =>
+      $$DailyTargetSnapshotsTableTableManager(_db, _db.dailyTargetSnapshots);
   $$SyncCursorsTableTableManager get syncCursors =>
       $$SyncCursorsTableTableManager(_db, _db.syncCursors);
 }

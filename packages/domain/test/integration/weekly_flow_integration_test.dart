@@ -189,6 +189,78 @@ void main() {
     );
   });
 
+  test('cible figée : changer d’objectif ne réécrit pas le bilan', () {
+    final snapshots = plan().toSnapshots(
+      userId: 'u1',
+      goalId: goal.id,
+      weekPlanId: 'w45',
+      computedAt: monday,
+    );
+    expect(snapshots, hasLength(7));
+    expect(
+      snapshots.first.calculationVersion,
+      'makros-strength-v1/recommended',
+    );
+    expect(snapshots.first.weekPlanId, 'w45');
+    final frozenMonday = snapshots.first;
+
+    // L'objectif passe de cut à bulk : le nouveau planning diffère.
+    final bulk = UserGoal(
+      id: 'g2',
+      userId: 'u1',
+      type: GoalType.bulk,
+      startDate: DateTime.utc(2026, 11, 4),
+    );
+    final replanned = const NutritionPlanningService().planWeek(
+      weekStart: monday,
+      profile: profile,
+      goal: bulk,
+      currentWeightKg: 65,
+      plannedDays: [runMonday],
+    );
+    expect(
+      replanned.days.first.caloriesKcal,
+      isNot(closeTo(frozenMonday.caloriesKcal, 1)),
+    );
+
+    // Le bilan du lundi s'appuie sur la cible figée, pas sur le recalcul.
+    final input = dailyInputFromSnapshot(frozenMonday, plannedDay: runMonday);
+    expect(input.plannedDay.sessions, runMonday.sessions);
+    final result = const DailyNutritionService().calculate(
+      userId: 'u1',
+      date: monday,
+      asOf: asOf,
+      meals: [mealMatching(frozenMonday.target!, monday)],
+      plannedDay: input.plannedDay,
+      macroStatus: input.macroStatus,
+    );
+    expect(result.target!.calories, frozenMonday.caloriesKcal);
+    expect(result.allGoalsReached, isTrue);
+  });
+
+  test('jour invalide figé : sans cible, statut invalid conservé', () {
+    final week = const NutritionPlanningService().planWeek(
+      weekStart: monday,
+      profile: profile,
+      goal: goal,
+      currentWeightKg: 65,
+      plannedDays: const [],
+      preferences: const MacroDistributionPreferences(
+        mode: NutritionRecommendationMode.custom,
+        proteinGramsPerKg: 10,
+        fatGramsPerKg: 5,
+      ),
+    );
+    final snapshot = week.toSnapshots(userId: 'u1', computedAt: monday).first;
+    expect(snapshot.feasibility, TargetFeasibility.invalid);
+    expect(snapshot.target, isNull);
+    expect(snapshot.calculationVersion, 'custom/custom');
+    expect(
+      dailyInputFromSnapshot(snapshot).macroStatus,
+      MacroCalculationStatus.invalid,
+    );
+  });
+
   test('dailyInputFor refuse une date hors semaine ou incohérente', () {
     final week = plan();
     expect(

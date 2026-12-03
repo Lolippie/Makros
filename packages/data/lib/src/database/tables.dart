@@ -260,6 +260,29 @@ class PlannedSessions extends Table with SyncColumns {
   Set<Column> get primaryKey => {id};
 }
 
+/// Cible figée d'un jour (une ligne par utilisateur et jour civil).
+/// Macros nulles pour un jour invalide (règle A2).
+@DataClassName('DailyTargetSnapshotRow')
+class DailyTargetSnapshots extends Table with SyncColumns {
+  TextColumn get userId => text()();
+  TextColumn get date => text().map(const CivilDayConverter())();
+  TextColumn get feasibility => textEnum<TargetFeasibility>()();
+  RealColumn get caloriesKcal => real()();
+  RealColumn get protein => real().nullable()();
+  RealColumn get carbohydrates => real().nullable()();
+  RealColumn get fat => real().nullable()();
+  RealColumn get fiber => real().nullable()();
+  RealColumn get referenceCaloriesKcal => real()();
+  RealColumn get exerciseCaloriesKcal => real()();
+  TextColumn get calculationVersion => text()();
+  DateTimeColumn get computedAt => dateTime()();
+  TextColumn get goalId => text().nullable()();
+  TextColumn get weekPlanId => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {userId, date};
+}
+
 /// État de synchronisation par table (local uniquement, jamais synchronisé).
 @DataClassName('SyncCursorRow')
 class SyncCursors extends Table {

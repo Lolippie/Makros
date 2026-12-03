@@ -10,6 +10,7 @@ export 'nutrition/config/secondary_nutrition_config.dart';
 export 'nutrition/daily_nutrition_day_status.dart';
 export 'nutrition/daily_nutrition_goal_evaluator.dart';
 export 'nutrition/daily_nutrition_service.dart';
+export 'nutrition/daily_target_snapshots.dart';
 export 'nutrition/exceptions/daily_nutrition_exception.dart';
 export 'nutrition/macro_calculator_service.dart';
 export 'nutrition/nutrition_calculator_service.dart';

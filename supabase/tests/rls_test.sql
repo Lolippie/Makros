@@ -63,5 +63,41 @@ begin
 end;
 $$;
 
+-- Cibles figées : isolation et cohérence faisabilité / macros.
+select set_config('request.jwt.claim.sub',
+  '11111111-1111-1111-1111-111111111111', false);
+insert into public.daily_target_snapshots
+  (user_id, date, feasibility, calories_kcal, protein, carbohydrates, fat,
+   reference_calories_kcal, exercise_calories_kcal, calculation_version,
+   computed_at, created_at, updated_at)
+values ('11111111-1111-1111-1111-111111111111', '2026-12-04', 'valid', 2000,
+  130, 220, 60, 1900, 300, 'v1', now(), now(), now());
+
+do $$
+begin
+  begin
+    insert into public.daily_target_snapshots
+      (user_id, date, feasibility, calories_kcal, protein, carbohydrates, fat,
+       reference_calories_kcal, exercise_calories_kcal, calculation_version,
+       computed_at, created_at, updated_at)
+    values ('11111111-1111-1111-1111-111111111111', '2026-12-05', 'invalid',
+      900, 130, 220, 60, 900, 0, 'v1', now(), now(), now());
+    raise exception 'Contrainte : jour invalide avec macros accepté';
+  exception when check_violation then
+    null; -- attendu
+  end;
+end;
+$$;
+
+select set_config('request.jwt.claim.sub',
+  '22222222-2222-2222-2222-222222222222', false);
+do $$
+begin
+  if (select count(*) from public.daily_target_snapshots) <> 0 then
+    raise exception 'RLS : cibles d''un autre utilisateur visibles';
+  end if;
+end;
+$$;
+
 reset role;
 select 'RLS OK' as result;

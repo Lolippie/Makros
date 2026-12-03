@@ -24,6 +24,7 @@ part 'makros_database.g.dart';
     PlannedDays,
     PlannedSessions,
     DailyValidations,
+    DailyTargetSnapshots,
     SyncCursors,
   ],
 )
@@ -34,8 +35,9 @@ class MakrosDatabase extends _$MakrosDatabase {
 
   @override
   /// v1 : schéma initial (F3). v2 : curseurs de synchronisation (F11).
+  /// v3 : cibles du jour figées.
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   /// Tables synchronisées avec Supabase, dans un ordre compatible avec les
   /// clés étrangères (parents avant enfants).
@@ -47,6 +49,7 @@ class MakrosDatabase extends _$MakrosDatabase {
     onCreate: (m) => m.createAll(),
     onUpgrade: (m, from, to) async {
       if (from < 2) await m.createTable(syncCursors);
+      if (from < 3) await m.createTable(dailyTargetSnapshots);
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
