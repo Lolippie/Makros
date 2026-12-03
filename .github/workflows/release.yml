@@ -85,7 +85,7 @@ jobs:
         if: always()
         run: rm -f android/app/release.jks android/key.properties
 
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           files: apps/makros_app/makros-${{ github.ref_name }}.apk
           generate_release_notes: true
