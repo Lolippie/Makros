@@ -2,6 +2,7 @@ import 'food_category.dart';
 import 'macros.dart';
 import 'nutritional_category.dart';
 import 'quantity_unit.dart';
+import 'secondary_nutrients.dart';
 
 class Food {
   final String id;
@@ -21,6 +22,10 @@ class Food {
   final FoodCategory? foodCategory;
   final List<NutritionalCategory>? nutritionalCategories;
 
+  /// Nutriments secondaires pour 100 g / 100 ml (sucres, AG saturés, sel),
+  /// chacun null s'il est inconnu. Les fibres restent dans [macros].
+  final SecondaryNutrients? secondaryNutrients;
+
   const Food({
     required this.id,
     required this.name,
@@ -32,5 +37,6 @@ class Food {
     this.servingSize,
     this.foodCategory,
     this.nutritionalCategories,
+    this.secondaryNutrients,
   });
 }
