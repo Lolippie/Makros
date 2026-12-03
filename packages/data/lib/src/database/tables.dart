@@ -1,0 +1,289 @@
+import 'package:drift/drift.dart';
+import 'package:makros_models/models.dart';
+
+import 'converters.dart';
+
+/// Métadonnées de synchronisation (hors ligne d'abord, puis Supabase) :
+/// - identifiants générés côté client (UUID) ;
+/// - [deletedAt] : suppression logique, propagée à la synchronisation ;
+/// - [version] : incrémentée à chaque écriture locale, pour détecter
+///   les conflits.
+mixin SyncColumns on Table {
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+}
+
+/// Valeurs nutritionnelles pour 100 g / 100 ml. Les fibres et nutriments
+/// secondaires sont nullables : inconnu n'est jamais 0.
+mixin NutritionColumns on Table {
+  RealColumn get calories => real()();
+  RealColumn get protein => real()();
+  RealColumn get carbohydrates => real()();
+  RealColumn get fat => real()();
+  RealColumn get fiber => real().nullable()();
+}
+
+/// Ingrédient avec copie figée des valeurs de l'aliment.
+mixin FoodSnapshotColumns on Table implements NutritionColumns {
+  TextColumn get foodId => text()();
+  TextColumn get foodName => text()();
+  TextColumn get nutritionBasis => textEnum<NutritionBasis>()();
+  RealColumn get quantity => real()();
+  TextColumn get unit => textEnum<QuantityUnit>()();
+  RealColumn get servingSize => real().nullable()();
+  IntColumn get position => integer()();
+}
+
+@DataClassName('UserProfileRow')
+class UserProfiles extends Table with SyncColumns {
+  TextColumn get userId => text()();
+  TextColumn get birthDate => text().map(const CivilDayConverter())();
+  RealColumn get heightCm => real()();
+  TextColumn get gender => textEnum<Gender>()();
+  TextColumn get activityLevel => textEnum<ActivityLevel>()();
+  TextColumn get firstName => text().nullable()();
+  TextColumn get lastName => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {userId};
+}
+
+@DataClassName('UserGoalRow')
+class UserGoals extends Table with SyncColumns {
+  TextColumn get id => text()();
+  TextColumn get userId => text()();
+  TextColumn get type => textEnum<GoalType>()();
+  RealColumn get targetWeight => real().nullable()();
+  RealColumn get targetBodyFatPercentage => real().nullable()();
+  TextColumn get targetBodyFatMeasurementMethod => text().nullable()();
+  BoolColumn get targetWeightAchieved =>
+      boolean().withDefault(const Constant(false))();
+  BoolColumn get targetBodyFatPercentageAchieved =>
+      boolean().withDefault(const Constant(false))();
+  TextColumn get targetWeightAchievedAt =>
+      text().map(const CivilDayConverter()).nullable()();
+  TextColumn get targetBodyFatPercentageAchievedAt =>
+      text().map(const CivilDayConverter()).nullable()();
+  TextColumn get startDate => text().map(const CivilDayConverter())();
+  TextColumn get endDate => text().map(const CivilDayConverter()).nullable()();
+  RealColumn get calorieAdjustmentPercentage => real().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('NutritionTransitionRow')
+class NutritionTransitions extends Table with SyncColumns {
+  TextColumn get id => text()();
+  TextColumn get userGoalId => text().references(UserGoals, #id)();
+  RealColumn get startingCalories => real()();
+  RealColumn get targetCalories => real()();
+  RealColumn get stepCalories => real()();
+  IntColumn get stepDurationDays => integer()();
+  TextColumn get startDate => text().map(const CivilDayConverter())();
+  TextColumn get status => textEnum<NutritionTransitionStatus>()();
+  TextColumn get completedAt =>
+      text().map(const CivilDayConverter()).nullable()();
+  TextColumn get cancelledAt =>
+      text().map(const CivilDayConverter()).nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('WeightEntryRow')
+@TableIndex(name: 'weight_by_user_date', columns: {#userId, #measuredAt})
+class WeightEntries extends Table with SyncColumns {
+  TextColumn get id => text()();
+  TextColumn get userId => text()();
+  RealColumn get weightKg => real()();
+  DateTimeColumn get measuredAt => dateTime()();
+  TextColumn get notes => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('BodyFatEntryRow')
+@TableIndex(name: 'body_fat_by_user_date', columns: {#userId, #measuredAt})
+class BodyFatEntries extends Table with SyncColumns {
+  TextColumn get id => text()();
+  TextColumn get userId => text()();
+  RealColumn get percentage => real()();
+  DateTimeColumn get measuredAt => dateTime()();
+  TextColumn get measurementMethod => text().nullable()();
+  TextColumn get notes => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('MuscleMassEntryRow')
+class MuscleMassEntries extends Table with SyncColumns {
+  TextColumn get id => text()();
+  TextColumn get userId => text()();
+  RealColumn get percentage => real()();
+  DateTimeColumn get measuredAt => dateTime()();
+  TextColumn get measurementMethod => text().nullable()();
+  TextColumn get notes => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Aliments : personnels (userId renseigné) ou cache Open Food Facts
+/// (userId null, [source] = openFoodFacts).
+@DataClassName('FoodRow')
+@TableIndex(name: 'food_by_barcode', columns: {#barcode})
+class Foods extends Table with SyncColumns, NutritionColumns {
+  TextColumn get id => text()();
+  TextColumn get userId => text().nullable()();
+  TextColumn get name => text()();
+  TextColumn get barcode => text().nullable()();
+  TextColumn get imageUrl => text().nullable()();
+  TextColumn get nutritionBasis => textEnum<NutritionBasis>()();
+  RealColumn get servingSize => real().nullable()();
+  TextColumn get foodCategory => textEnum<FoodCategory>().nullable()();
+  TextColumn get source => text().withDefault(const Constant('manual'))();
+  // Nutriments secondaires (SecondaryNutritionService, plus tard).
+  RealColumn get sugars => real().nullable()();
+  RealColumn get saturatedFat => real().nullable()();
+  RealColumn get salt => real().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('MealRow')
+@TableIndex(name: 'meal_by_user_date', columns: {#userId, #date})
+class Meals extends Table with SyncColumns {
+  TextColumn get id => text()();
+  TextColumn get userId => text()();
+  TextColumn get date => text().map(const CivilDayConverter())();
+  TextColumn get type => textEnum<MealType>()();
+  TextColumn get recipeId => text().nullable()();
+  TextColumn get name => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('MealItemRow')
+class MealItems extends Table
+    with SyncColumns, NutritionColumns, FoodSnapshotColumns {
+  TextColumn get id => text()();
+  TextColumn get mealId => text().references(Meals, #id)();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('RecipeRow')
+class Recipes extends Table with SyncColumns {
+  TextColumn get id => text()();
+  TextColumn get userId => text()();
+  TextColumn get name => text()();
+  TextColumn get description => text().nullable()();
+  IntColumn get servings => integer().withDefault(const Constant(1))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('RecipeIngredientRow')
+class RecipeIngredients extends Table
+    with SyncColumns, NutritionColumns, FoodSnapshotColumns {
+  TextColumn get id => text()();
+  TextColumn get recipeId => text().references(Recipes, #id)();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('RecipeStepRow')
+class RecipeSteps extends Table with SyncColumns {
+  TextColumn get id => text()();
+  TextColumn get recipeId => text().references(Recipes, #id)();
+  IntColumn get position => integer()();
+  TextColumn get description => text()();
+  IntColumn get durationMinutes => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('WeekPlanRow')
+class WeekPlans extends Table with SyncColumns {
+  TextColumn get id => text()();
+  TextColumn get userId => text()();
+  TextColumn get weekStart => text().map(const CivilDayConverter())();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {userId, weekStart},
+  ];
+}
+
+@DataClassName('PlannedDayRow')
+class PlannedDays extends Table with SyncColumns {
+  TextColumn get id => text()();
+  TextColumn get weekPlanId => text().references(WeekPlans, #id)();
+  TextColumn get date => text().map(const CivilDayConverter())();
+  TextColumn get notes => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {weekPlanId, date},
+  ];
+}
+
+@DataClassName('PlannedSessionRow')
+class PlannedSessions extends Table with SyncColumns {
+  TextColumn get id => text()();
+  TextColumn get plannedDayId => text().references(PlannedDays, #id)();
+  IntColumn get position => integer()();
+  TextColumn get sportType => textEnum<SportType>()();
+  TextColumn get intensity => textEnum<ActivityIntensity>()();
+  IntColumn get durationMinutes => integer()();
+  TextColumn get name => text().nullable()();
+  TextColumn get notes => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// État de synchronisation par table (local uniquement, jamais synchronisé).
+@DataClassName('SyncCursorRow')
+class SyncCursors extends Table {
+  TextColumn get tableName_ => text().named('table_name')();
+
+  /// Horodatage local du dernier envoi réussi : les lignes modifiées
+  /// depuis sont à renvoyer.
+  DateTimeColumn get pushedAt => dateTime().nullable()();
+
+  /// Dernier server_updated_at reçu : curseur de réception.
+  DateTimeColumn get pulledCursor => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {tableName_};
+}
+
+/// Journée déclarée traitée sans repas (une ligne par utilisateur et jour).
+@DataClassName('DailyValidationRow')
+class DailyValidations extends Table with SyncColumns {
+  TextColumn get userId => text()();
+  TextColumn get date => text().map(const CivilDayConverter())();
+  BoolColumn get manuallyValidated =>
+      boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {userId, date};
+}

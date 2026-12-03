@@ -1,0 +1,55 @@
+import 'package:drift/drift.dart';
+import 'package:makros_models/models.dart';
+
+import 'converters.dart';
+import 'tables.dart';
+
+part 'makros_database.g.dart';
+
+@DriftDatabase(
+  tables: [
+    UserProfiles,
+    UserGoals,
+    NutritionTransitions,
+    WeightEntries,
+    BodyFatEntries,
+    MuscleMassEntries,
+    Foods,
+    Meals,
+    MealItems,
+    Recipes,
+    RecipeIngredients,
+    RecipeSteps,
+    WeekPlans,
+    PlannedDays,
+    PlannedSessions,
+    DailyValidations,
+    SyncCursors,
+  ],
+)
+class MakrosDatabase extends _$MakrosDatabase {
+  /// [executor] : `NativeDatabase` sur Android/desktop, base en mémoire
+  /// dans les tests. Le Web lit Supabase directement (pas de Drift).
+  MakrosDatabase(super.executor);
+
+  @override
+  /// v1 : schéma initial (F3). v2 : curseurs de synchronisation (F11).
+  @override
+  int get schemaVersion => 2;
+
+  /// Tables synchronisées avec Supabase, dans un ordre compatible avec les
+  /// clés étrangères (parents avant enfants).
+  List<TableInfo<Table, Object?>> get syncedTables =>
+      allTables.where((t) => t != syncCursors).toList(growable: false);
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      if (from < 2) await m.createTable(syncCursors);
+    },
+    beforeOpen: (details) async {
+      await customStatement('PRAGMA foreign_keys = ON');
+    },
+  );
+}
