@@ -405,3 +405,28 @@ Tests data : 44 (dont 8 de synchronisation à deux appareils et 4 sur les requê
 ### Reste à faire
 
 F4–F10 (app : socle Riverpod, écrans, connexion, Open Food Facts) → F12. Questions encore ouvertes : U5 (`NutritionGoalType`), U16 (statut stocké des transitions).
+
+---
+
+## 9. Audit de sécurité (3 décembre 2026)
+
+Périmètre : fichiers actuels **et tout l'historique Git** (toutes les branches, dépôt public), plus la configuration Supabase vue depuis l'extérieur.
+
+| Contrôle | Résultat |
+|---|---|
+| Clés, jetons, mots de passe, clés privées dans l'historique (Supabase `sb_secret_`/`service_role`, `GOCSPX-`, JWT, AWS, GitHub, Slack, Google API, PEM) | **Aucun.** Seuls des faux positifs : lectures de secrets GitHub dans `release.yml`, exemples `...` dans la doc |
+| Fichiers sensibles jamais commités (`.env`, `key.properties`, `.jks`, `local.properties`, `google-services.json`, config Supabase) | **Aucun** |
+| Config Supabase locale (`apps/makros_app/config/supabase.json`) | Ignorée par Git ; seul un modèle sans valeurs est versionné |
+| Clé Supabase utilisée par l'app | Clé publique (publishable), conçue pour être embarquée ; la sécurité repose sur la RLS |
+| RLS sur le vrai projet Supabase | Vérifiée : écriture anonyme refusée (`42501`, HTTP 401), lecture anonyme vide |
+| Secret client Google (`GOCSPX-…`) | Uniquement dans Supabase, jamais transmis ni versionné |
+| ID clients Google | Non secrets ; ID Web dans la config locale et une variable GitHub |
+| Fichiers IDE suivis (`.idea/`, `*.iml`) | Configurations d'exécution Melos, sans chemin ni donnée personnelle |
+| Historique : ancien `.dart_tool/package_config.json` | Révèle le nom d'utilisateur Windows et le chemin du cache Pub ; gravité faible, réécriture de l'historique non justifiée |
+| **E-mail personnel des commits** | **66 commits publics avec l'adresse Gmail** : à corriger pour les prochains commits (voir `docs/taches-importantes/`) |
+
+Mesures ajoutées :
+- `.gitignore` durci (`.env*`, `*.pem`, `*.p12`, `*.key`, `google-services.json`, comptes de service, état de la CLI Supabase, réglages locaux) ;
+- **CI : scan gitleaks** de tout l'historique à chaque push (règles par défaut + clé secrète Supabase + secret OAuth Google, `.gitleaks.toml`) ;
+- **Dependabot** : mises à jour hebdomadaires des packages Pub et des actions GitHub ;
+- liste des actions hors code dans `docs/taches-importantes/README.md`.
