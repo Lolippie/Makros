@@ -27,6 +27,8 @@ Légende : **🔴 avant tout partage**, **🟠 avant la première release**, **�
 
 ## Sécurité du dépôt
 
-- [ ] 🟠 **E-mail personnel dans les commits.** 66 commits publics portent ton adresse Gmail. Pour les prochains : activer *GitHub → Settings → Emails → Keep my email addresses private* et *Block command line pushes that expose my email*, puis configurer Git avec l'adresse `165092098+Lolippie@users.noreply.github.com`. Les commits passés restent visibles, sauf réécriture de l'historique (déconseillée).
-- [ ] 🟢 **Effacer l'adresse Gmail des anciens commits** (décision du 3 décembre 2026 : seulement quand c'est sans risque). Conditions : aucune PR ouverte et aucune branche en cours. Étapes : `git filter-repo --mailmap` sur un clone frais, force-push de toutes les branches, demande au support GitHub (« Removing sensitive data ») pour purger les références des PR fermées, qui gardent sinon les anciens commits, puis nouveau clone sur chaque poste.
+- [x] 🟠 **E-mail personnel dans les nouveaux commits** : adresse noreply configurée et options de confidentialité GitHub activées (3 décembre 2026).
+- [x] 🟢 **Historique réécrit** (3 décembre 2026) : sur `main`, adresse e-mail personnelle remplacée par l'adresse noreply et nom complet par « Lolippie » dans les 72 commits ; contenu des fichiers identique ; identifiants cités dans `AUDIT.md` mis à jour.
+- [ ] 🟠 **Demander au support GitHub la purge des anciennes PR.** Les pages des PR #1 à #13 gardent une copie des anciens commits, que personne d'autre que GitHub ne peut supprimer. Formulaire : https://support.github.com/contact → *Remove sensitive data* (ou *Removing sensitive data from a repository* dans la doc), en demandant de purger les références `refs/pull/*` et le cache des vues de commits du dépôt `Lolippie/Makros`, en précisant que l'historique a déjà été réécrit.
+- [ ] 🟢 **Autres postes** : tout autre clone du dépôt (autre ordinateur…) doit être **recloné**, et non mis à jour avec `git pull`, sinon l'ancien historique serait repoussé.
 - [ ] 🟢 Activer *Settings → Code security → Secret scanning* et *Push protection* (gratuits sur un dépôt public), en complément du scan gitleaks de la CI.

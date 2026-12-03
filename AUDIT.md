@@ -2,7 +2,7 @@
 
 **Date :** 2 décembre 2026
 **Phase :** 1 — lecture et compréhension (aucune modification de code dans cette phase)
-**Références :** `Makros_Cahier_fonctionnalites.md` et `Makros_Rapport_technique.md` (versions du 28 novembre 2026), décisions prises le 2 décembre 2026, dépôt Git branche `main` (commit `b670314` + travail non commité).
+**Références :** `Makros_Cahier_fonctionnalites.md` et `Makros_Rapport_technique.md` (versions du 28 novembre 2026), décisions prises le 2 décembre 2026, dépôt Git branche `main` (commit `14dd228` + travail non commité).
 
 ---
 
@@ -244,20 +244,20 @@ Branche `audit/phase-2`. Après chaque lot : `dart analyze` sans erreur, `dart t
 
 | Commit | Nature | Constat | Tests |
 |---|---|---|---|
-| `e7e51cc` | Reprise | Travail en cours (refactor planning / redistribution) commité tel quel | 387 |
-| `8de7bc0` | Chore | `.dart_tool/` et `build/` ignorés | — |
-| `69f5410` | Correction | Doublon `nutritional_transition.dart` supprimé | — |
-| `83a3c1e` | Correction | Bornes masse grasse 3–60 % + tests aux limites | — |
-| `203bbff` | Doc | Rapport technique aligné sur le dépôt | — |
-| `47cabdf` | Style | **M1** : `dart format` | 387 |
-| `fda902d` | Nettoyage | **U1–U4, U7, U12, U14, U17** supprimés | 386 |
-| `9f58534` | Correction | **C1/C2** : règle A2 dans la Distribution (7 jours toujours, jour insuffisant visible en invalid, coefficient global, `targetMacros` prêt pour le bilan) | 392 |
-| `9e04e68` | Correction | **I1** : tolérance poids 1 kg pour l'affichage, état `near`, marqueur strict | 398 |
-| `673c9b4` | Correction | **I2** : masse grasse en bulk = plafond | 399 |
-| `f82e157` | Correction | **I8** : `referenceDate` obligatoire dans le calculateur (plus de `DateTime.now()`) | 399 |
-| `1362358` | Correction | **I5** : coefficients de macros dans une config unique, lipides bulk 1,0 g/kg | 400 |
-| `7c32d48` | Correction | **I3** : provenance de la méthode de gras (`BodyFatMethodSelection`), analyse exploratoire refusée pour les objectifs | 403 |
-| `c210b7a` | Correction | **I4** : `Macros.fiber` nullable, fibres inconnues jamais comptées à 0 | 408 |
+| `7affabd` | Reprise | Travail en cours (refactor planning / redistribution) commité tel quel | 387 |
+| `2a08fab` | Chore | `.dart_tool/` et `build/` ignorés | — |
+| `3fce5a1` | Correction | Doublon `nutritional_transition.dart` supprimé | — |
+| `04d8ce9` | Correction | Bornes masse grasse 3–60 % + tests aux limites | — |
+| `8d807c2` | Doc | Rapport technique aligné sur le dépôt | — |
+| `2b4dde0` | Style | **M1** : `dart format` | 387 |
+| `6e3c128` | Nettoyage | **U1–U4, U7, U12, U14, U17** supprimés | 386 |
+| `f61dc54` | Correction | **C1/C2** : règle A2 dans la Distribution (7 jours toujours, jour insuffisant visible en invalid, coefficient global, `targetMacros` prêt pour le bilan) | 392 |
+| `8f1ad18` | Correction | **I1** : tolérance poids 1 kg pour l'affichage, état `near`, marqueur strict | 398 |
+| `ca654c7` | Correction | **I2** : masse grasse en bulk = plafond | 399 |
+| `be33034` | Correction | **I8** : `referenceDate` obligatoire dans le calculateur (plus de `DateTime.now()`) | 399 |
+| `9f83932` | Correction | **I5** : coefficients de macros dans une config unique, lipides bulk 1,0 g/kg | 400 |
+| `57c2af6` | Correction | **I3** : provenance de la méthode de gras (`BodyFatMethodSelection`), analyse exploratoire refusée pour les objectifs | 403 |
+| `5ab832a` | Correction | **I4** : `Macros.fiber` nullable, fibres inconnues jamais comptées à 0 | 408 |
 
 ### Décisions du lot 2 (2 décembre 2026)
 
@@ -280,13 +280,13 @@ Décisions : suppression de la redistribution par score confirmée ; corriger le
 
 | Commit | Nature | Constat | Tests |
 |---|---|---|---|
-| `a491548` | Nettoyage | **C2, U6, I6, I7** : `NutritionActivityRedistributionService` supprimé (+ config, exception, résultat, 22 tests) | 386 |
-| `12dc867` | Refactor | **M3** : un seul helper `civilDay` dans `makros_core` (+2 tests core) | 386 + 2 |
-| `d4a9ccb` | Correction | **M4** : prochain palier de transition en jour civil UTC | 386 + 2 |
-| `fe3f172` | Doc | **M5** : commentaire de `DailyNutritionValidation` conforme au contrat | — |
-| `fdc1a90` | Renommage | **M7** : `recepie/` → `recipe/`, `shopping_item_statut` → `shopping_item_status` | 386 + 2 |
-| `d0b29d7` | Ajout | **M10** : point d'entrée `makros_nutrition.dart` + test d'API publique | 387 + 2 |
-| `d3ff2e8` | CI | **M11** : GitHub Actions (format, analyse `--fatal-infos`, tests packages + app) | 387 + 2 |
+| `a5e478e` | Nettoyage | **C2, U6, I6, I7** : `NutritionActivityRedistributionService` supprimé (+ config, exception, résultat, 22 tests) | 386 |
+| `0432322` | Refactor | **M3** : un seul helper `civilDay` dans `makros_core` (+2 tests core) | 386 + 2 |
+| `97bf36d` | Correction | **M4** : prochain palier de transition en jour civil UTC | 386 + 2 |
+| `6b27117` | Doc | **M5** : commentaire de `DailyNutritionValidation` conforme au contrat | — |
+| `780c5ee` | Renommage | **M7** : `recepie/` → `recipe/`, `shopping_item_statut` → `shopping_item_status` | 386 + 2 |
+| `719e52b` | Ajout | **M10** : point d'entrée `makros_nutrition.dart` + test d'API publique | 387 + 2 |
+| `28caf74` | CI | **M11** : GitHub Actions (format, analyse `--fatal-infos`, tests packages + app) | 387 + 2 |
 
 ### État des constats
 
@@ -362,17 +362,17 @@ Hypothèses : décisions déjà prises (hors ligne d'abord avec Drift + Supabase
 
 | Commit | Lot | Contenu |
 |---|---|---|
-| `8bf1a73` | F1a | Renommages Meal / Recipe, `Recipe.macrosPerServing`, premiers tests models |
-| `7309d5a` | F1b | Unités g / ml / portion, copie figée des valeurs dans `MealItem` (M6) |
-| `3426c0f` | F1c | Plusieurs séances par jour (`PlannedSession`) |
-| `21f7f7f` | CI/CD | `release.yml` (APK + Web sur tag), signature Android, identifiant `io.github.lolippie.makros`, `docs/DEPLOIEMENT.md` |
+| `3ef6197` | F1a | Renommages Meal / Recipe, `Recipe.macrosPerServing`, premiers tests models |
+| `bc1f50c` | F1b | Unités g / ml / portion, copie figée des valeurs dans `MealItem` (M6) |
+| `3ef7bd2` | F1c | Plusieurs séances par jour (`PlannedSession`) |
+| `85fddce` | CI/CD | `release.yml` (APK + Web sur tag), signature Android, identifiant `io.github.lolippie.makros`, `docs/DEPLOIEMENT.md` |
 
 Tests : core 2, models 6, domain 390, app 1. Le build Web passe en local. **Le build APK n'a pas pu être vérifié en local** : le JDK d'Android Studio est incomplet (`jbr/lib/tzdb.dat` manquant). La CI utilise son propre JDK.
 
-| `d3595b6` | CI | Format oublié sur un fichier, détecté par la première CI de la PR #1 ; CI verte ensuite |
-| `9bdd4f3` | F2 | `NutritionPlanningResult.dailyInputFor` (U10) + test de bout en bout |
-| `4fd333b` | Nettoyage | U8 `UserStatistics`, U18 fichier vide, U13 enums jamais émis supprimés (validé) |
-| `f68b6e4` | F1d | `WeekPlan` (semaine de journées actives ou non) + `planWeekPlan` ; U9 tranché : `weekPlanId` conservé |
+| `f67ea9e` | CI | Format oublié sur un fichier, détecté par la première CI de la PR #1 ; CI verte ensuite |
+| `de0ef28` | F2 | `NutritionPlanningResult.dailyInputFor` (U10) + test de bout en bout |
+| `8311d9f` | Nettoyage | U8 `UserStatistics`, U18 fichier vide, U13 enums jamais émis supprimés (validé) |
+| `f72d276` | F1d | `WeekPlan` (semaine de journées actives ou non) + `planWeekPlan` ; U9 tranché : `weekPlanId` conservé |
 
 Décisions du 2 décembre 2026 : `SecondaryNutritionService` est conservé pour plus tard (colonnes nullables sucres, sel, AG saturés dans le schéma) ; le Web lit **directement Supabase** (pas de base locale dans le navigateur).
 
@@ -382,11 +382,11 @@ Tests : core 2, models 8, domain 395, app 1. CI de la PR #1 : verte.
 
 | Commit | Contenu |
 |---|---|
-| `031227a` | Schéma Drift : 16 tables, jours civils en texte, enums par nom, colonnes de synchro (`updatedAt`, `deletedAt`, `version`), clés étrangères ; CI : tests data et vérification du code généré |
-| `4a47704` | `MealRepository` (révocation de la validation manuelle à l'ajout d'un repas, validation refusée si repas) ; **correctif** : horodatages stockés en ISO 8601, sinon relus en heure locale et le jour civil d'une pesée pouvait changer |
-| `2e3c25e` | `ProfileRepository` : profil, objectifs, verrou optimiste (`ConcurrentModificationException`) pour les marqueurs |
-| `dc7e6b9` | `MeasurementRepository`, `WeekPlanRepository` (séances multiples) |
-| `aac2b45` | `FoodRepository` (cache Open Food Facts, recherche insensible à la casse, code-barres), `RecipeRepository`, `TransitionRepository` |
+| `80c4e65` | Schéma Drift : 16 tables, jours civils en texte, enums par nom, colonnes de synchro (`updatedAt`, `deletedAt`, `version`), clés étrangères ; CI : tests data et vérification du code généré |
+| `2f539cd` | `MealRepository` (révocation de la validation manuelle à l'ajout d'un repas, validation refusée si repas) ; **correctif** : horodatages stockés en ISO 8601, sinon relus en heure locale et le jour civil d'une pesée pouvait changer |
+| `9f2653a` | `ProfileRepository` : profil, objectifs, verrou optimiste (`ConcurrentModificationException`) pour les marqueurs |
+| `64e4ed9` | `MeasurementRepository`, `WeekPlanRepository` (séances multiples) |
+| `3d55f79` | `FoodRepository` (cache Open Food Facts, recherche insensible à la casse, code-barres), `RecipeRepository`, `TransitionRepository` |
 
 Tests data : 32 (base SQLite en mémoire). Toutes les suppressions sont logiques, pour être propagées par la future synchronisation.
 
@@ -396,9 +396,9 @@ Décisions du 2 décembre 2026 : compte **facultatif** (l'app fonctionne en loca
 
 | Commit | Contenu |
 |---|---|
-| `faded4c` | Schéma Postgres miroir, `user_id` sur chaque table, RLS `user_id = auth.uid()`, `server_updated_at` par trigger ; la CI applique la migration sur Postgres 16 et vérifie l'isolation ; CI sur toutes les branches |
-| `f7626b5` | `SyncEngine` : tirer puis pousser, dernière écriture gagnante, marqueurs « atteint » monotones, cache Open Food Facts jamais poussé, rattachement des données hors compte ; schéma local v2 (curseurs) |
-| `ad4c55f` | `SupabaseRemoteStore` (PostgREST, lecture paginée), `docs/SUPABASE.md`, configuration des builds par `--dart-define` |
+| `78c009d` | Schéma Postgres miroir, `user_id` sur chaque table, RLS `user_id = auth.uid()`, `server_updated_at` par trigger ; la CI applique la migration sur Postgres 16 et vérifie l'isolation ; CI sur toutes les branches |
+| `1fc6838` | `SyncEngine` : tirer puis pousser, dernière écriture gagnante, marqueurs « atteint » monotones, cache Open Food Facts jamais poussé, rattachement des données hors compte ; schéma local v2 (curseurs) |
+| `e0207e5` | `SupabaseRemoteStore` (PostgREST, lecture paginée), `docs/SUPABASE.md`, configuration des builds par `--dart-define` |
 
 Tests data : 44 (dont 8 de synchronisation à deux appareils et 4 sur les requêtes PostgREST). Non vérifié : un aller-retour contre un vrai projet Supabase (projet pas encore créé).
 
