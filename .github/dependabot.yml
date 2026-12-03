@@ -1,12 +1,30 @@
-# Mises à jour de sécurité automatiques (pull requests hebdomadaires).
+# Mises à jour de sécurité automatiques, regroupées pour limiter le bruit :
+# une PR hebdomadaire par écosystème (les montées majeures restent à part).
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    groups:
+      github-actions:
+        patterns: ["*"]
+
   - package-ecosystem: pub
     directory: /
     schedule:
       interval: weekly
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 3
+    groups:
+      dart-minor-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Versions imposées par le SDK Flutter (flutter_test fige test_api) :
+      # les monter échoue tant que Flutter n'est pas mis à jour. Ces paquets
+      # suivent la version de Flutter (FLUTTER_VERSION dans la CI).
+      - dependency-name: test
+      - dependency-name: test_api
+      - dependency-name: test_core
+      - dependency-name: matcher
+      - dependency-name: analyzer
+      - dependency-name: build_runner
