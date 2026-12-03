@@ -28,4 +28,5 @@ Légende : **🔴 avant tout partage**, **🟠 avant la première release**, **�
 ## Sécurité du dépôt
 
 - [ ] 🟠 **E-mail personnel dans les commits.** 66 commits publics portent ton adresse Gmail. Pour les prochains : activer *GitHub → Settings → Emails → Keep my email addresses private* et *Block command line pushes that expose my email*, puis configurer Git avec l'adresse `165092098+Lolippie@users.noreply.github.com`. Les commits passés restent visibles, sauf réécriture de l'historique (déconseillée).
+- [ ] 🟢 **Effacer l'adresse Gmail des anciens commits** (décision du 3 décembre 2026 : seulement quand c'est sans risque). Conditions : aucune PR ouverte et aucune branche en cours. Étapes : `git filter-repo --mailmap` sur un clone frais, force-push de toutes les branches, demande au support GitHub (« Removing sensitive data ») pour purger les références des PR fermées, qui gardent sinon les anciens commits, puis nouveau clone sur chaque poste.
 - [ ] 🟢 Activer *Settings → Code security → Secret scanning* et *Push protection* (gratuits sur un dépôt public), en complément du scan gitleaks de la CI.
