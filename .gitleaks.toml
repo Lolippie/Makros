@@ -1,0 +1,27 @@
+# Configuration gitleaks : règles par défaut + règles propres à Makros.
+[extend]
+useDefault = true
+
+# Clés Supabase : la clé secrète (sb_secret_ / service_role) ne doit
+# JAMAIS apparaître dans le dépôt.
+[[rules]]
+id = "supabase-secret-key"
+description = "Clé secrète Supabase"
+regex = '''sb_secret_[A-Za-z0-9_-]{20,}'''
+
+# Secret client OAuth Google (ne vit que dans Supabase).
+[[rules]]
+id = "google-oauth-client-secret"
+description = "Secret client OAuth Google"
+regex = '''GOCSPX-[A-Za-z0-9_-]{20,}'''
+
+[allowlist]
+description = "Exemples et lectures de secrets GitHub, sans valeur réelle"
+paths = [
+  '''docs/DEPLOIEMENT\.md''',
+  '''apps/makros_app/config/supabase\.example\.json''',
+]
+regexes = [
+  '''\$\{\{ secrets\.[A-Z_]+ \}\}''',
+  '''=\$ANDROID_[A-Z_]+''',
+]

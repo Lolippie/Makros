@@ -12,6 +12,19 @@ permissions:
   contents: read
 
 jobs:
+  # Échoue si une clé, un jeton ou un mot de passe est commité (historique
+  # complet). Les faux positifs connus sont listés dans .gitleaks.toml.
+  secrets-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Gitleaks
+        run: |
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.24.3 \
+            git /repo --config /repo/.gitleaks.toml --redact --verbose
+
   # Applique les migrations Supabase sur un Postgres nu et vérifie la RLS.
   supabase-schema:
     runs-on: ubuntu-latest
