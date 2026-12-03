@@ -4,6 +4,9 @@ library;
 
 export 'src/database/converters.dart' show formatCivilDay;
 export 'src/database/makros_database.dart';
+export 'src/open_food_facts/off_product.dart';
+export 'src/open_food_facts/open_food_facts_client.dart';
+export 'src/open_food_facts/open_food_facts_service.dart';
 export 'src/repositories/food_repository.dart';
 export 'src/repositories/meal_repository.dart';
 export 'src/repositories/measurement_repository.dart';

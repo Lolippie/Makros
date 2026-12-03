@@ -430,3 +430,19 @@ Mesures ajoutées :
 - **CI : scan gitleaks** de tout l'historique à chaque push (règles par défaut + clé secrète Supabase + secret OAuth Google, `.gitleaks.toml`) ;
 - **Dependabot** : mises à jour hebdomadaires des packages Pub et des actions GitHub ;
 - liste des actions hors code dans `docs/taches-importantes/README.md`.
+
+---
+
+## 10. Open Food Facts (branche `feat/open-food-facts`, basée sur F11)
+
+Décisions du 3 décembre 2026 : **pas de front pour l'instant** (le début de F4 a été supprimé) ; lot suivant = client Open Food Facts.
+
+| Élément | Contenu |
+|---|---|
+| `OffProduct` | Fiche → `Food` sans rien inventer : incomplète si nom, kcal, protéines, glucides ou lipides manquent ; valeurs aberrantes à confirmer ; fibres absentes = null ; kJ → kcal ; pour 100 ml si volume ; portion ; nutriments secondaires |
+| `OpenFoodFactsClient` | Code-barres (API v2) et recherche (search.openfoodfacts.org), User-Agent, codes-barres validés (clé de contrôle), erreurs typées |
+| `OpenFoodFactsService` | Cache local prioritaire (scan hors ligne), recherche locale puis en ligne sans doublon, cache jamais synchronisé |
+
+Vérifié contre la vraie API : l'ancienne recherche `/cgi/search.pl` renvoie une page de maintenance (HTTP 200), d'où le choix du nouveau moteur ; l'API omet l'unité du produit quand `nutriments` est demandé sans `quantity`, ce qui classait les boissons « pour 100 g » (corrigé, revérifié).
+
+Tests data : 62 (dont 18 Open Food Facts).
