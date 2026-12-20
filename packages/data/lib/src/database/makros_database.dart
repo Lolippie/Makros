@@ -36,6 +36,7 @@ part 'makros_database.g.dart';
     BodyMeasurements,
     Workouts,
     WorkoutSets,
+    UserConsents,
     SyncCursors,
   ],
 )
@@ -51,8 +52,9 @@ class MakrosDatabase extends _$MakrosDatabase {
   /// v8 : favoris. v9 : masse musculaire en % ou kg, mensurations.
   /// v10 : poids des cibles. v11 : grossesse ou allaitement, diet break.
   /// v12 : séances de musculation (suivi des charges).
+  /// v13 : accords datés et versionnés (avertissement médical).
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   /// Tables synchronisées avec Supabase, dans un ordre compatible avec les
   /// clés étrangères (parents avant enfants).
@@ -106,6 +108,7 @@ class MakrosDatabase extends _$MakrosDatabase {
         await m.createTable(workoutSets);
         await m.createIndex(workoutByUserDate);
       }
+      if (from < 13) await m.createTable(userConsents);
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

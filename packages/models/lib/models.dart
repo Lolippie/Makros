@@ -10,6 +10,7 @@ export 'common/field_update.dart';
 export 'common/measurement_method_normalizer.dart';
 export 'user/user_goal_validation.dart';
 export 'user/meal_preferences.dart';
+export 'user/consent.dart';
 
 // Alimentation
 export 'alimentation/food.dart';

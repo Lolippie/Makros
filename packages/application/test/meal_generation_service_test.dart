@@ -18,6 +18,9 @@ class FakeAiClient implements MealAiClient {
   String get label => 'fake';
 
   @override
+  AiProvider get provider => AiProvider.gemini;
+
+  @override
   Future<String> complete({
     required String system,
     required String user,
@@ -44,6 +47,7 @@ void main() {
 
   late MakrosDatabase db;
   late MealGenerationService service;
+  late InMemoryAiConsentStore aiConsents;
   var counter = 0;
 
   Future<void> target(DateTime date, double calories) =>
@@ -98,6 +102,8 @@ void main() {
 
   setUp(() async {
     db = MakrosDatabase(NativeDatabase.memory());
+    aiConsents = InMemoryAiConsentStore();
+    await aiConsents.save(AiProvider.gemini, aiDataNoticeVersion, now);
     service = MealGenerationService(
       preferences: PreferencesRepository(db),
       pantry: PantryRepository(db),
@@ -106,6 +112,7 @@ void main() {
       plans: PlannedMealRepository(db),
       recipes: RecipeRepository(db),
       foods: FoodRepository(db),
+      aiConsents: aiConsents,
       newId: () => 'id-${counter++}',
       clock: () => now,
     );
@@ -239,5 +246,33 @@ void main() {
     );
     expect(again!.proposal.name, 'Saumon quinoa');
     expect(again.slot.target, first.drafts.single.slot.target);
+  });
+
+  test('IA : aucun appel sans accord sur l\'envoi des données', () async {
+    await target(day, 2000);
+    final client = FakeAiClient([
+      response([meal('lunch')]),
+    ]);
+    final refused = MealGenerationService(
+      preferences: PreferencesRepository(db),
+      pantry: PantryRepository(db),
+      targets: DailyTargetRepository(db),
+      meals: MealRepository(db),
+      plans: PlannedMealRepository(db),
+      recipes: RecipeRepository(db),
+      foods: FoodRepository(db),
+      aiConsents: InMemoryAiConsentStore(),
+      newId: () => 'id-${counter++}',
+      clock: () => now,
+    );
+    await expectLater(
+      refused.propose(
+        userId: 'u1',
+        client: client,
+        requests: [SlotRequest(day, MealType.lunch)],
+      ),
+      throwsA(isA<AiConsentRequiredException>()),
+    );
+    expect(client.prompts, isEmpty);
   });
 }

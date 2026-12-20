@@ -711,3 +711,13 @@ Relecture du 20 décembre 2026 des lots § 20 à 27 (cibles, transitions, dépen
 | 5 | 🟢 | Diet break proposé alors que la sèche finit avant ses 10 jours | Non proposé |
 | 6 | 🟢 | Règle de record écrite deux fois | Une seule fonction |
 | 7 | 🟢 | Une requête par série à l'enregistrement | Gardé : même schéma que les courses, négligeable à cette taille |
+
+## 29. Avertissement médical et information avant l'IA (branche `feat/disclaimers`)
+
+Décisions du 20 décembre 2026. Back seul ; bloquant pour la production (`docs/taches-importantes/README.md`).
+
+- **Avertissement médical** (`medicalDisclaimerText`, version `medicalDisclaimerVersion`) : estimations, pas un avis médical, conseil d'un médecin ou d'un diététicien en cas de maladie, traitement, grossesse ou allaitement, trouble du comportement alimentaire.
+- **Accord daté et versionné** (`Consent`, table `user_consents`, Drift v13, migration `20261231000000_user_consents.sql`) : enregistré même sans profil (montré dès l'accueil), synchronisé et exporté. Un nouveau texte (version supérieure) redemande l'accord.
+- **Blocage** : sans accord sur la version actuelle, aucune cible n'est calculée (`TargetRecalculationSkip.disclaimerNotAccepted`) ; journal et pesées restent utilisables.
+- **IA** : information par fournisseur (`aiDataNoticeText` : données envoyées, jamais nom, e-mail, poids ni âge ; conditions de Gemini gratuit ou d'OpenRouter). Accord gardé sur le téléphone comme la clé (`AiConsentStore`, à implémenter par le front avec le coffre sécurisé), jamais synchronisé. Sans accord, `MealGenerationService` refuse tout appel (`AiConsentRequiredException`), avant l'envoi du prompt.
+- `MealAiClient.provider` (`AiProvider.gemini`, `openRouter`).

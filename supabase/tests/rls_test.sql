@@ -359,6 +359,38 @@ begin
 end;
 $$;
 
+-- Accords : isolés par utilisateur, version du texte au moins 1.
+select set_config('request.jwt.claim.sub',
+  '11111111-1111-1111-1111-111111111111', false);
+insert into public.user_consents
+  (user_id, kind, text_version, accepted_at, created_at, updated_at)
+values ('11111111-1111-1111-1111-111111111111', 'medicalDisclaimer', 1,
+  now(), now(), now());
+
+do $$
+begin
+  begin
+    insert into public.user_consents
+      (user_id, kind, text_version, accepted_at, created_at, updated_at)
+    values ('11111111-1111-1111-1111-111111111111', 'autre', 1, now(),
+      now(), now());
+    raise exception 'Contrainte : type d''accord inconnu accepté';
+  exception when check_violation then
+    null; -- attendu
+  end;
+end;
+$$;
+
+select set_config('request.jwt.claim.sub',
+  '22222222-2222-2222-2222-222222222222', false);
+do $$
+begin
+  if (select count(*) from public.user_consents) <> 0 then
+    raise exception 'RLS : accords d''un autre utilisateur visibles';
+  end if;
+end;
+$$;
+
 -- Suppression du compte (F12).
 -- Utilisateur 2 : une pesée, qui doit survivre à la suppression du compte 1.
 insert into public.weight_entries
@@ -429,6 +461,8 @@ begin
      or exists (select 1 from public.workouts
                 where user_id = '11111111-1111-1111-1111-111111111111')
      or exists (select 1 from public.workout_sets
+                where user_id = '11111111-1111-1111-1111-111111111111')
+     or exists (select 1 from public.user_consents
                 where user_id = '11111111-1111-1111-1111-111111111111') then
     raise exception 'Données du compte 1 non supprimées (cascade)';
   end if;

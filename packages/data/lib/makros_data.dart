@@ -5,13 +5,19 @@ library;
 export 'src/database/converters.dart' show formatCivilDay;
 export 'src/ai/gemini_client.dart';
 export 'src/ai/meal_ai_client.dart'
-    show MealAiClient, AiFailure, AiProviderException, aiRequestTimeout;
+    show
+        MealAiClient,
+        AiProvider,
+        AiFailure,
+        AiProviderException,
+        aiRequestTimeout;
 export 'src/ai/openrouter_client.dart';
 export 'src/database/makros_database.dart';
 export 'src/open_food_facts/off_product.dart';
 export 'src/open_food_facts/open_food_facts_client.dart';
 export 'src/open_food_facts/open_food_facts_service.dart';
 export 'src/privacy/privacy_service.dart';
+export 'src/repositories/consent_repository.dart';
 export 'src/repositories/daily_target_repository.dart';
 export 'src/repositories/favorite_repository.dart';
 export 'src/repositories/food_repository.dart';

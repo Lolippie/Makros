@@ -25,6 +25,7 @@ Légende : **🔴 avant tout partage**, **🟠 avant la première release**, **�
 - [x] 🟠 **Appliquer `supabase/migrations/20261228000000_target_weight.sql`** (fait le 20 décembre 2026, colonne vérifiée depuis l'extérieur).
 - [x] 🟠 **Appliquer `supabase/migrations/20261229000000_profile_pregnancy.sql`** (colonnes `user_profiles.pregnant_or_breastfeeding` et `user_goals.diet_break_start_date`, schéma v11). À faire avant de synchroniser depuis la nouvelle version de l'app.
 - [x] 🟠 **Appliquer `supabase/migrations/20261230000000_workouts.sql`** (séances de musculation et séries, schéma v12), après la 20261229. À faire avant de synchroniser depuis la nouvelle version de l'app.
+- [ ] 🟠 **Appliquer `supabase/migrations/20261231000000_user_consents.sql`** (accords datés et versionnés, schéma v13). À faire avant de synchroniser depuis la nouvelle version de l'app.
 
 ## Mise en production
 
@@ -38,8 +39,8 @@ Légende : **🔴 avant tout partage**, **🟠 avant la première release**, **�
 
 - [ ] 🔴 **Politique de confidentialité** publiée (page Web) : données collectées, finalité, hébergement (Supabase UE), durée, droits (accès, export, suppression).
 - [ ] 🔴 **Export et suppression du compte depuis l'app** (lot F12). Back fait (`PrivacyService`, fonction SQL `delete_my_account`) ; restent la migration à appliquer (voir « Schéma Supabase ») et les écrans, avec une confirmation explicite avant suppression.
-- [ ] 🔴 **Avertissement** dans l'app : les calculs sont des estimations, pas un avis médical.
-- [ ] 🔴 **IA (clé personnelle)** : avant le premier appel, dire quelles données partent chez le fournisseur (cibles des repas, préférences, garde-manger, demande libre ; jamais nom, poids ni âge) et que l'offre gratuite de Gemini peut utiliser ce contenu pour améliorer les produits Google. Clé gardée dans le coffre sécurisé du téléphone, jamais synchronisée.
+- [ ] 🔴 **Avertissement** dans l'app : les calculs sont des estimations, pas un avis médical. Back fait (§ 29 : texte versionné, accord daté, cibles bloquées sans accord) ; restent les écrans.
+- [ ] 🔴 **IA (clé personnelle)** : avant le premier appel, dire quelles données partent chez le fournisseur (cibles des repas, préférences, garde-manger, demande libre ; jamais nom, poids ni âge) et que l'offre gratuite de Gemini peut utiliser ce contenu pour améliorer les produits Google. Clé gardée dans le coffre sécurisé du téléphone, jamais synchronisée. Back fait (§ 29 : texte par fournisseur, appel refusé sans accord) ; restent les écrans et le stockage de l'accord dans le coffre sécurisé (`AiConsentStore`).
 
 ## Sécurité du dépôt
 

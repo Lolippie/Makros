@@ -497,3 +497,17 @@ class WorkoutSets extends Table with SyncColumns {
   @override
   Set<Column> get primaryKey => {id};
 }
+
+/// Accords datés et versionnés (avertissement médical) : une ligne par
+/// utilisateur et type de texte. `text_version` : version du texte
+/// accepté (`version` est la colonne de synchronisation).
+@DataClassName('UserConsentRow')
+class UserConsents extends Table with SyncColumns {
+  TextColumn get userId => text()();
+  TextColumn get kind => textEnum<ConsentKind>()();
+  IntColumn get textVersion => integer()();
+  DateTimeColumn get acceptedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {userId, kind};
+}
