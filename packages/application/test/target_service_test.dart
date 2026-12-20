@@ -2,6 +2,7 @@ import 'package:drift/native.dart';
 import 'package:makros_application/makros_application.dart';
 import 'package:makros_data/makros_data.dart';
 import 'package:makros_models/models.dart';
+import 'package:makros_nutrition/makros_nutrition.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -30,6 +31,8 @@ void main() {
       weeks: WeekPlanRepository(db),
       targets: targets,
       transitions: TransitionRepository(db),
+      meals: MealRepository(db),
+      newId: () => 't${n++}',
       clock: () => today,
     );
   });
@@ -128,4 +131,76 @@ void main() {
       );
     },
   );
+
+  Future<void> eat(int daysAgo, double kcal) {
+    final date = today.subtract(Duration(days: daysAgo));
+    return MealRepository(db, clock: () => date).saveMeal(
+      Meal(
+        id: 'm${n++}',
+        userId: user,
+        date: date,
+        type: MealType.lunch,
+        items: [
+          MealItem(
+            id: 'i${n++}',
+            foodId: 'f',
+            foodName: 'f',
+            macrosPer100: Macros(
+              calories: kcal,
+              protein: 0,
+              carbohydrates: 0,
+              fat: 0,
+            ),
+            quantity: 100,
+          ),
+        ],
+        createdAt: date,
+        updatedAt: date,
+      ),
+    );
+  }
+
+  test('transition : départ inconnu, puis ancienne cible proche', () async {
+    await setUpUser();
+    final none = await service.proposeTransition(user, today: today);
+    expect(none.start, isNull);
+    expect(none.transition, isNull);
+
+    await service.recalculate(user, today: today);
+    final close = await service.proposeTransition(user, today: today);
+    expect(close.start!.source, TransitionStartSource.previousTarget);
+    expect(close.transition, isNull); // écart sous 200 kcal
+  });
+
+  test('transition depuis l\'apport réel, appliquée en écart', () async {
+    await setUpUser();
+    for (var d = 1; d <= 7; d++) {
+      await eat(d, 1000);
+    }
+    final p = await service.proposeTransition(user, today: today);
+    expect(p.start!.source, TransitionStartSource.intake);
+    expect(p.start!.calories, 1000);
+    final t = p.transition!;
+    expect(t.startDate, DateTime.utc(2026, 12, 24));
+    expect(t.targetCalories, p.targetCalories);
+
+    final r = await service.startTransition(user, t, today: today);
+    expect(r.transition!.id, t.id);
+    final tomorrow = await targets.targetOn(user, DateTime.utc(2026, 12, 24));
+    expect(tomorrow!.referenceCaloriesKcal, closeTo(1000, 0.5));
+    final week = await targets.targetOn(user, DateTime.utc(2026, 12, 31));
+    expect(week!.referenceCaloriesKcal, closeTo(1100, 0.5));
+
+    // Une nouvelle transition annule la précédente.
+    final second = (await service.proposeTransition(
+      user,
+      today: today,
+    )).transition!;
+    await service.startTransition(user, second, today: today);
+    final stored = await TransitionRepository(db).forGoal('g1');
+    expect(
+      stored.firstWhere((s) => s.id == t.id).status,
+      NutritionTransitionStatus.cancelled,
+    );
+  });
 }

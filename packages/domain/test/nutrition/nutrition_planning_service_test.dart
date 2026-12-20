@@ -173,18 +173,20 @@ void main() {
       );
     });
 
-    test('refuse une transition dont la cible est périmée', () {
-      expect(
-        () => service.planWeek(
-          weekStart: monday,
-          profile: profile(),
-          goal: goal(),
-          currentWeightKg: 70,
-          plannedDays: const [],
-          transition: transition(5000),
-        ),
-        throwsStateError,
+    test('transition en écart : appliquée à la cible de la semaine', () {
+      // Cible de transition différente (autre semaine, autres séances) :
+      // seul l'écart restant compte (décision du 20 décembre 2026).
+      final result = service.planWeek(
+        weekStart: monday,
+        profile: profile(),
+        goal: goal(),
+        currentWeightKg: 70,
+        plannedDays: const [],
+        transition: transition(5000),
       );
+      final target = result.calculation.targetCaloriesKcal;
+      expect(result.days[0].caloriesKcal, closeTo(target - 200, 1e-8));
+      expect(result.days[6].caloriesKcal, closeTo(target - 50, 1e-8));
     });
 
     test('refuse un début de semaine non lundi', () {

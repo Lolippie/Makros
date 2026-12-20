@@ -62,7 +62,7 @@ Remarque : « Fait » signifie que la logique métier existe. Aucune fonctionnal
 | GOAL-02 | Cibles poids / masse grasse indépendantes | Fait | `user_goal.dart`, `user_goal_validation.dart` |
 | GOAL-03 | Méthode de mesure associée | Fait | `common/measurement_method_normalizer.dart` |
 | GOAL-04 | Ajustement calorique configurable | Fait | `domain/lib/nutrition/nutrition_calculator_service.dart`, `config/nutrition_calculation_config.dart` |
-| GOAL-05 | Transition progressive | Fait | `nutrition_transition_service.dart`, `models/.../nutrition_transition.dart` |
+| GOAL-05 | Transition progressive | Fait ; proposition et démarrage (§ 24) | `TargetService.proposeTransition`, `nutrition_transition_service.dart`, `models/.../nutrition_transition.dart` |
 | GOAL-06 | Historique et marqueurs d'atteinte | Fait | `user_goal.dart` (`markAchieved`, `close`, `repairHistory`) |
 | GOAL-07 | Visualisation de l'atteinte | Absent | — |
 
@@ -620,10 +620,23 @@ Back seul (F2). Décisions du 20 décembre 2026 :
 - **Poids utilisé** : tendance des pesées (moyenne sur 7 jours), sinon dernière pesée. Il est enregistré avec chaque cible (`weight_kg`, schéma v10) et sert de poids de référence pour proposer un recalcul (NUT-06).
 - **Période** : jours restants de la semaine en cours et toute la semaine suivante, avec ou sans planning sportif (sans séance : jours de repos). Aujourd'hui (s'il a déjà une cible) et les jours passés ne changent jamais.
 - **Déclencheur** : automatique après une modification ou une copie du planning sportif (`PlanningService.copyWeek` recalcule la semaine copiée) ; proposé puis confirmé après un changement de profil (`ProfileService.updateProfile`) ou quand la tendance s'écarte d'au moins 1 kg du poids utilisé (`TargetService.shouldSuggestRecalculation`).
-- **Transition** : une transition en attente ou en cours est appliquée ; si sa cible ne correspond plus à la cible recalculée, le calcul se fait sans elle et `transitionOutdated` le signale (une nouvelle transition est à proposer).
+- **Transition** : une transition en attente ou en cours est appliquée, en écart à la cible de chaque semaine (voir § 24).
 - Sans profil, objectif actif ou pesée : rien n'est calculé, la raison est renvoyée.
 - Migration `20261228000000_target_weight.sql`.
 
-Reste : écrans ; création des transitions (voir `docs/front/a-faire.md`).
+Reste : écrans (voir `docs/front/a-faire.md`).
 
 Tests : domain 465, data 128, application 20.
+
+## 24. Transitions caloriques (branche `feat/transitions`)
+
+Back seul (GOAL-05). Décisions du 20 décembre 2026 :
+
+- **Départ** : apport réel moyen des 7 derniers jours saisis (au moins 4, sur 28 jours, aujourd'hui exclu), sinon l'ancienne cible (calories avant redistribution sportive).
+- **Paliers** : 100 kcal par semaine, à partir de demain (la cible d'aujourd'hui est figée).
+- **Proposition** : dès 200 kcal d'écart entre le départ et la cible actuelle ; en dessous, la cible s'applique directement. Confirmée par l'utilisateur, puis `TargetService.startTransition` annule la transition encore active et recalcule les cibles.
+- **Transition en écart** (changement du moteur) : la cible calorique inclut la moyenne des séances de la semaine, elle varie donc avec le planning. `NutritionPlanningService.planWeek` n'exige plus que la cible de la transition soit égale à celle de la semaine : il applique l'écart restant (calories de transition − cible de transition) à la cible de chaque semaine. Une transition ne devient plus caduque quand le planning change.
+
+Reste : écrans.
+
+Tests : domain 468, data 128, application 22.
