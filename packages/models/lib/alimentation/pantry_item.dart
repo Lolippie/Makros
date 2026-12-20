@@ -29,7 +29,9 @@ class PantryItem {
       QuantityUnit.milliliter => nutritionBasis == NutritionBasis.per100ml,
     };
     if (!valid) {
-      throw ArgumentError('Unité ${this.unit} incompatible avec $nutritionBasis.');
+      throw ArgumentError(
+        'Unité ${this.unit} incompatible avec $nutritionBasis.',
+      );
     }
     final available = availableQuantity;
     if (available != null && !(available.isFinite && available >= 0)) {
