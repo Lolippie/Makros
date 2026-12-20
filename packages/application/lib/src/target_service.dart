@@ -25,12 +25,12 @@ class TargetRecalculation {
   const TargetRecalculation.skipped(TargetRecalculationSkip this.skipped)
     : weightKg = null,
       weeks = const [],
-      transitionOutdated = false;
+      transition = null;
 
   const TargetRecalculation({
     required double this.weightKg,
     required this.weeks,
-    this.transitionOutdated = false,
+    this.transition,
   }) : skipped = null;
 
   final TargetRecalculationSkip? skipped;
@@ -39,12 +39,39 @@ class TargetRecalculation {
   final double? weightKg;
   final List<WeekTargets> weeks;
 
-  /// La transition en cours visait une autre cible : les calories ont été
-  /// calculées sans elle ; une nouvelle transition est à proposer.
-  final bool transitionOutdated;
+  /// Transition appliquée (en écart à la cible de chaque semaine), ou null.
+  final NutritionTransition? transition;
 
   bool get done => skipped == null;
 }
+
+/// Transition proposée (GOAL-05), à confirmer avant
+/// [TargetService.startTransition].
+class TransitionProposal {
+  const TransitionProposal.skipped(TargetRecalculationSkip this.skipped)
+    : targetCalories = null,
+      start = null,
+      transition = null;
+
+  const TransitionProposal({
+    required double this.targetCalories,
+    required this.start,
+    required this.transition,
+  }) : skipped = null;
+
+  final TargetRecalculationSkip? skipped;
+
+  /// Cible calorique moyenne visée (avant redistribution sportive).
+  final double? targetCalories;
+
+  /// Point de départ ; null sans repas saisis ni ancienne cible.
+  final TransitionStartingPoint? start;
+
+  /// Null si rien à proposer : écart sous 200 kcal ou départ inconnu.
+  final NutritionTransition? transition;
+}
+
+typedef _Inputs = ({UserProfile profile, UserGoal goal, double weightKg});
 
 /// Recalcul des cibles des jours à venir (F2, décisions du 20 décembre
 /// 2026). Automatique après un changement du planning sportif ; proposé
@@ -60,6 +87,8 @@ class TargetService {
     required this.weeks,
     required this.targets,
     required this.transitions,
+    required this.meals,
+    required this.newId,
     this.clock = systemClock,
     this.planner = const NutritionPlanningService(),
     this.weightProgress = const WeightProgressService(),
@@ -71,6 +100,8 @@ class TargetService {
   final WeekPlanRepository weeks;
   final DailyTargetRepository targets;
   final TransitionRepository transitions;
+  final MealRepository meals;
+  final String Function() newId;
   final Clock clock;
   final NutritionPlanningService planner;
   final WeightProgressService weightProgress;
@@ -130,6 +161,92 @@ class TargetService {
         .shouldSuggestRecalculation;
   }
 
+  /// Transition à proposer vers la cible calorique actuelle (GOAL-05) :
+  /// départ = apport réel moyen, sinon ancienne cible ; paliers de
+  /// 100 kcal par semaine dès demain ; aucune sous 200 kcal d'écart.
+  Future<TransitionProposal> proposeTransition(
+    String userId, {
+    required DateTime today,
+  }) async {
+    final day = civilDay(today);
+    final (skip, inputs) = await _load(userId, day);
+    if (skip != null) return TransitionProposal.skipped(skip);
+    final (:profile, :goal, :weightKg) = inputs!;
+    final plan = await weeks.weekOf(userId, day);
+    final target = planner.calculator
+        .calculate(
+          profile: profile,
+          goal: goal,
+          currentWeightKg: weightKg,
+          plannedDays: plan?.days ?? const [],
+          referenceDate: day,
+        )
+        .targetCaloriesKcal;
+    final previous = (await targets.targetsBetween(
+      userId,
+      day.subtract(const Duration(days: 7)),
+      day,
+    )).lastOrNull;
+    final start = transitionStartingPoint(
+      meals: await meals.mealsBetween(
+        userId,
+        day.subtract(const Duration(days: intakeLookbackDays)),
+        day.subtract(const Duration(days: 1)),
+      ),
+      today: day,
+      previousTargetCalories: previous?.referenceCaloriesKcal,
+    );
+    return TransitionProposal(
+      targetCalories: target,
+      start: start,
+      transition: start == null
+          ? null
+          : transitionBetween(
+              id: newId(),
+              goalId: goal.id,
+              startingCalories: start.calories,
+              targetCalories: target,
+              startDate: day.add(const Duration(days: 1)),
+            ),
+    );
+  }
+
+  /// Démarre [transition] (après confirmation) : les transitions encore
+  /// actives de l'objectif sont annulées à partir de demain, puis les cibles
+  /// sont recalculées.
+  Future<TargetRecalculation> startTransition(
+    String userId,
+    NutritionTransition transition, {
+    required DateTime today,
+  }) async {
+    final day = civilDay(today);
+    final tomorrow = day.add(const Duration(days: 1));
+    for (final t in await transitions.forGoal(transition.userGoalId)) {
+      if (t.id == transition.id) continue;
+      final status = transitionService
+          .calculateProgress(transition: t, date: tomorrow)
+          .status;
+      if (status == NutritionTransitionStatus.pending ||
+          status == NutritionTransitionStatus.inProgress) {
+        await transitions.saveTransition(
+          NutritionTransition(
+            id: t.id,
+            userGoalId: t.userGoalId,
+            startingCalories: t.startingCalories,
+            targetCalories: t.targetCalories,
+            stepCalories: t.stepCalories,
+            stepDurationDays: t.stepDurationDays,
+            startDate: t.startDate,
+            status: NutritionTransitionStatus.cancelled,
+            cancelledAt: tomorrow,
+          ),
+        );
+      }
+    }
+    await transitions.saveTransition(transition);
+    return recalculate(userId, today: day);
+  }
+
   static DateTime mondayOf(DateTime date) {
     final day = civilDay(date);
     return day.subtract(Duration(days: day.weekday - DateTime.monday));
@@ -141,63 +258,27 @@ class TargetService {
     List<DateTime> mondays,
   ) async {
     final day = civilDay(today);
-    final profile = await profiles.profile(userId);
-    if (profile == null) {
-      return const TargetRecalculation.skipped(
-        TargetRecalculationSkip.noProfile,
-      );
-    }
-    final goal = (await profiles.activeGoal(userId, day))?.value;
-    if (goal == null) {
-      return const TargetRecalculation.skipped(TargetRecalculationSkip.noGoal);
-    }
-    final history = await measurements.weights(userId);
-    if (history.isEmpty) {
-      return const TargetRecalculation.skipped(
-        TargetRecalculationSkip.noWeight,
-      );
-    }
-    final weightKg =
-        weightProgress
-            .analyze(
-              userId: userId,
-              measurements: history,
-              referenceWeightKg: history.last.weight,
-              asOf: day,
-            )
-            .currentTrendWeightKg ??
-        history.last.weight;
+    final (skip, inputs) = await _load(userId, day);
+    if (skip != null) return TargetRecalculation.skipped(skip);
+    final (:profile, :goal, :weightKg) = inputs!;
     final transition = await _activeTransition(goal, day);
 
-    var outdated = false;
     final results = <WeekTargets>[];
     for (final monday in mondays) {
       final plan = await weeks.weekOf(userId, monday);
       final inWeek =
           !day.isBefore(monday) &&
           day.isBefore(monday.add(const Duration(days: 7)));
-      NutritionPlanningResult planWith(NutritionTransition? t) =>
-          planner.planWeek(
-            weekStart: monday,
-            profile: profile,
-            goal: goal,
-            currentWeightKg: weightKg,
-            plannedDays: plan?.days ?? const [],
-            transition: t,
-            referenceDate: inWeek ? day : null,
-          );
-      NutritionPlanningResult planning;
-      if (transition != null && !outdated) {
-        try {
-          planning = planWith(transition);
-        } on StateError {
-          // Cible de transition différente de la cible recalculée.
-          outdated = true;
-          planning = planWith(null);
-        }
-      } else {
-        planning = planWith(null);
-      }
+      // La transition s'applique en écart à la cible de chaque semaine.
+      final planning = planner.planWeek(
+        weekStart: monday,
+        profile: profile,
+        goal: goal,
+        currentWeightKg: weightKg,
+        plannedDays: plan?.days ?? const [],
+        transition: transition,
+        referenceDate: inWeek ? day : null,
+      );
       final snapshots = planning
           .toSnapshots(
             userId: userId,
@@ -219,8 +300,32 @@ class TargetService {
     return TargetRecalculation(
       weightKg: weightKg,
       weeks: results,
-      transitionOutdated: outdated,
+      transition: transition,
     );
+  }
+
+  /// Profil, objectif actif et poids (tendance, sinon dernière pesée).
+  Future<(TargetRecalculationSkip?, _Inputs?)> _load(
+    String userId,
+    DateTime day,
+  ) async {
+    final profile = await profiles.profile(userId);
+    if (profile == null) return (TargetRecalculationSkip.noProfile, null);
+    final goal = (await profiles.activeGoal(userId, day))?.value;
+    if (goal == null) return (TargetRecalculationSkip.noGoal, null);
+    final history = await measurements.weights(userId);
+    if (history.isEmpty) return (TargetRecalculationSkip.noWeight, null);
+    final weightKg =
+        weightProgress
+            .analyze(
+              userId: userId,
+              measurements: history,
+              referenceWeightKg: history.last.weight,
+              asOf: day,
+            )
+            .currentTrendWeightKg ??
+        history.last.weight;
+    return (null, (profile: profile, goal: goal, weightKg: weightKg));
   }
 
   /// Transition de l'objectif en attente ou en cours au jour [day].

@@ -109,17 +109,18 @@ class NutritionPlanningService {
       referenceDate: referenceDate ?? start,
     );
 
-    // Une transition créée à partir d'une ancienne cible ne doit pas être
-    // réutilisée silencieusement après un recalcul des besoins énergétiques.
-    if (transition != null &&
-        (!transition.targetCalories.isFinite ||
-            (transition.targetCalories - calculation.targetCaloriesKcal).abs() >
-                0.01)) {
-      throw StateError(
-        'La cible de la transition ne correspond pas à la cible recalculée. '
-        'Recréer ou actualiser la transition avant de planifier.',
-      );
-    }
+    // Transition appliquée en écart (décision du 20 décembre 2026) : l'écart
+    // restant à une date, (calories de transition − cible de transition),
+    // s'ajoute à la cible de la semaine. La cible varie avec les séances
+    // prévues : une transition ne devient pas caduque à chaque planning.
+    double caloriesAt(DateTime date) => transition == null
+        ? calculation.targetCaloriesKcal
+        : calculation.targetCaloriesKcal +
+              transitionService.calculateCaloriesAtDate(
+                transition: transition,
+                date: date,
+              ) -
+              transition.targetCalories;
 
     // Audit 4 : une seule estimation par séance est partagée avec le
     // distributeur. Le calculateur utilise la même formule et le même poids.
@@ -151,12 +152,7 @@ class NutritionPlanningService {
       goal: _distributionGoal(goal.type),
       preferences: preferences,
       plannedDays: plannedDays,
-      caloriesForDate: (date) => transition == null
-          ? calculation.targetCaloriesKcal
-          : transitionService.calculateCaloriesAtDate(
-              transition: transition,
-              date: date,
-            ),
+      caloriesForDate: caloriesAt,
       exerciseCaloriesForDay: (day) =>
           sessionCaloriesByDate[civilDay(day.date)] ?? 0.0,
     );

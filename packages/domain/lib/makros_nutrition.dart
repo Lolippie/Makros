@@ -38,6 +38,7 @@ export 'nutrition/results/nutrition_target_distribution_result.dart';
 export 'nutrition/results/nutrition_transition_result.dart';
 export 'nutrition/results/weekly_nutrition_result.dart';
 export 'nutrition/secondary_nutrition_service.dart';
+export 'nutrition/transition_proposal.dart';
 export 'nutrition/week_plan_copy.dart';
 export 'nutrition/weekly_nutrition_service.dart';
 

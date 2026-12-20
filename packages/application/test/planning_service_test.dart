@@ -49,6 +49,8 @@ void main() {
         weeks: weeks,
         targets: DailyTargetRepository(db),
         transitions: TransitionRepository(db),
+        meals: MealRepository(db),
+        newId: () => 'n${n++}',
       ),
       newId: () => 'n${n++}',
       clock: () => today,

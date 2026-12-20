@@ -7,7 +7,7 @@
 - [ ] **Planning sportif (F7)** : saisie des séances par jour, copie d'une semaine (`PlanningService.copyWeek`). En cas de `WeekNotEmptyException`, demander « Remplacer les jours à venir ? » puis relancer avec `replace: true`. (§ 22)
 - [ ] **Recalcul des cibles** : après la copie, afficher le résultat de `WeekCopy.targets`. Sans profil, objectif ou pesée (`skipped`), dire ce qui manque. (§ 23)
 - [ ] **Recalcul proposé** : après un changement de profil (`ProfileUpdate.shouldSuggestRecalculation`) ou quand `TargetService.shouldSuggestRecalculation` est vrai, proposer « Recalculer mes cibles ? » ; si oui, `TargetService.recalculate`. (§ 20, 23)
-- [ ] **Transition périmée** : si `TargetRecalculation.transitionOutdated`, prévenir que la transition en cours ne correspond plus à la nouvelle cible et proposer d'en créer une nouvelle. La création des transitions (écran et service) reste à faire. (§ 23)
+- [ ] **Transition** : proposer la transition (`TargetService.proposeTransition`) après un recalcul, un changement d'objectif ou sur demande ; montrer le départ (apport réel ou ancienne cible), la cible et le rythme (100 kcal par semaine) ; si l'utilisateur confirme, `startTransition`. (§ 24)
 - [ ] **Jours invalides (A2)** : afficher et expliquer les jours dont la cible est insuffisante.
 
 ## Suivi
