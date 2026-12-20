@@ -48,7 +48,7 @@ class MakrosDatabase extends _$MakrosDatabase {
   /// v6 : préférences alimentaires. v7 : listes de courses.
   /// v8 : favoris. v9 : masse musculaire en % ou kg, mensurations.
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   /// Tables synchronisées avec Supabase, dans un ordre compatible avec les
   /// clés étrangères (parents avant enfants).
@@ -88,6 +88,10 @@ class MakrosDatabase extends _$MakrosDatabase {
         );
         await m.addColumn(muscleMassEntries, muscleMassEntries.unit);
         await m.createTable(bodyMeasurements);
+      }
+      // Avant la v3, la table est créée plus haut avec la colonne.
+      if (from >= 3 && from < 10) {
+        await m.addColumn(dailyTargetSnapshots, dailyTargetSnapshots.weightKg);
       }
     },
     beforeOpen: (details) async {

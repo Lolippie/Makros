@@ -43,6 +43,13 @@ void main() {
     weeks = WeekPlanRepository(db, clock: () => today);
     service = PlanningService(
       weeks: weeks,
+      targets: TargetService(
+        profiles: ProfileRepository(db),
+        measurements: MeasurementRepository(db),
+        weeks: weeks,
+        targets: DailyTargetRepository(db),
+        transitions: TransitionRepository(db),
+      ),
       newId: () => 'n${n++}',
       clock: () => today,
     );
@@ -51,12 +58,14 @@ void main() {
   tearDown(() => db.close());
 
   test('copie vers une semaine à venir', () async {
-    await service.copyWeek(
+    final result = await service.copyWeek(
       user,
       fromWeek: today,
       toWeek: nextMonday.add(const Duration(days: 3)),
       today: today,
     );
+    // Recalcul lancé dans la foulée (ici sans profil : rien à calculer).
+    expect(result.targets.skipped, TargetRecalculationSkip.noProfile);
     final copy = await weeks.weekOf(user, nextMonday);
     expect(copy, isNotNull);
     expect(copy!.days.single.date, DateTime.utc(2026, 12, 22));
@@ -141,13 +150,13 @@ void main() {
       ),
       throwsA(isA<WeekNotEmptyException>()),
     );
-    final result = await service.copyWeek(
+    final result = (await service.copyWeek(
       user,
       fromWeek: monday,
       toWeek: wednesday,
       today: wednesday,
       replace: true,
-    );
+    )).plan;
     expect(result.days.map((d) => d.date), [
       DateTime.utc(2026, 12, 22),
       DateTime.utc(2026, 12, 25),
@@ -168,13 +177,13 @@ void main() {
       ),
       throwsA(isA<WeekNotEmptyException>()),
     );
-    final replaced = await service.copyWeek(
+    final replaced = (await service.copyWeek(
       user,
       fromWeek: monday,
       toWeek: nextMonday,
       today: today,
       replace: true,
-    );
+    )).plan;
     expect(replaced.id, 'w2');
     final stored = await weeks.weekOf(user, nextMonday);
     expect(stored!.id, 'w2');

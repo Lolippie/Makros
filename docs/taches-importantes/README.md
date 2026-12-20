@@ -22,6 +22,7 @@ Légende : **🔴 avant tout partage**, **🟠 avant la première release**, **�
 - [x] 🟠 **Appliquer `supabase/migrations/20261225000000_favorites.sql`** (fait le 20 décembre 2026, tables vérifiées depuis l'extérieur).
 - [x] 🔴 **Appliquer `supabase/migrations/20261226000000_child_owner_consistency.sql`** (fait le 20 décembre 2026, appliquée sans erreur).
 - [x] 🟠 **Appliquer `supabase/migrations/20261227000000_body_measurements.sql`** (fait le 20 décembre 2026, table et colonnes vérifiées depuis l'extérieur).
+- [ ] 🟠 **Appliquer `supabase/migrations/20261228000000_target_weight.sql`** (colonne `weight_kg` des cibles figées, schéma v10). À faire avant de synchroniser depuis la nouvelle version de l'app.
 
 ## Mise en production
 

@@ -23,7 +23,11 @@ class DailyTargetSnapshot {
     required this.computedAt,
     this.goalId,
     this.weekPlanId,
+    this.weightKg,
   }) : date = civilDay(date) {
+    if (weightKg != null && !(weightKg! > 0 && weightKg!.isFinite)) {
+      throw ArgumentError.value(weightKg, 'weightKg', 'doit être positif');
+    }
     if ((feasibility == TargetFeasibility.invalid) != (target == null)) {
       throw ArgumentError(
         'Cible présente pour valid/warning, absente pour invalid.',
@@ -52,6 +56,10 @@ class DailyTargetSnapshot {
   final DateTime computedAt;
   final String? goalId;
   final String? weekPlanId;
+
+  /// Poids (kg) ayant servi au calcul (tendance des pesées) ; sert à
+  /// proposer un recalcul quand la tendance s'en écarte. Null si inconnu.
+  final double? weightKg;
 }
 
 /// Règle de gel des cibles (décision du 3 décembre 2026) : la cible d'un

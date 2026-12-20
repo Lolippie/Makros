@@ -11792,6 +11792,17 @@ class $DailyTargetSnapshotsTable extends DailyTargetSnapshots
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _weightKgMeta = const VerificationMeta(
+    'weightKg',
+  );
+  @override
+  late final GeneratedColumn<double> weightKg = GeneratedColumn<double>(
+    'weight_kg',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     createdAt,
@@ -11812,6 +11823,7 @@ class $DailyTargetSnapshotsTable extends DailyTargetSnapshots
     computedAt,
     goalId,
     weekPlanId,
+    weightKg,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -11955,6 +11967,12 @@ class $DailyTargetSnapshotsTable extends DailyTargetSnapshots
         ),
       );
     }
+    if (data.containsKey('weight_kg')) {
+      context.handle(
+        _weightKgMeta,
+        weightKg.isAcceptableOrUnknown(data['weight_kg']!, _weightKgMeta),
+      );
+    }
     return context;
   }
 
@@ -12040,6 +12058,10 @@ class $DailyTargetSnapshotsTable extends DailyTargetSnapshots
         DriftSqlType.string,
         data['${effectivePrefix}week_plan_id'],
       ),
+      weightKg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}weight_kg'],
+      ),
     );
   }
 
@@ -12076,6 +12098,10 @@ class DailyTargetSnapshotRow extends DataClass
   final DateTime computedAt;
   final String? goalId;
   final String? weekPlanId;
+
+  /// Poids (kg) ayant servi au calcul : tendance des pesées. Null pour les
+  /// cibles calculées avant le schéma v10.
+  final double? weightKg;
   const DailyTargetSnapshotRow({
     required this.createdAt,
     required this.updatedAt,
@@ -12095,6 +12121,7 @@ class DailyTargetSnapshotRow extends DataClass
     required this.computedAt,
     this.goalId,
     this.weekPlanId,
+    this.weightKg,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -12139,6 +12166,9 @@ class DailyTargetSnapshotRow extends DataClass
     if (!nullToAbsent || weekPlanId != null) {
       map['week_plan_id'] = Variable<String>(weekPlanId);
     }
+    if (!nullToAbsent || weightKg != null) {
+      map['weight_kg'] = Variable<double>(weightKg);
+    }
     return map;
   }
 
@@ -12174,6 +12204,9 @@ class DailyTargetSnapshotRow extends DataClass
       weekPlanId: weekPlanId == null && nullToAbsent
           ? const Value.absent()
           : Value(weekPlanId),
+      weightKg: weightKg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(weightKg),
     );
   }
 
@@ -12209,6 +12242,7 @@ class DailyTargetSnapshotRow extends DataClass
       computedAt: serializer.fromJson<DateTime>(json['computedAt']),
       goalId: serializer.fromJson<String?>(json['goalId']),
       weekPlanId: serializer.fromJson<String?>(json['weekPlanId']),
+      weightKg: serializer.fromJson<double?>(json['weightKg']),
     );
   }
   @override
@@ -12235,6 +12269,7 @@ class DailyTargetSnapshotRow extends DataClass
       'computedAt': serializer.toJson<DateTime>(computedAt),
       'goalId': serializer.toJson<String?>(goalId),
       'weekPlanId': serializer.toJson<String?>(weekPlanId),
+      'weightKg': serializer.toJson<double?>(weightKg),
     };
   }
 
@@ -12257,6 +12292,7 @@ class DailyTargetSnapshotRow extends DataClass
     DateTime? computedAt,
     Value<String?> goalId = const Value.absent(),
     Value<String?> weekPlanId = const Value.absent(),
+    Value<double?> weightKg = const Value.absent(),
   }) => DailyTargetSnapshotRow(
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -12278,6 +12314,7 @@ class DailyTargetSnapshotRow extends DataClass
     computedAt: computedAt ?? this.computedAt,
     goalId: goalId.present ? goalId.value : this.goalId,
     weekPlanId: weekPlanId.present ? weekPlanId.value : this.weekPlanId,
+    weightKg: weightKg.present ? weightKg.value : this.weightKg,
   );
   DailyTargetSnapshotRow copyWithCompanion(DailyTargetSnapshotsCompanion data) {
     return DailyTargetSnapshotRow(
@@ -12315,6 +12352,7 @@ class DailyTargetSnapshotRow extends DataClass
       weekPlanId: data.weekPlanId.present
           ? data.weekPlanId.value
           : this.weekPlanId,
+      weightKg: data.weightKg.present ? data.weightKg.value : this.weightKg,
     );
   }
 
@@ -12338,7 +12376,8 @@ class DailyTargetSnapshotRow extends DataClass
           ..write('calculationVersion: $calculationVersion, ')
           ..write('computedAt: $computedAt, ')
           ..write('goalId: $goalId, ')
-          ..write('weekPlanId: $weekPlanId')
+          ..write('weekPlanId: $weekPlanId, ')
+          ..write('weightKg: $weightKg')
           ..write(')'))
         .toString();
   }
@@ -12363,6 +12402,7 @@ class DailyTargetSnapshotRow extends DataClass
     computedAt,
     goalId,
     weekPlanId,
+    weightKg,
   );
   @override
   bool operator ==(Object other) =>
@@ -12385,7 +12425,8 @@ class DailyTargetSnapshotRow extends DataClass
           other.calculationVersion == this.calculationVersion &&
           other.computedAt == this.computedAt &&
           other.goalId == this.goalId &&
-          other.weekPlanId == this.weekPlanId);
+          other.weekPlanId == this.weekPlanId &&
+          other.weightKg == this.weightKg);
 }
 
 class DailyTargetSnapshotsCompanion
@@ -12408,6 +12449,7 @@ class DailyTargetSnapshotsCompanion
   final Value<DateTime> computedAt;
   final Value<String?> goalId;
   final Value<String?> weekPlanId;
+  final Value<double?> weightKg;
   final Value<int> rowid;
   const DailyTargetSnapshotsCompanion({
     this.createdAt = const Value.absent(),
@@ -12428,6 +12470,7 @@ class DailyTargetSnapshotsCompanion
     this.computedAt = const Value.absent(),
     this.goalId = const Value.absent(),
     this.weekPlanId = const Value.absent(),
+    this.weightKg = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   DailyTargetSnapshotsCompanion.insert({
@@ -12449,6 +12492,7 @@ class DailyTargetSnapshotsCompanion
     required DateTime computedAt,
     this.goalId = const Value.absent(),
     this.weekPlanId = const Value.absent(),
+    this.weightKg = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : createdAt = Value(createdAt),
        updatedAt = Value(updatedAt),
@@ -12479,6 +12523,7 @@ class DailyTargetSnapshotsCompanion
     Expression<DateTime>? computedAt,
     Expression<String>? goalId,
     Expression<String>? weekPlanId,
+    Expression<double>? weightKg,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -12502,6 +12547,7 @@ class DailyTargetSnapshotsCompanion
       if (computedAt != null) 'computed_at': computedAt,
       if (goalId != null) 'goal_id': goalId,
       if (weekPlanId != null) 'week_plan_id': weekPlanId,
+      if (weightKg != null) 'weight_kg': weightKg,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -12525,6 +12571,7 @@ class DailyTargetSnapshotsCompanion
     Value<DateTime>? computedAt,
     Value<String?>? goalId,
     Value<String?>? weekPlanId,
+    Value<double?>? weightKg,
     Value<int>? rowid,
   }) {
     return DailyTargetSnapshotsCompanion(
@@ -12547,6 +12594,7 @@ class DailyTargetSnapshotsCompanion
       computedAt: computedAt ?? this.computedAt,
       goalId: goalId ?? this.goalId,
       weekPlanId: weekPlanId ?? this.weekPlanId,
+      weightKg: weightKg ?? this.weightKg,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -12618,6 +12666,9 @@ class DailyTargetSnapshotsCompanion
     if (weekPlanId.present) {
       map['week_plan_id'] = Variable<String>(weekPlanId.value);
     }
+    if (weightKg.present) {
+      map['weight_kg'] = Variable<double>(weightKg.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -12645,6 +12696,7 @@ class DailyTargetSnapshotsCompanion
           ..write('computedAt: $computedAt, ')
           ..write('goalId: $goalId, ')
           ..write('weekPlanId: $weekPlanId, ')
+          ..write('weightKg: $weightKg, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -27069,6 +27121,7 @@ typedef $$DailyTargetSnapshotsTableCreateCompanionBuilder =
       required DateTime computedAt,
       Value<String?> goalId,
       Value<String?> weekPlanId,
+      Value<double?> weightKg,
       Value<int> rowid,
     });
 typedef $$DailyTargetSnapshotsTableUpdateCompanionBuilder =
@@ -27091,6 +27144,7 @@ typedef $$DailyTargetSnapshotsTableUpdateCompanionBuilder =
       Value<DateTime> computedAt,
       Value<String?> goalId,
       Value<String?> weekPlanId,
+      Value<double?> weightKg,
       Value<int> rowid,
     });
 
@@ -27194,6 +27248,11 @@ class $$DailyTargetSnapshotsTableFilterComposer
     column: $table.weekPlanId,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<double> get weightKg => $composableBuilder(
+    column: $table.weightKg,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$DailyTargetSnapshotsTableOrderingComposer
@@ -27294,6 +27353,11 @@ class $$DailyTargetSnapshotsTableOrderingComposer
     column: $table.weekPlanId,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<double> get weightKg => $composableBuilder(
+    column: $table.weightKg,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$DailyTargetSnapshotsTableAnnotationComposer
@@ -27375,6 +27439,9 @@ class $$DailyTargetSnapshotsTableAnnotationComposer
     column: $table.weekPlanId,
     builder: (column) => column,
   );
+
+  GeneratedColumn<double> get weightKg =>
+      $composableBuilder(column: $table.weightKg, builder: (column) => column);
 }
 
 class $$DailyTargetSnapshotsTableTableManager
@@ -27438,6 +27505,7 @@ class $$DailyTargetSnapshotsTableTableManager
                 Value<DateTime> computedAt = const Value.absent(),
                 Value<String?> goalId = const Value.absent(),
                 Value<String?> weekPlanId = const Value.absent(),
+                Value<double?> weightKg = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => DailyTargetSnapshotsCompanion(
                 createdAt: createdAt,
@@ -27458,6 +27526,7 @@ class $$DailyTargetSnapshotsTableTableManager
                 computedAt: computedAt,
                 goalId: goalId,
                 weekPlanId: weekPlanId,
+                weightKg: weightKg,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -27480,6 +27549,7 @@ class $$DailyTargetSnapshotsTableTableManager
                 required DateTime computedAt,
                 Value<String?> goalId = const Value.absent(),
                 Value<String?> weekPlanId = const Value.absent(),
+                Value<double?> weightKg = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => DailyTargetSnapshotsCompanion.insert(
                 createdAt: createdAt,
@@ -27500,6 +27570,7 @@ class $$DailyTargetSnapshotsTableTableManager
                 computedAt: computedAt,
                 goalId: goalId,
                 weekPlanId: weekPlanId,
+                weightKg: weightKg,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

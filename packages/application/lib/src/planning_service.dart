@@ -3,6 +3,8 @@ import 'package:makros_data/makros_data.dart';
 import 'package:makros_models/models.dart';
 import 'package:makros_nutrition/makros_nutrition.dart';
 
+import 'target_service.dart';
+
 /// La semaine de destination a déjà un planning : relancer avec
 /// `replace: true` pour le remplacer.
 class WeekNotEmptyException implements Exception {
@@ -16,15 +18,27 @@ class WeekNotEmptyException implements Exception {
       'planning (${existing.sessionCount} séance(s)).';
 }
 
-/// Planning sportif : copie d'une semaine (NUT-05).
+/// Semaine copiée et cibles recalculées dans la foulée.
+class WeekCopy {
+  const WeekCopy({required this.plan, required this.targets});
+
+  final WeekPlan plan;
+  final TargetRecalculation targets;
+}
+
+/// Planning sportif : copie d'une semaine (NUT-05). Les cibles de la
+/// semaine modifiée sont recalculées automatiquement (décision du
+/// 20 décembre 2026).
 class PlanningService {
   PlanningService({
     required this.weeks,
+    required this.targets,
     required this.newId,
     this.clock = systemClock,
   });
 
   final WeekPlanRepository weeks;
+  final TargetService targets;
   final String Function() newId;
   final Clock clock;
 
@@ -34,8 +48,8 @@ class PlanningService {
   /// sont figées, et ces journées de la destination restent intactes.
   /// Des journées déjà planifiées après aujourd'hui sont refusées
   /// ([WeekNotEmptyException]) sauf avec [replace]. Après la copie, les
-  /// cibles des jours copiés sont à recalculer par la planification.
-  Future<WeekPlan> copyWeek(
+  /// cibles de la semaine sont recalculées ([TargetService.recalculateWeek]).
+  Future<WeekCopy> copyWeek(
     String userId, {
     required DateTime fromWeek,
     required DateTime toWeek,
@@ -73,7 +87,15 @@ class PlanningService {
     }
     await weeks.saveWeekPlan(copy);
     // Relu : une journée à une date déjà stockée garde son identifiant.
-    return (await weeks.weekOf(userId, target))!;
+    final saved = (await weeks.weekOf(userId, target))!;
+    return WeekCopy(
+      plan: saved,
+      targets: await targets.recalculateWeek(
+        userId,
+        week: target,
+        today: today,
+      ),
+    );
   }
 
   static DateTime _monday(DateTime date) {

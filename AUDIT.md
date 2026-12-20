@@ -75,7 +75,7 @@ Remarque : « Fait » signifie que la logique métier existe. Aucune fonctionnal
 | NUT-03 | Journal d'activité prévu | Partiel (modèle, une séance par jour) | `models/lib/sport/planned_active_day.dart` |
 | NUT-04 | Répartition jours actifs / repos | **Divergent** : deux mécanismes concurrents ; la règle A2 n'est pas appliquée dans le planning (voir § 4, C1) | `nutrition_planning_service.dart`, `nutrition_target_distribution_service.dart`, `nutrition_activity_redistribution_service.dart` |
 | NUT-05 | Copier une semaine | Back fait (planning sportif) | `copyWeekPlan`, `PlanningService.copyWeek` |
-| NUT-06 | Recalcul proposé selon le poids de référence | Fait (+ doublon `shouldRecalculateForWeightChange`) | `weight_progress_service.dart`, `user_goal_progress_service.dart` |
+| NUT-06 | Recalcul proposé selon le poids de référence | Fait (+ doublon `shouldRecalculateForWeightChange`) ; poids de référence = poids enregistré avec les cibles | `weight_progress_service.dart`, `TargetService.shouldSuggestRecalculation` |
 | NUT-07 | Estimation d'évolution | Back fait (tendance mesurée) | `projectWeight`, `ProgressService` |
 | NUT-08 | Plusieurs séances par jour | Absent | — |
 
@@ -302,7 +302,7 @@ Décisions : suppression de la redistribution par score confirmée ; corriger le
 | U5 (`NutritionGoalType` doublon de `GoalType`) | **Clos** (20 décembre 2026) : gardé, découplage voulu, conversion testée |
 | U8, U9, U11, U13, U15 | Ouvert : questions de la phase 3 |
 | U16 (`NutritionTransition.status`) | **Clos** (20 décembre 2026) : gardé et documenté comme indicatif |
-| U10 (`PlannedActiveDay.targetMacros` jamais rempli) | Ouvert : `DailyNutritionTarget.targetMacros` existe désormais ; le raccord est F2 en phase 3 |
+| U10 (`PlannedActiveDay.targetMacros` jamais rempli) | Clos : les cibles passent par `DailyTargetSnapshot` (`TargetService`, section 23) |
 | **U18** (nouveau) | `nutrition/results/secondary_nutrition_result.dart` est vide ; exclu du point d'entrée, suppression à valider |
 
 ### État des outils à la fin de la phase 2
@@ -612,3 +612,18 @@ Back seul. Décisions du 20 décembre 2026 :
 Reste : écrans.
 
 Tests : domain 465, data 128, application 16.
+
+## 23. Recalcul des cibles (branche `feat/target-recalculation`)
+
+Back seul (F2). Décisions du 20 décembre 2026 :
+
+- **Poids utilisé** : tendance des pesées (moyenne sur 7 jours), sinon dernière pesée. Il est enregistré avec chaque cible (`weight_kg`, schéma v10) et sert de poids de référence pour proposer un recalcul (NUT-06).
+- **Période** : jours restants de la semaine en cours et toute la semaine suivante, avec ou sans planning sportif (sans séance : jours de repos). Aujourd'hui (s'il a déjà une cible) et les jours passés ne changent jamais.
+- **Déclencheur** : automatique après une modification ou une copie du planning sportif (`PlanningService.copyWeek` recalcule la semaine copiée) ; proposé puis confirmé après un changement de profil (`ProfileService.updateProfile`) ou quand la tendance s'écarte d'au moins 1 kg du poids utilisé (`TargetService.shouldSuggestRecalculation`).
+- **Transition** : une transition en attente ou en cours est appliquée ; si sa cible ne correspond plus à la cible recalculée, le calcul se fait sans elle et `transitionOutdated` le signale (une nouvelle transition est à proposer).
+- Sans profil, objectif actif ou pesée : rien n'est calculé, la raison est renvoyée.
+- Migration `20261228000000_target_weight.sql`.
+
+Reste : écrans ; création des transitions.
+
+Tests : domain 465, data 128, application 20.

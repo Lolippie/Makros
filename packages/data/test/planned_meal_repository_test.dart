@@ -232,6 +232,9 @@ void main() {
           updatedAt: now,
         ),
       );
+      await v4.customStatement(
+        'ALTER TABLE daily_target_snapshots DROP COLUMN weight_kg',
+      ); // v10
       await v4.customStatement('DROP TABLE body_measurements'); // v9
       await v4.customStatement(
         'ALTER TABLE muscle_mass_entries RENAME COLUMN value TO percentage',

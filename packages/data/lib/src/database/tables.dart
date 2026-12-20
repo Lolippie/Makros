@@ -281,6 +281,10 @@ class DailyTargetSnapshots extends Table with SyncColumns {
   TextColumn get goalId => text().nullable()();
   TextColumn get weekPlanId => text().nullable()();
 
+  /// Poids (kg) ayant servi au calcul : tendance des pesées. Null pour les
+  /// cibles calculées avant le schéma v10.
+  RealColumn get weightKg => real().nullable()();
+
   @override
   Set<Column> get primaryKey => {userId, date};
 }

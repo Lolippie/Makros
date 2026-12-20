@@ -20,12 +20,14 @@ MacroCalculationStatus macroStatusOf(TargetFeasibility feasibility) =>
 
 extension NutritionPlanningSnapshots on NutritionPlanningResult {
   /// Instantanés des 7 cibles de la semaine, à enregistrer selon
-  /// [DailyTargetFreezePolicy] (jours commencés figés).
+  /// [DailyTargetFreezePolicy] (jours commencés figés). [weightKg] : poids
+  /// utilisé pour le calcul.
   List<DailyTargetSnapshot> toSnapshots({
     required String userId,
     required DateTime computedAt,
     String? goalId,
     String? weekPlanId,
+    double? weightKg,
   }) {
     final version =
         '${distribution.appliedRecommendation.referenceVersion}'
@@ -44,6 +46,7 @@ extension NutritionPlanningSnapshots on NutritionPlanningResult {
           computedAt: computedAt,
           goalId: goalId,
           weekPlanId: weekPlanId,
+          weightKg: weightKg,
         ),
     ];
   }
