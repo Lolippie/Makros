@@ -91,6 +91,9 @@ void main() {
     expect(dashboard.currentStreak, 1);
     // Moyennes sur les 4 jours avec repas et cible.
     expect(dashboard.averageConsumed!.calories, (2000 * 3 + 1200) / 4);
+    // Fibres absentes des étiquettes : inconnues, jamais 0.
+    expect(dashboard.averageFiberGrams, isNull);
+    expect(dashboard.fiberGoalReached, isNull);
     expect(dashboard.averageTarget!.calories, 2000);
   });
 

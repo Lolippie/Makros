@@ -396,10 +396,10 @@ void main() {
           currentWeightKg: 70,
           plannedDays: [doubleDay],
         );
-        expect(result.days.first.exerciseCaloriesKcal, closeTo(698.25, 1e-9));
+        expect(result.days.first.exerciseCaloriesKcal, closeTo(496.125, 1e-9));
         expect(
           result.calculation.weeklyExerciseCaloriesKcal,
-          closeTo(698.25, 1e-9),
+          closeTo(496.125, 1e-9),
         );
         expect(
           result.distribution.weeklyCaloriesKcal,

@@ -101,6 +101,21 @@ class $UserProfilesTable extends UserProfiles
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   ).withConverter<ActivityLevel>($UserProfilesTable.$converteractivityLevel);
+  static const VerificationMeta _pregnantOrBreastfeedingMeta =
+      const VerificationMeta('pregnantOrBreastfeeding');
+  @override
+  late final GeneratedColumn<bool> pregnantOrBreastfeeding =
+      GeneratedColumn<bool>(
+        'pregnant_or_breastfeeding',
+        aliasedName,
+        false,
+        type: DriftSqlType.bool,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("pregnant_or_breastfeeding" IN (0, 1))',
+        ),
+        defaultValue: const Constant(false),
+      );
   static const VerificationMeta _firstNameMeta = const VerificationMeta(
     'firstName',
   );
@@ -134,6 +149,7 @@ class $UserProfilesTable extends UserProfiles
     heightCm,
     gender,
     activityLevel,
+    pregnantOrBreastfeeding,
     firstName,
     lastName,
   ];
@@ -192,6 +208,15 @@ class $UserProfilesTable extends UserProfiles
       );
     } else if (isInserting) {
       context.missing(_heightCmMeta);
+    }
+    if (data.containsKey('pregnant_or_breastfeeding')) {
+      context.handle(
+        _pregnantOrBreastfeedingMeta,
+        pregnantOrBreastfeeding.isAcceptableOrUnknown(
+          data['pregnant_or_breastfeeding']!,
+          _pregnantOrBreastfeedingMeta,
+        ),
+      );
     }
     if (data.containsKey('first_name')) {
       context.handle(
@@ -256,6 +281,10 @@ class $UserProfilesTable extends UserProfiles
           data['${effectivePrefix}activity_level'],
         )!,
       ),
+      pregnantOrBreastfeeding: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pregnant_or_breastfeeding'],
+      )!,
       firstName: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}first_name'],
@@ -292,6 +321,7 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
   final double heightCm;
   final Gender gender;
   final ActivityLevel activityLevel;
+  final bool pregnantOrBreastfeeding;
   final String? firstName;
   final String? lastName;
   const UserProfileRow({
@@ -304,6 +334,7 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
     required this.heightCm,
     required this.gender,
     required this.activityLevel,
+    required this.pregnantOrBreastfeeding,
     this.firstName,
     this.lastName,
   });
@@ -333,6 +364,7 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
         $UserProfilesTable.$converteractivityLevel.toSql(activityLevel),
       );
     }
+    map['pregnant_or_breastfeeding'] = Variable<bool>(pregnantOrBreastfeeding);
     if (!nullToAbsent || firstName != null) {
       map['first_name'] = Variable<String>(firstName);
     }
@@ -355,6 +387,7 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
       heightCm: Value(heightCm),
       gender: Value(gender),
       activityLevel: Value(activityLevel),
+      pregnantOrBreastfeeding: Value(pregnantOrBreastfeeding),
       firstName: firstName == null && nullToAbsent
           ? const Value.absent()
           : Value(firstName),
@@ -383,6 +416,9 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
       activityLevel: $UserProfilesTable.$converteractivityLevel.fromJson(
         serializer.fromJson<String>(json['activityLevel']),
       ),
+      pregnantOrBreastfeeding: serializer.fromJson<bool>(
+        json['pregnantOrBreastfeeding'],
+      ),
       firstName: serializer.fromJson<String?>(json['firstName']),
       lastName: serializer.fromJson<String?>(json['lastName']),
     );
@@ -404,6 +440,9 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
       'activityLevel': serializer.toJson<String>(
         $UserProfilesTable.$converteractivityLevel.toJson(activityLevel),
       ),
+      'pregnantOrBreastfeeding': serializer.toJson<bool>(
+        pregnantOrBreastfeeding,
+      ),
       'firstName': serializer.toJson<String?>(firstName),
       'lastName': serializer.toJson<String?>(lastName),
     };
@@ -419,6 +458,7 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
     double? heightCm,
     Gender? gender,
     ActivityLevel? activityLevel,
+    bool? pregnantOrBreastfeeding,
     Value<String?> firstName = const Value.absent(),
     Value<String?> lastName = const Value.absent(),
   }) => UserProfileRow(
@@ -431,6 +471,8 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
     heightCm: heightCm ?? this.heightCm,
     gender: gender ?? this.gender,
     activityLevel: activityLevel ?? this.activityLevel,
+    pregnantOrBreastfeeding:
+        pregnantOrBreastfeeding ?? this.pregnantOrBreastfeeding,
     firstName: firstName.present ? firstName.value : this.firstName,
     lastName: lastName.present ? lastName.value : this.lastName,
   );
@@ -447,6 +489,9 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
       activityLevel: data.activityLevel.present
           ? data.activityLevel.value
           : this.activityLevel,
+      pregnantOrBreastfeeding: data.pregnantOrBreastfeeding.present
+          ? data.pregnantOrBreastfeeding.value
+          : this.pregnantOrBreastfeeding,
       firstName: data.firstName.present ? data.firstName.value : this.firstName,
       lastName: data.lastName.present ? data.lastName.value : this.lastName,
     );
@@ -464,6 +509,7 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
           ..write('heightCm: $heightCm, ')
           ..write('gender: $gender, ')
           ..write('activityLevel: $activityLevel, ')
+          ..write('pregnantOrBreastfeeding: $pregnantOrBreastfeeding, ')
           ..write('firstName: $firstName, ')
           ..write('lastName: $lastName')
           ..write(')'))
@@ -481,6 +527,7 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
     heightCm,
     gender,
     activityLevel,
+    pregnantOrBreastfeeding,
     firstName,
     lastName,
   );
@@ -497,6 +544,7 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
           other.heightCm == this.heightCm &&
           other.gender == this.gender &&
           other.activityLevel == this.activityLevel &&
+          other.pregnantOrBreastfeeding == this.pregnantOrBreastfeeding &&
           other.firstName == this.firstName &&
           other.lastName == this.lastName);
 }
@@ -511,6 +559,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
   final Value<double> heightCm;
   final Value<Gender> gender;
   final Value<ActivityLevel> activityLevel;
+  final Value<bool> pregnantOrBreastfeeding;
   final Value<String?> firstName;
   final Value<String?> lastName;
   final Value<int> rowid;
@@ -524,6 +573,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
     this.heightCm = const Value.absent(),
     this.gender = const Value.absent(),
     this.activityLevel = const Value.absent(),
+    this.pregnantOrBreastfeeding = const Value.absent(),
     this.firstName = const Value.absent(),
     this.lastName = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -538,6 +588,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
     required double heightCm,
     required Gender gender,
     required ActivityLevel activityLevel,
+    this.pregnantOrBreastfeeding = const Value.absent(),
     this.firstName = const Value.absent(),
     this.lastName = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -558,6 +609,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
     Expression<double>? heightCm,
     Expression<String>? gender,
     Expression<String>? activityLevel,
+    Expression<bool>? pregnantOrBreastfeeding,
     Expression<String>? firstName,
     Expression<String>? lastName,
     Expression<int>? rowid,
@@ -572,6 +624,8 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
       if (heightCm != null) 'height_cm': heightCm,
       if (gender != null) 'gender': gender,
       if (activityLevel != null) 'activity_level': activityLevel,
+      if (pregnantOrBreastfeeding != null)
+        'pregnant_or_breastfeeding': pregnantOrBreastfeeding,
       if (firstName != null) 'first_name': firstName,
       if (lastName != null) 'last_name': lastName,
       if (rowid != null) 'rowid': rowid,
@@ -588,6 +642,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
     Value<double>? heightCm,
     Value<Gender>? gender,
     Value<ActivityLevel>? activityLevel,
+    Value<bool>? pregnantOrBreastfeeding,
     Value<String?>? firstName,
     Value<String?>? lastName,
     Value<int>? rowid,
@@ -602,6 +657,8 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
       heightCm: heightCm ?? this.heightCm,
       gender: gender ?? this.gender,
       activityLevel: activityLevel ?? this.activityLevel,
+      pregnantOrBreastfeeding:
+          pregnantOrBreastfeeding ?? this.pregnantOrBreastfeeding,
       firstName: firstName ?? this.firstName,
       lastName: lastName ?? this.lastName,
       rowid: rowid ?? this.rowid,
@@ -644,6 +701,11 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
         $UserProfilesTable.$converteractivityLevel.toSql(activityLevel.value),
       );
     }
+    if (pregnantOrBreastfeeding.present) {
+      map['pregnant_or_breastfeeding'] = Variable<bool>(
+        pregnantOrBreastfeeding.value,
+      );
+    }
     if (firstName.present) {
       map['first_name'] = Variable<String>(firstName.value);
     }
@@ -668,6 +730,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
           ..write('heightCm: $heightCm, ')
           ..write('gender: $gender, ')
           ..write('activityLevel: $activityLevel, ')
+          ..write('pregnantOrBreastfeeding: $pregnantOrBreastfeeding, ')
           ..write('firstName: $firstName, ')
           ..write('lastName: $lastName, ')
           ..write('rowid: $rowid')
@@ -867,6 +930,15 @@ class $UserGoalsTable extends UserGoals
         requiredDuringInsert: false,
       );
   @override
+  late final GeneratedColumnWithTypeConverter<DateTime?, String>
+  dietBreakStartDate = GeneratedColumn<String>(
+    'diet_break_start_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<DateTime?>($UserGoalsTable.$converterdietBreakStartDaten);
+  @override
   List<GeneratedColumn> get $columns => [
     createdAt,
     updatedAt,
@@ -885,6 +957,7 @@ class $UserGoalsTable extends UserGoals
     startDate,
     endDate,
     calorieAdjustmentPercentage,
+    dietBreakStartDate,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1083,6 +1156,12 @@ class $UserGoalsTable extends UserGoals
         DriftSqlType.double,
         data['${effectivePrefix}calorie_adjustment_percentage'],
       ),
+      dietBreakStartDate: $UserGoalsTable.$converterdietBreakStartDaten.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}diet_break_start_date'],
+        ),
+      ),
     );
   }
 
@@ -1109,6 +1188,10 @@ class $UserGoalsTable extends UserGoals
       const CivilDayConverter();
   static TypeConverter<DateTime?, String?> $converterendDaten =
       NullAwareTypeConverter.wrap($converterendDate);
+  static TypeConverter<DateTime, String> $converterdietBreakStartDate =
+      const CivilDayConverter();
+  static TypeConverter<DateTime?, String?> $converterdietBreakStartDaten =
+      NullAwareTypeConverter.wrap($converterdietBreakStartDate);
 }
 
 class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
@@ -1129,6 +1212,7 @@ class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
   final DateTime startDate;
   final DateTime? endDate;
   final double? calorieAdjustmentPercentage;
+  final DateTime? dietBreakStartDate;
   const UserGoalRow({
     required this.createdAt,
     required this.updatedAt,
@@ -1147,6 +1231,7 @@ class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
     required this.startDate,
     this.endDate,
     this.calorieAdjustmentPercentage,
+    this.dietBreakStartDate,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1210,6 +1295,11 @@ class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
         calorieAdjustmentPercentage,
       );
     }
+    if (!nullToAbsent || dietBreakStartDate != null) {
+      map['diet_break_start_date'] = Variable<String>(
+        $UserGoalsTable.$converterdietBreakStartDaten.toSql(dietBreakStartDate),
+      );
+    }
     return map;
   }
 
@@ -1251,6 +1341,9 @@ class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
           calorieAdjustmentPercentage == null && nullToAbsent
           ? const Value.absent()
           : Value(calorieAdjustmentPercentage),
+      dietBreakStartDate: dietBreakStartDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dietBreakStartDate),
     );
   }
 
@@ -1293,6 +1386,9 @@ class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
       calorieAdjustmentPercentage: serializer.fromJson<double?>(
         json['calorieAdjustmentPercentage'],
       ),
+      dietBreakStartDate: serializer.fromJson<DateTime?>(
+        json['dietBreakStartDate'],
+      ),
     );
   }
   @override
@@ -1330,6 +1426,7 @@ class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
       'calorieAdjustmentPercentage': serializer.toJson<double?>(
         calorieAdjustmentPercentage,
       ),
+      'dietBreakStartDate': serializer.toJson<DateTime?>(dietBreakStartDate),
     };
   }
 
@@ -1351,6 +1448,7 @@ class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
     DateTime? startDate,
     Value<DateTime?> endDate = const Value.absent(),
     Value<double?> calorieAdjustmentPercentage = const Value.absent(),
+    Value<DateTime?> dietBreakStartDate = const Value.absent(),
   }) => UserGoalRow(
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -1380,6 +1478,9 @@ class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
     calorieAdjustmentPercentage: calorieAdjustmentPercentage.present
         ? calorieAdjustmentPercentage.value
         : this.calorieAdjustmentPercentage,
+    dietBreakStartDate: dietBreakStartDate.present
+        ? dietBreakStartDate.value
+        : this.dietBreakStartDate,
   );
   UserGoalRow copyWithCompanion(UserGoalsCompanion data) {
     return UserGoalRow(
@@ -1419,6 +1520,9 @@ class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
       calorieAdjustmentPercentage: data.calorieAdjustmentPercentage.present
           ? data.calorieAdjustmentPercentage.value
           : this.calorieAdjustmentPercentage,
+      dietBreakStartDate: data.dietBreakStartDate.present
+          ? data.dietBreakStartDate.value
+          : this.dietBreakStartDate,
     );
   }
 
@@ -1447,7 +1551,8 @@ class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
           )
           ..write('startDate: $startDate, ')
           ..write('endDate: $endDate, ')
-          ..write('calorieAdjustmentPercentage: $calorieAdjustmentPercentage')
+          ..write('calorieAdjustmentPercentage: $calorieAdjustmentPercentage, ')
+          ..write('dietBreakStartDate: $dietBreakStartDate')
           ..write(')'))
         .toString();
   }
@@ -1471,6 +1576,7 @@ class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
     startDate,
     endDate,
     calorieAdjustmentPercentage,
+    dietBreakStartDate,
   );
   @override
   bool operator ==(Object other) =>
@@ -1496,7 +1602,8 @@ class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
           other.startDate == this.startDate &&
           other.endDate == this.endDate &&
           other.calorieAdjustmentPercentage ==
-              this.calorieAdjustmentPercentage);
+              this.calorieAdjustmentPercentage &&
+          other.dietBreakStartDate == this.dietBreakStartDate);
 }
 
 class UserGoalsCompanion extends UpdateCompanion<UserGoalRow> {
@@ -1517,6 +1624,7 @@ class UserGoalsCompanion extends UpdateCompanion<UserGoalRow> {
   final Value<DateTime> startDate;
   final Value<DateTime?> endDate;
   final Value<double?> calorieAdjustmentPercentage;
+  final Value<DateTime?> dietBreakStartDate;
   final Value<int> rowid;
   const UserGoalsCompanion({
     this.createdAt = const Value.absent(),
@@ -1536,6 +1644,7 @@ class UserGoalsCompanion extends UpdateCompanion<UserGoalRow> {
     this.startDate = const Value.absent(),
     this.endDate = const Value.absent(),
     this.calorieAdjustmentPercentage = const Value.absent(),
+    this.dietBreakStartDate = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   UserGoalsCompanion.insert({
@@ -1556,6 +1665,7 @@ class UserGoalsCompanion extends UpdateCompanion<UserGoalRow> {
     required DateTime startDate,
     this.endDate = const Value.absent(),
     this.calorieAdjustmentPercentage = const Value.absent(),
+    this.dietBreakStartDate = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : createdAt = Value(createdAt),
        updatedAt = Value(updatedAt),
@@ -1581,6 +1691,7 @@ class UserGoalsCompanion extends UpdateCompanion<UserGoalRow> {
     Expression<String>? startDate,
     Expression<String>? endDate,
     Expression<double>? calorieAdjustmentPercentage,
+    Expression<String>? dietBreakStartDate,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1609,6 +1720,8 @@ class UserGoalsCompanion extends UpdateCompanion<UserGoalRow> {
       if (endDate != null) 'end_date': endDate,
       if (calorieAdjustmentPercentage != null)
         'calorie_adjustment_percentage': calorieAdjustmentPercentage,
+      if (dietBreakStartDate != null)
+        'diet_break_start_date': dietBreakStartDate,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1631,6 +1744,7 @@ class UserGoalsCompanion extends UpdateCompanion<UserGoalRow> {
     Value<DateTime>? startDate,
     Value<DateTime?>? endDate,
     Value<double?>? calorieAdjustmentPercentage,
+    Value<DateTime?>? dietBreakStartDate,
     Value<int>? rowid,
   }) {
     return UserGoalsCompanion(
@@ -1659,6 +1773,7 @@ class UserGoalsCompanion extends UpdateCompanion<UserGoalRow> {
       endDate: endDate ?? this.endDate,
       calorieAdjustmentPercentage:
           calorieAdjustmentPercentage ?? this.calorieAdjustmentPercentage,
+      dietBreakStartDate: dietBreakStartDate ?? this.dietBreakStartDate,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1741,6 +1856,13 @@ class UserGoalsCompanion extends UpdateCompanion<UserGoalRow> {
         calorieAdjustmentPercentage.value,
       );
     }
+    if (dietBreakStartDate.present) {
+      map['diet_break_start_date'] = Variable<String>(
+        $UserGoalsTable.$converterdietBreakStartDaten.toSql(
+          dietBreakStartDate.value,
+        ),
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1773,6 +1895,7 @@ class UserGoalsCompanion extends UpdateCompanion<UserGoalRow> {
           ..write('startDate: $startDate, ')
           ..write('endDate: $endDate, ')
           ..write('calorieAdjustmentPercentage: $calorieAdjustmentPercentage, ')
+          ..write('dietBreakStartDate: $dietBreakStartDate, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -20214,6 +20337,7 @@ typedef $$UserProfilesTableCreateCompanionBuilder =
       required double heightCm,
       required Gender gender,
       required ActivityLevel activityLevel,
+      Value<bool> pregnantOrBreastfeeding,
       Value<String?> firstName,
       Value<String?> lastName,
       Value<int> rowid,
@@ -20229,6 +20353,7 @@ typedef $$UserProfilesTableUpdateCompanionBuilder =
       Value<double> heightCm,
       Value<Gender> gender,
       Value<ActivityLevel> activityLevel,
+      Value<bool> pregnantOrBreastfeeding,
       Value<String?> firstName,
       Value<String?> lastName,
       Value<int> rowid,
@@ -20289,6 +20414,11 @@ class $$UserProfilesTableFilterComposer
   get activityLevel => $composableBuilder(
     column: $table.activityLevel,
     builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<bool> get pregnantOrBreastfeeding => $composableBuilder(
+    column: $table.pregnantOrBreastfeeding,
+    builder: (column) => ColumnFilters(column),
   );
 
   ColumnFilters<String> get firstName => $composableBuilder(
@@ -20356,6 +20486,11 @@ class $$UserProfilesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get pregnantOrBreastfeeding => $composableBuilder(
+    column: $table.pregnantOrBreastfeeding,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get firstName => $composableBuilder(
     column: $table.firstName,
     builder: (column) => ColumnOrderings(column),
@@ -20405,6 +20540,11 @@ class $$UserProfilesTableAnnotationComposer
         column: $table.activityLevel,
         builder: (column) => column,
       );
+
+  GeneratedColumn<bool> get pregnantOrBreastfeeding => $composableBuilder(
+    column: $table.pregnantOrBreastfeeding,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get firstName =>
       $composableBuilder(column: $table.firstName, builder: (column) => column);
@@ -20457,6 +20597,7 @@ class $$UserProfilesTableTableManager
                 Value<double> heightCm = const Value.absent(),
                 Value<Gender> gender = const Value.absent(),
                 Value<ActivityLevel> activityLevel = const Value.absent(),
+                Value<bool> pregnantOrBreastfeeding = const Value.absent(),
                 Value<String?> firstName = const Value.absent(),
                 Value<String?> lastName = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -20470,6 +20611,7 @@ class $$UserProfilesTableTableManager
                 heightCm: heightCm,
                 gender: gender,
                 activityLevel: activityLevel,
+                pregnantOrBreastfeeding: pregnantOrBreastfeeding,
                 firstName: firstName,
                 lastName: lastName,
                 rowid: rowid,
@@ -20485,6 +20627,7 @@ class $$UserProfilesTableTableManager
                 required double heightCm,
                 required Gender gender,
                 required ActivityLevel activityLevel,
+                Value<bool> pregnantOrBreastfeeding = const Value.absent(),
                 Value<String?> firstName = const Value.absent(),
                 Value<String?> lastName = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -20498,6 +20641,7 @@ class $$UserProfilesTableTableManager
                 heightCm: heightCm,
                 gender: gender,
                 activityLevel: activityLevel,
+                pregnantOrBreastfeeding: pregnantOrBreastfeeding,
                 firstName: firstName,
                 lastName: lastName,
                 rowid: rowid,
@@ -20555,6 +20699,7 @@ typedef $$UserGoalsTableCreateCompanionBuilder =
       required DateTime startDate,
       Value<DateTime?> endDate,
       Value<double?> calorieAdjustmentPercentage,
+      Value<DateTime?> dietBreakStartDate,
       Value<int> rowid,
     });
 typedef $$UserGoalsTableUpdateCompanionBuilder =
@@ -20576,6 +20721,7 @@ typedef $$UserGoalsTableUpdateCompanionBuilder =
       Value<DateTime> startDate,
       Value<DateTime?> endDate,
       Value<double?> calorieAdjustmentPercentage,
+      Value<DateTime?> dietBreakStartDate,
       Value<int> rowid,
     });
 
@@ -20709,6 +20855,12 @@ class $$UserGoalsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnWithTypeConverterFilters<DateTime?, DateTime, String>
+  get dietBreakStartDate => $composableBuilder(
+    column: $table.dietBreakStartDate,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
   Expression<bool> nutritionTransitionsRefs(
     Expression<bool> Function($$NutritionTransitionsTableFilterComposer f) f,
   ) {
@@ -20831,6 +20983,11 @@ class $$UserGoalsTableOrderingComposer
     column: $table.calorieAdjustmentPercentage,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get dietBreakStartDate => $composableBuilder(
+    column: $table.dietBreakStartDate,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$UserGoalsTableAnnotationComposer
@@ -20913,6 +21070,12 @@ class $$UserGoalsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumnWithTypeConverter<DateTime?, String> get dietBreakStartDate =>
+      $composableBuilder(
+        column: $table.dietBreakStartDate,
+        builder: (column) => column,
+      );
+
   Expression<T> nutritionTransitionsRefs<T extends Object>(
     Expression<T> Function($$NutritionTransitionsTableAnnotationComposer a) f,
   ) {
@@ -20989,6 +21152,7 @@ class $$UserGoalsTableTableManager
                 Value<DateTime?> endDate = const Value.absent(),
                 Value<double?> calorieAdjustmentPercentage =
                     const Value.absent(),
+                Value<DateTime?> dietBreakStartDate = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => UserGoalsCompanion(
                 createdAt: createdAt,
@@ -21010,6 +21174,7 @@ class $$UserGoalsTableTableManager
                 startDate: startDate,
                 endDate: endDate,
                 calorieAdjustmentPercentage: calorieAdjustmentPercentage,
+                dietBreakStartDate: dietBreakStartDate,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -21035,6 +21200,7 @@ class $$UserGoalsTableTableManager
                 Value<DateTime?> endDate = const Value.absent(),
                 Value<double?> calorieAdjustmentPercentage =
                     const Value.absent(),
+                Value<DateTime?> dietBreakStartDate = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => UserGoalsCompanion.insert(
                 createdAt: createdAt,
@@ -21056,6 +21222,7 @@ class $$UserGoalsTableTableManager
                 startDate: startDate,
                 endDate: endDate,
                 calorieAdjustmentPercentage: calorieAdjustmentPercentage,
+                dietBreakStartDate: dietBreakStartDate,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

@@ -19,11 +19,15 @@ class NutritionPlanningResult {
     required this.calculation,
     required this.distribution,
     required this.usesTransition,
+    this.usesDietBreak = false,
   });
 
   final NutritionCalculationResult calculation;
   final NutritionTargetDistributionResult distribution;
   final bool usesTransition;
+
+  /// Au moins un jour de la semaine est en diet break (cible au maintien).
+  final bool usesDietBreak;
 
   bool get isFeasible => distribution.isFeasible;
   List<DailyNutritionTarget> get days => distribution.days;

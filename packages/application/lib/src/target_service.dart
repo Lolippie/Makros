@@ -4,7 +4,8 @@ import 'package:makros_models/models.dart';
 import 'package:makros_nutrition/makros_nutrition.dart';
 
 /// Raison pour laquelle aucune cible n'a été recalculée.
-enum TargetRecalculationSkip { noProfile, noGoal, noWeight }
+/// [underage] : calculs réservés aux adultes (18 ans et plus).
+enum TargetRecalculationSkip { noProfile, underage, noGoal, noWeight }
 
 /// Cibles recalculées d'une semaine.
 class WeekTargets {
@@ -25,13 +26,25 @@ class TargetRecalculation {
   const TargetRecalculation.skipped(TargetRecalculationSkip this.skipped)
     : weightKg = null,
       weeks = const [],
-      transition = null;
+      transition = null,
+      measured = null,
+      maintenanceCorrectionKcal = 0;
 
   const TargetRecalculation({
     required double this.weightKg,
     required this.weeks,
     this.transition,
+    this.measured,
+    this.maintenanceCorrectionKcal = 0,
   }) : skipped = null;
+
+  /// Dépense mesurée sur 28 jours (apport saisi et pente des pesées), ou
+  /// null si les données manquent : le maintien reste alors estimé.
+  final MeasuredExpenditure? measured;
+
+  /// Écart demandé entre dépense mesurée et maintien estimé (le moteur le
+  /// borne à ±15 %).
+  final double maintenanceCorrectionKcal;
 
   final TargetRecalculationSkip? skipped;
 
@@ -69,6 +82,31 @@ class TransitionProposal {
 
   /// Null si rien à proposer : écart sous 200 kcal ou départ inconnu.
   final NutritionTransition? transition;
+
+  /// Transition vers moins de calories : facultative, la nouvelle cible peut
+  /// s'appliquer directement (décision du 20 décembre 2026). Pour remonter
+  /// après une sèche, la transition est recommandée.
+  bool get lowering {
+    final t = transition;
+    return t != null && t.targetCalories < t.startingCalories;
+  }
+}
+
+/// Diet break à proposer après un constat de stagnation en sèche, à
+/// confirmer avant [TargetService.startDietBreak].
+class DietBreakProposal {
+  const DietBreakProposal({
+    required this.finding,
+    required this.startDate,
+    required this.endDate,
+  });
+
+  /// Constat à montrer : période, évolution du poids, nombre de pesées.
+  final StallFinding finding;
+
+  /// Premier jour au maintien (demain) ; [endDate] : retour à la sèche.
+  final DateTime startDate;
+  final DateTime endDate;
 }
 
 typedef _Inputs = ({UserProfile profile, UserGoal goal, double weightKg});
@@ -173,15 +211,16 @@ class TargetService {
     if (skip != null) return TransitionProposal.skipped(skip);
     final (:profile, :goal, :weightKg) = inputs!;
     final plan = await weeks.weekOf(userId, day);
-    final target = planner.calculator
-        .calculate(
-          profile: profile,
-          goal: goal,
-          currentWeightKg: weightKg,
-          plannedDays: plan?.days ?? const [],
-          referenceDate: day,
-        )
-        .targetCaloriesKcal;
+    final (_, correction) = await _correction(userId, day, inputs);
+    final calculation = planner.calculator.calculate(
+      profile: profile,
+      goal: goal,
+      currentWeightKg: weightKg,
+      plannedDays: plan?.days ?? const [],
+      referenceDate: day,
+      maintenanceCorrectionKcal: correction,
+    );
+    final target = calculation.targetCaloriesKcal;
     final previous = (await targets.targetsBetween(
       userId,
       day.subtract(const Duration(days: 7)),
@@ -195,6 +234,8 @@ class TargetService {
       ),
       today: day,
       previousTargetCalories: previous?.referenceCaloriesKcal,
+      targetCalories: target,
+      minimumCalories: calculation.minimumCaloriesKcal,
     );
     return TransitionProposal(
       targetCalories: target,
@@ -247,6 +288,54 @@ class TargetService {
     return recalculate(userId, today: day);
   }
 
+  /// Constat de stagnation en sèche (3 semaines, [detectCutStall]) et diet
+  /// break proposé dès demain, ou null. Rien en grossesse ou allaitement
+  /// (aucun déficit, donc rien à suspendre).
+  Future<DietBreakProposal?> proposeDietBreak(
+    String userId, {
+    required DateTime today,
+  }) async {
+    final day = civilDay(today);
+    final (skip, inputs) = await _load(userId, day);
+    if (skip != null) return null;
+    final (:profile, :goal, weightKg: _) = inputs!;
+    if (profile.pregnantOrBreastfeeding) return null;
+    final finding = detectCutStall(
+      goal: goal,
+      weights: await measurements.weights(userId),
+      today: day,
+    );
+    if (finding == null) return null;
+    final start = day.add(const Duration(days: 1));
+    return DietBreakProposal(
+      finding: finding,
+      startDate: start,
+      endDate: start.add(const Duration(days: dietBreakDurationDays)),
+    );
+  }
+
+  /// Démarre le diet break proposé (après confirmation) : 10 jours au
+  /// maintien dès demain, puis recalcul des cibles. [StateError] si aucun
+  /// diet break n'est proposable aujourd'hui.
+  Future<TargetRecalculation> startDietBreak(
+    String userId, {
+    required DateTime today,
+  }) async {
+    final day = civilDay(today);
+    final proposal = await proposeDietBreak(userId, today: day);
+    if (proposal == null) {
+      throw StateError('Aucun diet break à proposer aujourd’hui.');
+    }
+    final active = (await profiles.activeGoal(userId, day))!;
+    await profiles.updateGoal(
+      active.value.copyWith(
+        dietBreakStartDate: SetField<DateTime?>(proposal.startDate),
+      ),
+      expectedVersion: active.version,
+    );
+    return recalculate(userId, today: day);
+  }
+
   static DateTime mondayOf(DateTime date) {
     final day = civilDay(date);
     return day.subtract(Duration(days: day.weekday - DateTime.monday));
@@ -262,6 +351,7 @@ class TargetService {
     if (skip != null) return TargetRecalculation.skipped(skip);
     final (:profile, :goal, :weightKg) = inputs!;
     final transition = await _activeTransition(goal, day);
+    final (measured, correction) = await _correction(userId, day, inputs);
 
     final results = <WeekTargets>[];
     for (final monday in mondays) {
@@ -278,6 +368,7 @@ class TargetService {
         plannedDays: plan?.days ?? const [],
         transition: transition,
         referenceDate: inWeek ? day : null,
+        maintenanceCorrectionKcal: correction,
       );
       final snapshots = planning
           .toSnapshots(
@@ -301,7 +392,63 @@ class TargetService {
       weightKg: weightKg,
       weeks: results,
       transition: transition,
+      measured: measured,
+      maintenanceCorrectionKcal: correction,
     );
+  }
+
+  /// Dépense mesurée sur les 28 derniers jours et écart avec le maintien
+  /// estimé sur la même période (séances prévues de chaque semaine). Sans
+  /// données suffisantes : (null, 0).
+  Future<(MeasuredExpenditure?, double)> _correction(
+    String userId,
+    DateTime day,
+    _Inputs inputs,
+  ) async {
+    final (:profile, :goal, :weightKg) = inputs;
+    final from = day.subtract(const Duration(days: expenditureWindowDays));
+    // Maintien estimé, pondéré par les jours de chaque semaine de la
+    // fenêtre.
+    var estimated = 0.0;
+    var counted = 0;
+    for (
+      var monday = mondayOf(from);
+      monday.isBefore(day);
+      monday = monday.add(const Duration(days: 7))
+    ) {
+      var inWindow = 0;
+      for (var i = 0; i < 7; i++) {
+        final d = monday.add(Duration(days: i));
+        if (!d.isBefore(from) && d.isBefore(day)) inWindow++;
+      }
+      if (inWindow == 0) continue;
+      final plan = await weeks.weekOf(userId, monday);
+      final maintenance = planner.calculator
+          .calculate(
+            profile: profile,
+            goal: goal,
+            currentWeightKg: weightKg,
+            plannedDays: plan?.days ?? const [],
+            referenceDate: day,
+          )
+          .maintenanceCaloriesKcal;
+      estimated += maintenance * inWindow;
+      counted += inWindow;
+    }
+    if (counted == 0) return (null, 0.0);
+    estimated /= counted;
+    final measured = measureExpenditure(
+      meals: await meals.mealsBetween(
+        userId,
+        from,
+        day.subtract(const Duration(days: 1)),
+      ),
+      weights: await measurements.weights(userId),
+      today: day,
+      minimumDayCalories: estimated * completeDayShare,
+    );
+    if (measured == null) return (null, 0.0);
+    return (measured, measured.kcalPerDay - estimated);
   }
 
   /// Profil, objectif actif et poids (tendance, sinon dernière pesée).
@@ -311,6 +458,14 @@ class TargetService {
   ) async {
     final profile = await profiles.profile(userId);
     if (profile == null) return (TargetRecalculationSkip.noProfile, null);
+    final b = profile.birthDate;
+    var age = day.year - b.year;
+    if (day.month < b.month || (day.month == b.month && day.day < b.day)) {
+      age--;
+    }
+    if (age < planner.calculator.config.minimumAdultAge) {
+      return (TargetRecalculationSkip.underage, null);
+    }
     final goal = (await profiles.activeGoal(userId, day))?.value;
     if (goal == null) return (TargetRecalculationSkip.noGoal, null);
     final history = await measurements.weights(userId);

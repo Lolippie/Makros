@@ -69,6 +69,21 @@ void main() {
       (await service.recalculate(user, today: today)).skipped,
       TargetRecalculationSkip.noProfile,
     );
+    await profiles.saveProfile(
+      UserProfile(
+        userId: user,
+        birthDate: DateTime.utc(2012, 1, 1),
+        height: 160,
+        gender: Gender.female,
+        activityLevel: ActivityLevel.moderatelyActive,
+        createdAt: at,
+        updatedAt: at,
+      ),
+    );
+    expect(
+      (await service.recalculate(user, today: today)).skipped,
+      TargetRecalculationSkip.underage,
+    );
   });
 
   test(
@@ -179,7 +194,12 @@ void main() {
     }
     final p = await service.proposeTransition(user, today: today);
     expect(p.start!.source, TransitionStartSource.intake);
-    expect(p.start!.calories, 1000);
+    // 1 000 kcal saisies : sous la dépense de repos (≈ 1 446 kcal), le
+    // départ est relevé au plancher.
+    expect(p.start!.raisedToMinimum, isTrue);
+    final floor = p.start!.calories;
+    expect(floor, closeTo(1446.2, 0.1));
+    expect(p.lowering, isFalse);
     final t = p.transition!;
     expect(t.startDate, DateTime.utc(2026, 12, 24));
     expect(t.targetCalories, p.targetCalories);
@@ -187,9 +207,9 @@ void main() {
     final r = await service.startTransition(user, t, today: today);
     expect(r.transition!.id, t.id);
     final tomorrow = await targets.targetOn(user, DateTime.utc(2026, 12, 24));
-    expect(tomorrow!.referenceCaloriesKcal, closeTo(1000, 0.5));
+    expect(tomorrow!.referenceCaloriesKcal, closeTo(floor, 0.5));
     final week = await targets.targetOn(user, DateTime.utc(2026, 12, 31));
-    expect(week!.referenceCaloriesKcal, closeTo(1100, 0.5));
+    expect(week!.referenceCaloriesKcal, closeTo(floor + 100, 0.5));
 
     // Une nouvelle transition annule la précédente.
     final second = (await service.proposeTransition(
@@ -202,5 +222,87 @@ void main() {
       stored.firstWhere((s) => s.id == t.id).status,
       NutritionTransitionStatus.cancelled,
     );
+  });
+
+  test('dépense mesurée : le maintien est corrigé (borné)', () async {
+    await setUpUser(); // poids stable à 70 kg sur 28 jours
+    for (var d = 1; d <= 28; d++) {
+      await eat(d, 2300);
+    }
+    final r = await service.recalculate(user, today: today);
+    // Poids stable : la dépense réelle vaut l'apport saisi.
+    expect(r.measured!.kcalPerDay, closeTo(2300, 30));
+    expect(r.maintenanceCorrectionKcal, greaterThan(200));
+    final calc = r.weeks.first.planning.calculation;
+    expect(calc.maintenanceCorrectionKcal, greaterThan(200));
+    expect(
+      calc.maintenanceCorrectionKcal,
+      lessThanOrEqualTo(
+        0.15 * (calc.maintenanceCaloriesKcal - calc.maintenanceCorrectionKcal) +
+            1e-6,
+      ),
+    );
+  });
+
+  test(
+    'diet break : constat de stagnation, puis 10 jours au maintien',
+    () async {
+      await setUpUser(); // sèche depuis le 1er novembre, poids stable
+      final before = await service.recalculate(user, today: today);
+      final cut = before.weeks.first.planning.calculation;
+
+      final proposal = (await service.proposeDietBreak(user, today: today))!;
+      expect(proposal.finding.weightChangeKgPerWeek.abs(), lessThan(0.1));
+      expect(proposal.startDate, DateTime.utc(2026, 12, 24));
+      expect(proposal.endDate, DateTime.utc(2027, 1, 3));
+
+      final r = await service.startDietBreak(user, today: today);
+      expect(r.weeks.first.planning.usesDietBreak, isTrue);
+      final goal = (await profiles.activeGoal(user, today))!.value;
+      expect(goal.dietBreakStartDate, DateTime.utc(2026, 12, 24));
+
+      double kcal(DateTime d) => r.weeks
+          .expand((w) => w.planning.days)
+          .firstWhere((t) => t.date == d)
+          .caloriesKcal;
+      expect(
+        kcal(DateTime.utc(2026, 12, 24)),
+        closeTo(cut.maintenanceCaloriesKcal, 1e-6),
+      );
+      expect(
+        kcal(DateTime.utc(2027, 1, 3)),
+        closeTo(cut.targetCaloriesKcal, 1e-6),
+      );
+      // Aujourd'hui reste figé à la cible de sèche.
+      expect(
+        (await targets.targetOn(user, today))!.referenceCaloriesKcal,
+        closeTo(cut.targetCaloriesKcal, 1e-6),
+      );
+
+      // Pendant le diet break et les 3 semaines suivantes : rien de proposé.
+      expect(await service.proposeDietBreak(user, today: today), isNull);
+      await expectLater(
+        service.startDietBreak(user, today: today),
+        throwsStateError,
+      );
+    },
+  );
+
+  test('diet break : rien en grossesse ou allaitement', () async {
+    await setUpUser();
+    final p = (await profiles.profile(user))!;
+    await profiles.saveProfile(
+      UserProfile(
+        userId: user,
+        birthDate: p.birthDate,
+        height: p.height,
+        gender: p.gender,
+        activityLevel: p.activityLevel,
+        pregnantOrBreastfeeding: true,
+        createdAt: at,
+        updatedAt: at,
+      ),
+    );
+    expect(await service.proposeDietBreak(user, today: today), isNull);
   });
 }

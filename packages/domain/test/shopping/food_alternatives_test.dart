@@ -31,6 +31,24 @@ void main() {
   final rice = food('riz', 7, 78, 0.6);
   final shake = food('boisson', 30, 3, 1, basis: NutritionBasis.per100ml);
 
+  test('écart trop grand ou autre catégorie : exclus', () {
+    final oil = food('huile', 0, 0, 100);
+    final fish = food('maquereau', 19, 0, 14, category: FoodCategory.fish);
+    final salmonFish = food('saumon2', 20, 0, 13, category: FoodCategory.fish);
+    final alts = foodAlternatives(
+      originalFoodId: salmonFish.id,
+      macrosPer100: salmonFish.macros,
+      nutritionBasis: NutritionBasis.per100g,
+      category: FoodCategory.fish,
+      candidates: [
+        oil,
+        fish,
+        food('lardons', 15, 0, 20, category: FoodCategory.meat),
+      ],
+    );
+    expect(alts.map((a) => a.food.id), ['maquereau']);
+  });
+
   test('rôle : macro qui apporte le plus de calories', () {
     expect(macroRoleOf(chicken.macros), MacroRole.protein);
     expect(macroRoleOf(salmon.macros), MacroRole.fat);
@@ -113,5 +131,7 @@ void main() {
     expect(items.first.quantity, 160); // 150 × 31 / 29 = 160,3
     expect(items.last.foodId, 'riz');
     expect(result.unconverted, isEmpty);
+    // 160 g de dinde (≈ 214 kcal) au lieu de 150 g de poulet (≈ 235 kcal).
+    expect(result.caloriesDeltaKcal, closeTo(-20.2, 0.1));
   });
 }

@@ -17,6 +17,10 @@ class UserProfile {
   final Gender gender;
   final ActivityLevel activityLevel;
 
+  /// Grossesse ou allaitement : aucun déficit calorique n'est appliqué et
+  /// l'app conseille un suivi par un professionnel de santé.
+  final bool pregnantOrBreastfeeding;
+
   // Informations complémentaires
   final String? firstName;
   final String? lastName;
@@ -35,6 +39,7 @@ class UserProfile {
     required this.createdAt,
     required this.updatedAt,
     required this.activityLevel,
+    this.pregnantOrBreastfeeding = false,
   });
 
   // L'âge n'est pas exposé ici : il dépend de la date d'analyse, que

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:makros_core/makros_core.dart';
 import 'package:makros_models/models.dart';
 
@@ -6,6 +8,20 @@ import 'nutrition_calculator_service.dart';
 import 'nutrition_target_distribution_service.dart';
 import 'nutrition_transition_service.dart';
 import 'results/nutrition_planning_result.dart';
+
+/// Poids de référence des protéines et lipides (g/kg) : le poids réel,
+/// sauf obésité (IMC > 30) où l'on prend un poids ajusté, poids à IMC 25
+/// + 40 % de l'excédent (décision du 20 décembre 2026). Sans quoi 2 g/kg
+/// à 120 kg donneraient 240 g de protéines par jour.
+double macroReferenceWeightKg({
+  required double weightKg,
+  required double heightCm,
+}) {
+  final h = heightCm / 100;
+  if (h <= 0 || weightKg / (h * h) <= 30) return weightKg;
+  final ideal = 25 * h * h;
+  return ideal + 0.4 * (weightKg - ideal);
+}
 
 /// Orchestre le calcul énergétique, la transition éventuelle et la répartition.
 ///
@@ -60,6 +76,7 @@ class NutritionPlanningService {
         const MacroDistributionPreferences(),
     NutritionTransition? transition,
     DateTime? referenceDate,
+    double maintenanceCorrectionKcal = 0,
   }) {
     final start = civilDay(weekStart);
     if (start.weekday != DateTime.monday) {
@@ -107,20 +124,33 @@ class NutritionPlanningService {
       currentWeightKg: currentWeightKg,
       plannedDays: plannedDays,
       referenceDate: referenceDate ?? start,
+      maintenanceCorrectionKcal: maintenanceCorrectionKcal,
     );
 
     // Transition appliquée en écart (décision du 20 décembre 2026) : l'écart
     // restant à une date, (calories de transition − cible de transition),
     // s'ajoute à la cible de la semaine. La cible varie avec les séances
     // prévues : une transition ne devient pas caduque à chaque planning.
-    double caloriesAt(DateTime date) => transition == null
+    // Jamais sous le plancher de santé.
+    // Diet break d'une sèche : maintien (corrigé par la dépense mesurée),
+    // prioritaire sur la transition. Les macros gardent la répartition de
+    // la sèche : protéines identiques, le surplus va surtout aux glucides.
+    double caloriesAt(DateTime date) => goal.isDietBreakDay(date)
+        ? max(
+            calculation.minimumCaloriesKcal,
+            calculation.maintenanceCaloriesKcal,
+          )
+        : transition == null
         ? calculation.targetCaloriesKcal
-        : calculation.targetCaloriesKcal +
-              transitionService.calculateCaloriesAtDate(
-                transition: transition,
-                date: date,
-              ) -
-              transition.targetCalories;
+        : max(
+            calculation.minimumCaloriesKcal,
+            calculation.targetCaloriesKcal +
+                transitionService.calculateCaloriesAtDate(
+                  transition: transition,
+                  date: date,
+                ) -
+                transition.targetCalories,
+          );
 
     // Audit 4 : une seule estimation par séance est partagée avec le
     // distributeur. Le calculateur utilise la même formule et le même poids.
@@ -148,7 +178,10 @@ class NutritionPlanningService {
 
     final distribution = distributionService.distribute(
       weekStart: start,
-      weightKg: currentWeightKg,
+      weightKg: macroReferenceWeightKg(
+        weightKg: currentWeightKg,
+        heightCm: profile.height,
+      ),
       goal: _distributionGoal(goal.type),
       preferences: preferences,
       plannedDays: plannedDays,
@@ -171,6 +204,9 @@ class NutritionPlanningService {
       calculation: calculation,
       distribution: distribution,
       usesTransition: transition != null,
+      usesDietBreak: [
+        for (var i = 0; i < 7; i++) start.add(Duration(days: i)),
+      ].any(goal.isDietBreakDay),
     );
   }
 

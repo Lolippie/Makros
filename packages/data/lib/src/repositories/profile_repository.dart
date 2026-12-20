@@ -23,6 +23,7 @@ class ProfileRepository {
       height: row.heightCm,
       gender: row.gender,
       activityLevel: row.activityLevel,
+      pregnantOrBreastfeeding: row.pregnantOrBreastfeeding,
       firstName: row.firstName,
       lastName: row.lastName,
       createdAt: row.createdAt,
@@ -47,6 +48,7 @@ class ProfileRepository {
             heightCm: profile.height,
             gender: profile.gender,
             activityLevel: profile.activityLevel,
+            pregnantOrBreastfeeding: Value(profile.pregnantOrBreastfeeding),
             firstName: Value(profile.firstName),
             lastName: Value(profile.lastName),
             createdAt: existing?.createdAt ?? now,
@@ -151,6 +153,7 @@ class ProfileRepository {
     startDate: goal.startDate,
     endDate: Value(goal.endDate),
     calorieAdjustmentPercentage: Value(goal.calorieAdjustmentPercentage),
+    dietBreakStartDate: Value(goal.dietBreakStartDate),
     createdAt: createdAt,
     updatedAt: updatedAt,
     deletedAt: const Value(null),
@@ -171,5 +174,6 @@ class ProfileRepository {
     startDate: row.startDate,
     endDate: row.endDate,
     calorieAdjustmentPercentage: row.calorieAdjustmentPercentage,
+    dietBreakStartDate: row.dietBreakStartDate,
   );
 }

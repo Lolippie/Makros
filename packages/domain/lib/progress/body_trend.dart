@@ -71,7 +71,13 @@ BodyTrend? measurementTrend(
 ], window: window);
 
 /// Champs du profil qui entrent dans le calcul des cibles (USR-02).
-enum ProfileField { birthDate, height, gender, activityLevel }
+enum ProfileField {
+  birthDate,
+  height,
+  gender,
+  activityLevel,
+  pregnantOrBreastfeeding,
+}
 
 /// Champs modifiés entre [before] et [after] qui justifient de proposer un
 /// recalcul des cibles. Vide : rien à proposer (prénom ou nom changés,
@@ -85,4 +91,6 @@ Set<ProfileField> profileChangesAffectingTargets(
   if ((before.height - after.height).abs() > 1e-9) ProfileField.height,
   if (before.gender != after.gender) ProfileField.gender,
   if (before.activityLevel != after.activityLevel) ProfileField.activityLevel,
+  if (before.pregnantOrBreastfeeding != after.pregnantOrBreastfeeding)
+    ProfileField.pregnantOrBreastfeeding,
 };

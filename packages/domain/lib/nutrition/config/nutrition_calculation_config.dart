@@ -6,9 +6,29 @@ class NutritionCalculationConfig {
     required this.sportMetValues,
     this.defaultCutDeficitPercentage = 15,
     this.defaultBulkSurplusPercentage = 10,
-    this.maxCutDeficitPercentage = 30,
-    this.maxBulkSurplusPercentage = 30,
+    this.maxCutDeficitPercentage = 25,
+    this.maxBulkSurplusPercentage = 20,
+    this.exerciseCaloriesShare = 0.75,
+    this.minimumAdultAge = 18,
+    this.minimumCaloriesFemale = 1200,
+    this.minimumCaloriesMale = 1500,
+    this.maxMaintenanceCorrectionFraction = 0.15,
   });
+
+  /// Part de la dépense sportive estimée comptée dans les besoins (décision
+  /// du 20 décembre 2026) : les estimations par MET surestiment souvent.
+  final double exerciseCaloriesShare;
+
+  /// Les formules et cibles ne valent que pour les adultes.
+  final int minimumAdultAge;
+
+  /// Planchers caloriques absolus ; la cible ne descend jamais non plus
+  /// sous la dépense de repos.
+  final double minimumCaloriesFemale;
+  final double minimumCaloriesMale;
+
+  /// Correction maximale du maintien par la dépense mesurée (± fraction).
+  final double maxMaintenanceCorrectionFraction;
 
   /// Facteurs heuristiques de dépense habituelle HORS sport planifié.
   /// ATTENTION : les maps fournies au constructeur ne sont pas copiées.
@@ -28,6 +48,16 @@ class NutritionCalculationConfig {
   final double maxBulkSurplusPercentage;
 
   void validate() {
+    if (!(exerciseCaloriesShare > 0 && exerciseCaloriesShare <= 1)) {
+      throw ArgumentError.value(exerciseCaloriesShare, 'exerciseCaloriesShare');
+    }
+    if (!(maxMaintenanceCorrectionFraction >= 0 &&
+        maxMaintenanceCorrectionFraction < 1)) {
+      throw ArgumentError.value(
+        maxMaintenanceCorrectionFraction,
+        'maxMaintenanceCorrectionFraction',
+      );
+    }
     for (final entry in nonExerciseActivityFactors.entries) {
       if (!entry.value.isFinite || entry.value < 1) {
         throw ArgumentError.value(
@@ -100,10 +130,12 @@ const defaultNutritionCalculationConfig = NutritionCalculationConfig(
     ActivityLevel.extraActive: 1.60,
   },
   sportMetValues: {
+    // Musculation : beaucoup de repos entre les séries, la dépense réelle
+    // reste modeste (décision du 20 décembre 2026).
     SportType.gym: {
-      ActivityIntensity.low: 3.5,
-      ActivityIntensity.moderate: 5.0,
-      ActivityIntensity.high: 6.0,
+      ActivityIntensity.low: 3.0,
+      ActivityIntensity.moderate: 3.5,
+      ActivityIntensity.high: 5.0,
     },
     SportType.running: {
       ActivityIntensity.low: 6.0,

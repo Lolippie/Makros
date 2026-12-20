@@ -6,6 +6,10 @@ import 'package:makros_models/models.dart';
 /// 20 décembre 2026) : même rôle (macro principale), valeurs pour 100 g
 /// proches, même catégorie en priorité.
 
+/// Écart maximal des macros pour 100 (en kcal) entre un aliment et son
+/// remplaçant.
+const maxAlternativeDistanceKcal = 150.0;
+
 /// Macro qui apporte le plus de calories à un aliment.
 enum MacroRole { protein, carbohydrates, fat }
 
@@ -60,10 +64,20 @@ List<FoodAlternative> foodAlternatives({
     final dp = 4 * (food.macros.protein - macrosPer100.protein);
     final dc = 4 * (food.macros.carbohydrates - macrosPer100.carbohydrates);
     final df = 9 * (food.macros.fat - macrosPer100.fat);
+    final distance = sqrt(dp * dp + dc * dc + df * df);
+    // Garde-fous (décision du 20 décembre 2026) : catégorie différente
+    // exclue quand les deux sont connues ; écart trop grand exclu (un saumon
+    // et une huile ont le même rôle « lipides »).
+    if (category != null &&
+        food.foodCategory != null &&
+        food.foodCategory != category) {
+      continue;
+    }
+    if (distance > maxAlternativeDistanceKcal) continue;
     result.add(
       FoodAlternative(
         food: food,
-        distance: sqrt(dp * dp + dc * dc + df * df),
+        distance: distance,
         sameCategory: category != null && food.foodCategory == category,
       ),
     );
@@ -144,6 +158,7 @@ class PlannedMealReplacement {
   const PlannedMealReplacement({
     required this.changed,
     required this.unconverted,
+    this.caloriesDeltaKcal = 0,
   });
 
   /// Repas prévus modifiés, à enregistrer.
@@ -151,6 +166,10 @@ class PlannedMealReplacement {
 
   /// Repas où l'aliment garde sa place : portions de taille inconnue.
   final List<PlannedMeal> unconverted;
+
+  /// Écart de calories des repas modifiés (remplaçant − original) : la
+  /// macro principale est conservée, pas forcément les calories.
+  final double caloriesDeltaKcal;
 }
 
 /// Remplace [originalFoodId] par [replacement] dans les aliments libres des
@@ -164,6 +183,7 @@ PlannedMealReplacement replaceInPlannedMeals(
   required DateTime now,
 }) {
   final changed = <PlannedMeal>[];
+  var delta = 0.0;
   final unconverted = <PlannedMeal>[];
   for (final plan in plans) {
     if (plan.isEaten || !plan.items.any((i) => i.foodId == originalFoodId)) {
@@ -189,18 +209,18 @@ PlannedMealReplacement replaceInPlannedMeals(
         items.add(item);
         continue;
       }
-      items.add(
-        MealItem(
-          id: newId(),
-          foodId: replacement.id,
-          foodName: replacement.name,
-          nutritionBasis: replacement.nutritionBasis,
-          macrosPer100: replacement.macros,
-          quantity: max(1, amount.roundToDouble()),
-          unit: replacement.nutritionBasis.unit,
-          servingSize: replacement.servingSize,
-        ),
+      final swapped = MealItem(
+        id: newId(),
+        foodId: replacement.id,
+        foodName: replacement.name,
+        nutritionBasis: replacement.nutritionBasis,
+        macrosPer100: replacement.macros,
+        quantity: max(1, amount.roundToDouble()),
+        unit: replacement.nutritionBasis.unit,
+        servingSize: replacement.servingSize,
       );
+      delta += swapped.macros.calories - item.macros.calories;
+      items.add(swapped);
     }
     if (skipped) unconverted.add(plan);
     if (items.any((i) => i.foodId == replacement.id)) {
@@ -220,5 +240,9 @@ PlannedMealReplacement replaceInPlannedMeals(
       );
     }
   }
-  return PlannedMealReplacement(changed: changed, unconverted: unconverted);
+  return PlannedMealReplacement(
+    changed: changed,
+    unconverted: unconverted,
+    caloriesDeltaKcal: delta,
+  );
 }

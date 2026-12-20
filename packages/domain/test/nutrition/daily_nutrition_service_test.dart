@@ -263,7 +263,7 @@ void main() {
     test('rejects calories below the tolerance range', () {
       final result = calculateConsumption(
         const Macros(
-          calories: 1800,
+          calories: 1700,
           protein: 130,
           carbohydrates: 250,
           fat: 60,
@@ -277,7 +277,7 @@ void main() {
     test('rejects calories above the tolerance range', () {
       final result = calculateConsumption(
         const Macros(
-          calories: 2200,
+          calories: 2300,
           protein: 130,
           carbohydrates: 250,
           fat: 60,
@@ -956,7 +956,7 @@ void main() {
         meals: [
           createMealWithMacros(
             macrosPer100g: const Macros(
-              calories: 2200,
+              calories: 2300,
               protein: 130,
               carbohydrates: 250,
               fat: 60,
@@ -1102,7 +1102,7 @@ void main() {
         meals: [
           createMealWithMacros(
             macrosPer100g: const Macros(
-              calories: 2200,
+              calories: 2300,
               protein: 130,
               carbohydrates: 250,
               fat: 60,
