@@ -17,6 +17,11 @@ class NutritionTransition {
   final int stepDurationDays;
 
   final DateTime startDate;
+
+  /// Statut enregistré, indicatif : le statut effectif est recalculé à
+  /// partir des dates (voir le service des transitions). Gardé pour la
+  /// cohérence avec [completedAt] et [cancelledAt], et lisible dans l'export
+  /// RGPD (U16, décision du 20 décembre 2026).
   final NutritionTransitionStatus status;
 
   /// Date réelle de fin, si la transition est terminée.

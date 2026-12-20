@@ -38,8 +38,12 @@ class QuickAddService {
   /// Période des aliments récents.
   static const recentDays = 30;
 
-  Future<QuickAddSuggestions> suggestions(String userId) async {
-    final today = clock();
+  /// [today] : jour civil local de l'utilisateur (l'horloge est en UTC : entre
+  /// minuit et 1 h ou 2 h, en France, elle donnerait encore la veille).
+  Future<QuickAddSuggestions> suggestions(
+    String userId, {
+    required DateTime today,
+  }) async {
     final journal = await meals.mealsBetween(
       userId,
       today.subtract(const Duration(days: recentDays - 1)),

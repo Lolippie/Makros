@@ -182,6 +182,14 @@ class OpenRouterOAuth {
     return (verifier: verifier, challenge: challengeOf(verifier));
   }
 
+  /// Valeur `state` aléatoire (16 octets) : à garder avec le vérificateur
+  /// et à comparer à celle reçue au retour, qui doit être identique
+  /// (protection contre une connexion forcée par un tiers).
+  static String createState([Random? random]) {
+    final rng = random ?? Random.secure();
+    return _base64Url([for (var i = 0; i < 16; i++) rng.nextInt(256)]);
+  }
+
   /// base64url(SHA-256(verifier)), sans remplissage.
   static String challengeOf(String verifier) =>
       _base64Url(sha256.convert(ascii.encode(verifier)).bytes);

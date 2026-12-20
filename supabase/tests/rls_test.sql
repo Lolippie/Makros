@@ -131,6 +131,23 @@ begin
 end;
 $$;
 
+-- Enfant rattaché au parent d'un autre compte : refusé (clé composite).
+do $$
+begin
+  begin
+    insert into public.planned_meal_items
+      (id, user_id, planned_meal_id, position, food_id, food_name,
+       nutrition_basis, calories, protein, carbohydrates, fat, quantity, unit,
+       created_at, updated_at)
+    values ('pi-intrus', '22222222-2222-2222-2222-222222222222', 'p1', 0,
+      'rice', 'Riz', 'per100g', 130, 2.7, 28, 0.3, 100, 'gram', now(), now());
+    raise exception 'Clé étrangère : enfant rattaché au repas d''un autre';
+  exception when foreign_key_violation then
+    null; -- attendu
+  end;
+end;
+$$;
+
 -- Garde-manger : isolation et quantité positive.
 select set_config('request.jwt.claim.sub',
   '11111111-1111-1111-1111-111111111111', false);
@@ -203,6 +220,21 @@ begin
     values ('si2', '11111111-1111-1111-1111-111111111111', 'l1', 1, 'Riz',
       'per100g', 500, 'toBuy', now(), now());
     raise exception 'Contrainte : quantité sans unité acceptée';
+  exception when check_violation then
+    null; -- attendu
+  end;
+end;
+$$;
+
+do $$
+begin
+  begin
+    insert into public.shopping_items
+      (id, user_id, shopping_list_id, position, food_id, name,
+       nutrition_basis, calories, status, created_at, updated_at)
+    values ('si3', '11111111-1111-1111-1111-111111111111', 'l1', 2, 'rice',
+      'Riz', 'per100g', 130, 'toBuy', now(), now());
+    raise exception 'Contrainte : aliment sans protéines accepté';
   exception when check_violation then
     null; -- attendu
   end;

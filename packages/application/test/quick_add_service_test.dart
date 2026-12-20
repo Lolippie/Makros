@@ -85,8 +85,13 @@ void main() {
       await favs.addRecipe(user, 'r1');
       await favs.addRecipe(user, 'supprimee');
 
-      final s = await service.suggestions(user);
-      expect([for (final r in s.recents) r.foodId], ['rice']);
+      // Repas du jour local, alors que l'horloge UTC est encore à la veille.
+      await meals.saveMeal(meal(DateTime.utc(2026, 12, 21), brown, 100));
+      final s = await service.suggestions(
+        user,
+        today: DateTime.utc(2026, 12, 21),
+      );
+      expect([for (final r in s.recents) r.foodId], ['brown', 'rice']);
       expect(s.favoriteRecipes.single.name, 'Riz cantonais');
     },
   );
