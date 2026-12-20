@@ -55,7 +55,7 @@ Pour les releases, ajouter dans GitHub (*Settings → Secrets and variables → 
 | `SUPABASE_URL` | URL du projet |
 | `SUPABASE_ANON_KEY` | Clé anon / publishable |
 
-Variables (onglet *Variables*, non secrètes) : `GOOGLE_WEB_CLIENT_ID`, et `PRIVACY_POLICY_URL`, l'adresse de la page de la politique de confidentialité, montrée avant l'inscription.
+Variables (onglet *Variables*, non secrètes) : `GOOGLE_WEB_CLIENT_ID` ; `PRIVACY_POLICY_URL`, l'adresse de la page de la politique de confidentialité, montrée avant l'inscription ; `EMAIL_SIGN_IN` (`true` ou `false`, absente = `false`), qui affiche la connexion par e-mail. Ne la passer à `true` qu'une fois le SMTP personnalisé branché, et activer en même temps le fournisseur *Email* dans *Authentication → Providers* (le serveur reste la vraie barrière).
 
 Le workflow `release.yml` les transmet aux builds Android et Web.
 

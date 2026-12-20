@@ -8,10 +8,12 @@ Légende : **🔴 avant tout partage**, **🟠 avant la première release**, **�
 
 - [ ] 🔴 **SMTP personnalisé dans Supabase.** L'envoi intégré est limité à quelques e-mails par heure (confirmation d'inscription, mot de passe oublié). Créer un compte gratuit Brevo ou Resend, puis le brancher dans *Supabase → Authentication → Emails → SMTP Settings*. Ensuite, remonter la limite dans *Authentication → Rate Limits*.
   - En cours (20 décembre 2026) : domaine `makros.eu.org` demandé (requête nic.eu.org `20261220231408-arf-49810`, validation manuelle, plusieurs semaines), DNS chez Hurricane Electric (`ns2` à `ns5.he.net`). Après validation : *Check Delegation* chez HE, puis Brevo ou Resend (SPF, DKIM, DMARC). Pack étudiant GitHub demandé en parallèle (`.me` gratuit 1 an).
+  - Une fois le SMTP branché : variable GitHub `EMAIL_SIGN_IN` = `true` (interrupteur `emailSignInEnabled`, éteint par défaut) et fournisseur *Email* activé dans *Authentication → Providers*.
 - [ ] 🔴 **Google en production.** *Google Auth Platform → Audience → Publier l'application*. Jusque-là, seuls les « utilisateurs de test » peuvent se connecter avec Google. Google demandera l'URL de la politique de confidentialité.
 - [ ] 🟠 **Client OAuth Android « release ».** Après la création de la clé de signature release (voir plus bas), créer un second client Android (package `io.github.lolippie.makros`, SHA-1 de la clé release) et ajouter son ID au champ *Client IDs* de Supabase. Sans lui, la connexion Google échoue sur l'APK publié.
 - [ ] 🟢 Supabase *Authentication → Policies* : longueur minimale de mot de passe à 10, exiger lettres et chiffres.
 - [ ] 🟢 Supabase *Authentication → Attack Protection* : activer la protection contre les mots de passe divulgués (si l'offre la propose) et vérifier que la confirmation par e-mail est exigée (*Providers → Email*).
+- [ ] 🟠 **En attendant le SMTP** : désactiver le fournisseur *Email* dans *Authentication → Providers* (ou au moins *Allow new users to sign up*), pour que personne ne s'inscrive par e-mail sans recevoir la confirmation. Google reste disponible.
 
 ## Schéma Supabase
 
@@ -30,7 +32,7 @@ Légende : **🔴 avant tout partage**, **🟠 avant la première release**, **�
 - [x] 🟠 **Appliquer `supabase/migrations/20261231000000_user_consents.sql`** (accords datés et versionnés, schéma v13). À faire avant de synchroniser depuis la nouvelle version de l'app.
 - [x] 🟠 **Appliquer `supabase/migrations/20270101000000_privacy_consent.sql`** (accord sur la politique de confidentialité) (fait le 20 décembre 2026 ; contrainte seule, non vérifiable depuis l'extérieur).
 - [x] 🟠 **Appliquer `supabase/migrations/20270102000000_secondary_nutrients.sql`** (sucres, graisses saturées et sel figés dans les ingrédients, schéma v14) (fait le 20 décembre 2026, colonnes vérifiées depuis l'extérieur).
-- [ ] 🟢 **Appliquer `supabase/migrations/20270103000000_trigger_search_path.sql`** (chemin de recherche figé pour la fonction du trigger de synchro). Sans effet sur l'app.
+- [x] 🟢 **Appliquer `supabase/migrations/20270103000000_trigger_search_path.sql`** (chemin de recherche figé pour la fonction du trigger de synchro) (fait le 20 décembre 2026 ; non vérifiable depuis l'extérieur).
 
 ## Mise en production
 
