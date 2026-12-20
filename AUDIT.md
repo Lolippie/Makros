@@ -605,10 +605,10 @@ Tests : domain 460, application 10.
 Back seul. Décisions du 20 décembre 2026 :
 
 - **Copie de semaine (NUT-05)** : planning sportif seulement (journées et séances, au même jour de la semaine, nouveaux identifiants). Les cibles ne sont pas copiées : elles sont à recalculer par la planification.
-- **Destination** : une semaine pas encore commencée (les cibles d'aujourd'hui et des jours passés sont figées). Une semaine déjà planifiée est refusée (`WeekNotEmptyException`), sauf remplacement explicite (`replace: true`).
+- **Destination** : la semaine en cours ou une semaine à venir ; seuls les jours après aujourd'hui sont copiés (les cibles d'aujourd'hui et des jours passés sont figées, ces journées restent intactes). Des journées déjà planifiées après aujourd'hui sont refusées (`WeekNotEmptyException`), sauf remplacement explicite (`replace: true`).
 - **Correctif** : l'unicité `(semaine, date)` des journées compte aussi les lignes supprimées (synchronisation). `WeekPlanRepository.saveWeekPlan` réutilise désormais la ligne stockée à la même date (et une semaine supprimée au même lundi) au lieu d'échouer.
 - **Projection (NUT-07)** : à partir de la tendance mesurée des pesées (`WeightProgressService`), jamais du déficit théorique. Date estimée avec une fourchette (±30 % sur la vitesse) ; statuts : pas de cible, données insuffisantes, atteint, en route, trop loin (plus de 2 ans), stable, mauvais sens. Un rythme de perte au-delà de 1 % du poids par semaine est signalé.
 
 Reste : écrans.
 
-Tests : domain 465, data 128, application 15.
+Tests : domain 465, data 128, application 16.

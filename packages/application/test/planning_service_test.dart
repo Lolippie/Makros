@@ -87,6 +87,76 @@ void main() {
     );
   });
 
+  test('semaine en cours : seuls les jours après aujourd\'hui', () async {
+    final wednesday = DateTime.utc(2026, 12, 23);
+    PlannedActiveDay at(String id, String weekId, DateTime date, String s) =>
+        PlannedActiveDay(
+          id: id,
+          weekPlanId: weekId,
+          date: date,
+          sessions: [
+            PlannedSession(
+              id: '$id-s',
+              sportType: SportType.gym,
+              intensity: ActivityIntensity.high,
+              durationMinutes: 60,
+              name: s,
+            ),
+          ],
+        );
+    // Source : mardi 15 (→ mardi 22, passé) et vendredi 18 (→ vendredi 25).
+    await weeks.saveWeekPlan(
+      WeekPlan(
+        id: 'w1',
+        userId: user,
+        weekStart: monday,
+        days: [
+          at('a', 'w1', DateTime.utc(2026, 12, 15), 'Haut'),
+          at('b', 'w1', DateTime.utc(2026, 12, 18), 'Bas'),
+        ],
+        createdAt: today,
+        updatedAt: today,
+      ),
+    );
+    // Destination : mardi 22 (passé, gardé) et samedi 26 (à venir).
+    await weeks.saveWeekPlan(
+      WeekPlan(
+        id: 'w2',
+        userId: user,
+        weekStart: nextMonday,
+        days: [
+          at('p', 'w2', DateTime.utc(2026, 12, 22), 'Fait'),
+          at('q', 'w2', DateTime.utc(2026, 12, 26), 'Prévu'),
+        ],
+        createdAt: today,
+        updatedAt: today,
+      ),
+    );
+    await expectLater(
+      service.copyWeek(
+        user,
+        fromWeek: monday,
+        toWeek: wednesday,
+        today: wednesday,
+      ),
+      throwsA(isA<WeekNotEmptyException>()),
+    );
+    final result = await service.copyWeek(
+      user,
+      fromWeek: monday,
+      toWeek: wednesday,
+      today: wednesday,
+      replace: true,
+    );
+    expect(result.days.map((d) => d.date), [
+      DateTime.utc(2026, 12, 22),
+      DateTime.utc(2026, 12, 25),
+    ]);
+    expect(result.days.first.id, 'p');
+    expect(result.days.first.sessions.single.name, 'Fait');
+    expect(result.days.last.sessions.single.name, 'Bas');
+  });
+
   test('destination occupée : refus, sauf remplacement explicite', () async {
     await weeks.saveWeekPlan(plan('w2', nextMonday, 'Natation'));
     await expectLater(
