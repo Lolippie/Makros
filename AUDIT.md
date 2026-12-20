@@ -125,7 +125,7 @@ Remarque : « Fait » signifie que la logique métier existe. Aucune fonctionnal
 |---|---|---|---|
 | SHOP-01 / 02 | Liste, statuts | Fait côté back (section 17) | `shopping/*.dart`, `ShoppingRepository` |
 | SHOP-03 / 05 | Enseignes, SIREN | Remplacé par un magasin en libellé libre (enum et SIREN retirés le 20 décembre 2026) | `ShoppingItem.store` |
-| SHOP-04 / 06 | Génération depuis repas, alternatives | Génération faite (section 17) ; alternatives absentes | `shopping_needs.dart`, `ShoppingService` |
+| SHOP-04 / 06 | Génération depuis repas, alternatives | Back fait (sections 17 et 25) | `shopping_needs.dart`, `food_alternatives.dart`, `ShoppingService`, `ShoppingAlternativesService` |
 
 ### Transverse
 
@@ -544,7 +544,7 @@ Back seul. Décisions du 20 décembre 2026 :
 - Articles libres (sans aliment) possibles ; les articles reliés gardent une copie figée des valeurs, pour ranger depuis n'importe quel appareil.
 - Tables `shopping_lists` et `shopping_items` synchronisées (schéma v7, migration `20261224000000_shopping_lists.sql`), export RGPD compris. Progression des courses calculée hors articles annulés.
 
-Reste : écrans ; alternatives (SHOP-06).
+Reste : écrans (alternatives : section 25).
 
 Tests : domain 450, data 118, application 5.
 
@@ -640,3 +640,16 @@ Back seul (GOAL-05). Décisions du 20 décembre 2026 :
 Reste : écrans.
 
 Tests : domain 468, data 128, application 22.
+
+## 25. Alternatives de courses (branche `feat/shopping-alternatives`)
+
+Back seul (SHOP-06). Décisions du 20 décembre 2026 :
+
+- **Sources** : d'abord les aliments déjà connus (favoris, garde-manger, journal des 60 derniers jours, aliments enregistrés dont le nom partage un mot avec l'article), puis Open Food Facts à la demande (`searchOnline`, le produit choisi est lu par `lookupBarcode`).
+- **Critère** : même rôle (macro qui apporte le plus de calories : protéines, glucides ou lipides) et même base (100 g ou 100 ml) ; même catégorie d'abord, puis valeurs pour 100 les plus proches (écart en kcal). Un remplaçant d'un autre rôle est refusé, même choisi en ligne.
+- **Effet** : l'article passe au remplaçant, « à acheter », quantité équivalente pour la macro principale (arrondie au-dessus à 5 g ou 5 ml). Les aliments libres des repas prévus non mangés de la période de la liste passent aussi au remplaçant (quantité arrondie au gramme). Les recettes ne changent pas : les repas prévus qui en dépendent sont signalés. Portions de taille inconnue : aliment laissé et signalé.
+- Aucune table ni migration.
+
+Reste : écrans ; catégories Open Food Facts non importées (`Food.foodCategory` rarement rempli, le tri se fait alors sur les macros).
+
+Tests : domain 472, data 128, application 24.

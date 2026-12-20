@@ -19,7 +19,7 @@
 ## Repas
 
 - [ ] **Semaine de repas par l'IA** : écrans de génération, coffre sécurisé pour la clé, information RGPD avant le premier appel (voir `docs/taches-importantes`). (§ 16)
-- [ ] **Courses** : génération de la liste, cases cochées, rangement dans le garde-manger. (§ 17)
+- [ ] **Courses** : génération de la liste, cases cochées, rangement dans le garde-manger ; article indisponible → alternatives (`ShoppingAlternativesService`), recherche en ligne à la demande, et afficher les repas prévus modifiés ou laissés tels quels (recettes, portions inconnues). (§ 17, 25)
 - [ ] **Favoris et saisie rapide** : suggestions, recherche, réutilisation d'un repas. (§ 18)
 - [ ] **Repas prévus, garde-manger, recettes faisables.** (§ 13 à 15)
 
