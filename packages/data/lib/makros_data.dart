@@ -3,6 +3,10 @@
 library;
 
 export 'src/database/converters.dart' show formatCivilDay;
+export 'src/ai/gemini_client.dart';
+export 'src/ai/meal_ai_client.dart'
+    show MealAiClient, AiFailure, AiProviderException, aiRequestTimeout;
+export 'src/ai/openrouter_client.dart';
 export 'src/database/makros_database.dart';
 export 'src/open_food_facts/off_product.dart';
 export 'src/open_food_facts/open_food_facts_client.dart';
