@@ -20,7 +20,8 @@ Légende : **🔴 avant tout partage**, **🟠 avant la première release**, **�
 - [x] 🟠 **Appliquer `supabase/migrations/20261223000000_meal_preferences.sql`** (fait le 20 décembre 2026, table vérifiée depuis l'extérieur).
 - [x] 🟠 **Appliquer `supabase/migrations/20261224000000_shopping_lists.sql`** (fait le 20 décembre 2026, tables vérifiées depuis l'extérieur).
 - [x] 🟠 **Appliquer `supabase/migrations/20261225000000_favorites.sql`** (fait le 20 décembre 2026, tables vérifiées depuis l'extérieur).
-- [ ] 🔴 **Appliquer `supabase/migrations/20261226000000_child_owner_consistency.sql`** après la fusion de la PR de relecture. Elle durcit le cloisonnement entre comptes ; si elle échoue, me prévenir (une ligne enfant aurait un autre propriétaire que son parent).
+- [x] 🔴 **Appliquer `supabase/migrations/20261226000000_child_owner_consistency.sql`** (fait le 20 décembre 2026, appliquée sans erreur).
+- [ ] 🟠 **Appliquer `supabase/migrations/20261227000000_body_measurements.sql`** après la fusion de la PR corps et profil, **avant** d'installer une version de l'app qui l'inclut : la colonne `percentage` de la masse musculaire devient `value`.
 
 ## Mise en production
 

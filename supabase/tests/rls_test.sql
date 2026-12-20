@@ -274,6 +274,42 @@ begin
 end;
 $$;
 
+-- Corps : masse musculaire bornée selon l'unité, mensurations isolées.
+select set_config('request.jwt.claim.sub',
+  '11111111-1111-1111-1111-111111111111', false);
+insert into public.muscle_mass_entries
+  (id, user_id, value, unit, measured_at, created_at, updated_at)
+values ('mm1', '11111111-1111-1111-1111-111111111111', 32.5, 'kilogram',
+  now(), now(), now());
+insert into public.body_measurements
+  (id, user_id, type, centimeters, measured_at, created_at, updated_at)
+values ('bm1', '11111111-1111-1111-1111-111111111111', 'waist', 80, now(),
+  now(), now());
+
+do $$
+begin
+  begin
+    insert into public.muscle_mass_entries
+      (id, user_id, value, unit, measured_at, created_at, updated_at)
+    values ('mm2', '11111111-1111-1111-1111-111111111111', 120, 'percent',
+      now(), now(), now());
+    raise exception 'Contrainte : 120 %% de masse musculaire accepté';
+  exception when check_violation then
+    null; -- attendu
+  end;
+end;
+$$;
+
+select set_config('request.jwt.claim.sub',
+  '22222222-2222-2222-2222-222222222222', false);
+do $$
+begin
+  if (select count(*) from public.body_measurements) <> 0 then
+    raise exception 'RLS : mensurations d''un autre utilisateur visibles';
+  end if;
+end;
+$$;
+
 -- Suppression du compte (F12).
 -- Utilisateur 2 : une pesée, qui doit survivre à la suppression du compte 1.
 insert into public.weight_entries
@@ -328,6 +364,8 @@ begin
      or exists (select 1 from public.planned_meals
                 where user_id = '11111111-1111-1111-1111-111111111111')
      or exists (select 1 from public.pantry_items
+                where user_id = '11111111-1111-1111-1111-111111111111')
+     or exists (select 1 from public.body_measurements
                 where user_id = '11111111-1111-1111-1111-111111111111')
      or exists (select 1 from public.favorite_foods
                 where user_id = '11111111-1111-1111-1111-111111111111')

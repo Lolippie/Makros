@@ -4,7 +4,7 @@ import 'package:makros_models/models.dart';
 import '../database/makros_database.dart';
 import 'repository_support.dart';
 
-/// Pesées et mesures de masse grasse. Les valeurs ne sont pas filtrées ici :
+/// Pesées, masse grasse, masse musculaire et mensurations. Les valeurs ne sont pas filtrées ici :
 /// les bornes plausibles et les doublons relèvent des services de progression.
 class MeasurementRepository {
   MeasurementRepository(this._db, {Clock clock = systemClock}) : _clock = clock;
@@ -127,6 +127,139 @@ class MeasurementRepository {
         deletedAt: Constant(now),
         updatedAt: Constant(now),
         version: _db.bodyFatEntries.version + const Constant(1),
+      ),
+    );
+  }
+
+  /// Masse musculaire (BODY-03) : valeur et unité telles que saisies.
+  Future<void> saveMuscleMass(MuscleMassHistory entry) =>
+      _db.transaction(() async {
+        final now = _clock();
+        final existing = await (_db.select(
+          _db.muscleMassEntries,
+        )..where((m) => m.id.equals(entry.id))).getSingleOrNull();
+        if (existing != null && existing.userId != entry.userId) {
+          throw ArgumentError('Mesure ${entry.id} d’un autre profil.');
+        }
+        await _db
+            .into(_db.muscleMassEntries)
+            .insertOnConflictUpdate(
+              MuscleMassEntriesCompanion.insert(
+                id: entry.id,
+                userId: entry.userId,
+                value: entry.value,
+                unit: Value(entry.unit),
+                measuredAt: entry.measuredAt.toUtc(),
+                measurementMethod: Value(entry.measurementMethod),
+                notes: Value(entry.notes),
+                createdAt: existing?.createdAt ?? now,
+                updatedAt: now,
+                deletedAt: const Value(null),
+                version: Value((existing?.version ?? 0) + 1),
+              ),
+            );
+      });
+
+  Future<List<MuscleMassHistory>> muscleMass(
+    String userId, {
+    DateTime? since,
+  }) async {
+    final query = _db.select(_db.muscleMassEntries)
+      ..where((m) => m.userId.equals(userId) & m.deletedAt.isNull())
+      ..orderBy([(m) => OrderingTerm(expression: m.measuredAt)]);
+    if (since != null) {
+      query.where((m) => m.measuredAt.isBiggerOrEqualValue(since.toUtc()));
+    }
+    return [
+      for (final row in await query.get())
+        MuscleMassHistory(
+          id: row.id,
+          userId: row.userId,
+          value: row.value,
+          unit: row.unit,
+          measuredAt: row.measuredAt,
+          measurementMethod: row.measurementMethod,
+          notes: row.notes,
+        ),
+    ];
+  }
+
+  Future<void> deleteMuscleMass(String id) async {
+    final now = _clock();
+    await (_db.update(
+      _db.muscleMassEntries,
+    )..where((m) => m.id.equals(id) & m.deletedAt.isNull())).write(
+      MuscleMassEntriesCompanion.custom(
+        deletedAt: Constant(now),
+        updatedAt: Constant(now),
+        version: _db.muscleMassEntries.version + const Constant(1),
+      ),
+    );
+  }
+
+  /// Mensurations (BODY-08).
+  Future<void> saveBodyMeasurement(BodyMeasurement entry) =>
+      _db.transaction(() async {
+        final now = _clock();
+        final existing = await (_db.select(
+          _db.bodyMeasurements,
+        )..where((b) => b.id.equals(entry.id))).getSingleOrNull();
+        if (existing != null && existing.userId != entry.userId) {
+          throw ArgumentError('Mesure ${entry.id} d’un autre profil.');
+        }
+        await _db
+            .into(_db.bodyMeasurements)
+            .insertOnConflictUpdate(
+              BodyMeasurementsCompanion.insert(
+                id: entry.id,
+                userId: entry.userId,
+                type: entry.type,
+                centimeters: entry.centimeters,
+                measuredAt: entry.measuredAt.toUtc(),
+                notes: Value(entry.notes),
+                createdAt: existing?.createdAt ?? now,
+                updatedAt: now,
+                deletedAt: const Value(null),
+                version: Value((existing?.version ?? 0) + 1),
+              ),
+            );
+      });
+
+  /// Mensurations, ordre chronologique ; [type] pour un seul tour.
+  Future<List<BodyMeasurement>> bodyMeasurements(
+    String userId, {
+    BodyMeasurementType? type,
+    DateTime? since,
+  }) async {
+    final query = _db.select(_db.bodyMeasurements)
+      ..where((b) => b.userId.equals(userId) & b.deletedAt.isNull())
+      ..orderBy([(b) => OrderingTerm(expression: b.measuredAt)]);
+    if (type != null) query.where((b) => b.type.equalsValue(type));
+    if (since != null) {
+      query.where((b) => b.measuredAt.isBiggerOrEqualValue(since.toUtc()));
+    }
+    return [
+      for (final row in await query.get())
+        BodyMeasurement(
+          id: row.id,
+          userId: row.userId,
+          type: row.type,
+          centimeters: row.centimeters,
+          measuredAt: row.measuredAt,
+          notes: row.notes,
+        ),
+    ];
+  }
+
+  Future<void> deleteBodyMeasurement(String id) async {
+    final now = _clock();
+    await (_db.update(
+      _db.bodyMeasurements,
+    )..where((b) => b.id.equals(id) & b.deletedAt.isNull())).write(
+      BodyMeasurementsCompanion.custom(
+        deletedAt: Constant(now),
+        updatedAt: Constant(now),
+        version: _db.bodyMeasurements.version + const Constant(1),
       ),
     );
   }

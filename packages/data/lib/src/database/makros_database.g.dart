@@ -3882,17 +3882,25 @@ class $MuscleMassEntriesTable extends MuscleMassEntries
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _percentageMeta = const VerificationMeta(
-    'percentage',
-  );
+  static const VerificationMeta _valueMeta = const VerificationMeta('value');
   @override
-  late final GeneratedColumn<double> percentage = GeneratedColumn<double>(
-    'percentage',
+  late final GeneratedColumn<double> value = GeneratedColumn<double>(
+    'value',
     aliasedName,
     false,
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
+  @override
+  late final GeneratedColumnWithTypeConverter<MuscleMassUnit, String> unit =
+      GeneratedColumn<String>(
+        'unit',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('percent'),
+      ).withConverter<MuscleMassUnit>($MuscleMassEntriesTable.$converterunit);
   static const VerificationMeta _measuredAtMeta = const VerificationMeta(
     'measuredAt',
   );
@@ -3933,7 +3941,8 @@ class $MuscleMassEntriesTable extends MuscleMassEntries
     version,
     id,
     userId,
-    percentage,
+    value,
+    unit,
     measuredAt,
     measurementMethod,
     notes,
@@ -3991,13 +4000,13 @@ class $MuscleMassEntriesTable extends MuscleMassEntries
     } else if (isInserting) {
       context.missing(_userIdMeta);
     }
-    if (data.containsKey('percentage')) {
+    if (data.containsKey('value')) {
       context.handle(
-        _percentageMeta,
-        percentage.isAcceptableOrUnknown(data['percentage']!, _percentageMeta),
+        _valueMeta,
+        value.isAcceptableOrUnknown(data['value']!, _valueMeta),
       );
     } else if (isInserting) {
-      context.missing(_percentageMeta);
+      context.missing(_valueMeta);
     }
     if (data.containsKey('measured_at')) {
       context.handle(
@@ -4055,10 +4064,16 @@ class $MuscleMassEntriesTable extends MuscleMassEntries
         DriftSqlType.string,
         data['${effectivePrefix}user_id'],
       )!,
-      percentage: attachedDatabase.typeMapping.read(
+      value: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
-        data['${effectivePrefix}percentage'],
+        data['${effectivePrefix}value'],
       )!,
+      unit: $MuscleMassEntriesTable.$converterunit.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}unit'],
+        )!,
+      ),
       measuredAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}measured_at'],
@@ -4078,6 +4093,9 @@ class $MuscleMassEntriesTable extends MuscleMassEntries
   $MuscleMassEntriesTable createAlias(String alias) {
     return $MuscleMassEntriesTable(attachedDatabase, alias);
   }
+
+  static JsonTypeConverter2<MuscleMassUnit, String, String> $converterunit =
+      const EnumNameConverter<MuscleMassUnit>(MuscleMassUnit.values);
 }
 
 class MuscleMassEntryRow extends DataClass
@@ -4088,7 +4106,8 @@ class MuscleMassEntryRow extends DataClass
   final int version;
   final String id;
   final String userId;
-  final double percentage;
+  final double value;
+  final MuscleMassUnit unit;
   final DateTime measuredAt;
   final String? measurementMethod;
   final String? notes;
@@ -4099,7 +4118,8 @@ class MuscleMassEntryRow extends DataClass
     required this.version,
     required this.id,
     required this.userId,
-    required this.percentage,
+    required this.value,
+    required this.unit,
     required this.measuredAt,
     this.measurementMethod,
     this.notes,
@@ -4115,7 +4135,12 @@ class MuscleMassEntryRow extends DataClass
     map['version'] = Variable<int>(version);
     map['id'] = Variable<String>(id);
     map['user_id'] = Variable<String>(userId);
-    map['percentage'] = Variable<double>(percentage);
+    map['value'] = Variable<double>(value);
+    {
+      map['unit'] = Variable<String>(
+        $MuscleMassEntriesTable.$converterunit.toSql(unit),
+      );
+    }
     map['measured_at'] = Variable<DateTime>(measuredAt);
     if (!nullToAbsent || measurementMethod != null) {
       map['measurement_method'] = Variable<String>(measurementMethod);
@@ -4136,7 +4161,8 @@ class MuscleMassEntryRow extends DataClass
       version: Value(version),
       id: Value(id),
       userId: Value(userId),
-      percentage: Value(percentage),
+      value: Value(value),
+      unit: Value(unit),
       measuredAt: Value(measuredAt),
       measurementMethod: measurementMethod == null && nullToAbsent
           ? const Value.absent()
@@ -4159,7 +4185,10 @@ class MuscleMassEntryRow extends DataClass
       version: serializer.fromJson<int>(json['version']),
       id: serializer.fromJson<String>(json['id']),
       userId: serializer.fromJson<String>(json['userId']),
-      percentage: serializer.fromJson<double>(json['percentage']),
+      value: serializer.fromJson<double>(json['value']),
+      unit: $MuscleMassEntriesTable.$converterunit.fromJson(
+        serializer.fromJson<String>(json['unit']),
+      ),
       measuredAt: serializer.fromJson<DateTime>(json['measuredAt']),
       measurementMethod: serializer.fromJson<String?>(
         json['measurementMethod'],
@@ -4177,7 +4206,10 @@ class MuscleMassEntryRow extends DataClass
       'version': serializer.toJson<int>(version),
       'id': serializer.toJson<String>(id),
       'userId': serializer.toJson<String>(userId),
-      'percentage': serializer.toJson<double>(percentage),
+      'value': serializer.toJson<double>(value),
+      'unit': serializer.toJson<String>(
+        $MuscleMassEntriesTable.$converterunit.toJson(unit),
+      ),
       'measuredAt': serializer.toJson<DateTime>(measuredAt),
       'measurementMethod': serializer.toJson<String?>(measurementMethod),
       'notes': serializer.toJson<String?>(notes),
@@ -4191,7 +4223,8 @@ class MuscleMassEntryRow extends DataClass
     int? version,
     String? id,
     String? userId,
-    double? percentage,
+    double? value,
+    MuscleMassUnit? unit,
     DateTime? measuredAt,
     Value<String?> measurementMethod = const Value.absent(),
     Value<String?> notes = const Value.absent(),
@@ -4202,7 +4235,8 @@ class MuscleMassEntryRow extends DataClass
     version: version ?? this.version,
     id: id ?? this.id,
     userId: userId ?? this.userId,
-    percentage: percentage ?? this.percentage,
+    value: value ?? this.value,
+    unit: unit ?? this.unit,
     measuredAt: measuredAt ?? this.measuredAt,
     measurementMethod: measurementMethod.present
         ? measurementMethod.value
@@ -4217,9 +4251,8 @@ class MuscleMassEntryRow extends DataClass
       version: data.version.present ? data.version.value : this.version,
       id: data.id.present ? data.id.value : this.id,
       userId: data.userId.present ? data.userId.value : this.userId,
-      percentage: data.percentage.present
-          ? data.percentage.value
-          : this.percentage,
+      value: data.value.present ? data.value.value : this.value,
+      unit: data.unit.present ? data.unit.value : this.unit,
       measuredAt: data.measuredAt.present
           ? data.measuredAt.value
           : this.measuredAt,
@@ -4239,7 +4272,8 @@ class MuscleMassEntryRow extends DataClass
           ..write('version: $version, ')
           ..write('id: $id, ')
           ..write('userId: $userId, ')
-          ..write('percentage: $percentage, ')
+          ..write('value: $value, ')
+          ..write('unit: $unit, ')
           ..write('measuredAt: $measuredAt, ')
           ..write('measurementMethod: $measurementMethod, ')
           ..write('notes: $notes')
@@ -4255,7 +4289,8 @@ class MuscleMassEntryRow extends DataClass
     version,
     id,
     userId,
-    percentage,
+    value,
+    unit,
     measuredAt,
     measurementMethod,
     notes,
@@ -4270,7 +4305,8 @@ class MuscleMassEntryRow extends DataClass
           other.version == this.version &&
           other.id == this.id &&
           other.userId == this.userId &&
-          other.percentage == this.percentage &&
+          other.value == this.value &&
+          other.unit == this.unit &&
           other.measuredAt == this.measuredAt &&
           other.measurementMethod == this.measurementMethod &&
           other.notes == this.notes);
@@ -4283,7 +4319,8 @@ class MuscleMassEntriesCompanion extends UpdateCompanion<MuscleMassEntryRow> {
   final Value<int> version;
   final Value<String> id;
   final Value<String> userId;
-  final Value<double> percentage;
+  final Value<double> value;
+  final Value<MuscleMassUnit> unit;
   final Value<DateTime> measuredAt;
   final Value<String?> measurementMethod;
   final Value<String?> notes;
@@ -4295,7 +4332,8 @@ class MuscleMassEntriesCompanion extends UpdateCompanion<MuscleMassEntryRow> {
     this.version = const Value.absent(),
     this.id = const Value.absent(),
     this.userId = const Value.absent(),
-    this.percentage = const Value.absent(),
+    this.value = const Value.absent(),
+    this.unit = const Value.absent(),
     this.measuredAt = const Value.absent(),
     this.measurementMethod = const Value.absent(),
     this.notes = const Value.absent(),
@@ -4308,7 +4346,8 @@ class MuscleMassEntriesCompanion extends UpdateCompanion<MuscleMassEntryRow> {
     this.version = const Value.absent(),
     required String id,
     required String userId,
-    required double percentage,
+    required double value,
+    this.unit = const Value.absent(),
     required DateTime measuredAt,
     this.measurementMethod = const Value.absent(),
     this.notes = const Value.absent(),
@@ -4317,7 +4356,7 @@ class MuscleMassEntriesCompanion extends UpdateCompanion<MuscleMassEntryRow> {
        updatedAt = Value(updatedAt),
        id = Value(id),
        userId = Value(userId),
-       percentage = Value(percentage),
+       value = Value(value),
        measuredAt = Value(measuredAt);
   static Insertable<MuscleMassEntryRow> custom({
     Expression<DateTime>? createdAt,
@@ -4326,7 +4365,8 @@ class MuscleMassEntriesCompanion extends UpdateCompanion<MuscleMassEntryRow> {
     Expression<int>? version,
     Expression<String>? id,
     Expression<String>? userId,
-    Expression<double>? percentage,
+    Expression<double>? value,
+    Expression<String>? unit,
     Expression<DateTime>? measuredAt,
     Expression<String>? measurementMethod,
     Expression<String>? notes,
@@ -4339,7 +4379,8 @@ class MuscleMassEntriesCompanion extends UpdateCompanion<MuscleMassEntryRow> {
       if (version != null) 'version': version,
       if (id != null) 'id': id,
       if (userId != null) 'user_id': userId,
-      if (percentage != null) 'percentage': percentage,
+      if (value != null) 'value': value,
+      if (unit != null) 'unit': unit,
       if (measuredAt != null) 'measured_at': measuredAt,
       if (measurementMethod != null) 'measurement_method': measurementMethod,
       if (notes != null) 'notes': notes,
@@ -4354,7 +4395,8 @@ class MuscleMassEntriesCompanion extends UpdateCompanion<MuscleMassEntryRow> {
     Value<int>? version,
     Value<String>? id,
     Value<String>? userId,
-    Value<double>? percentage,
+    Value<double>? value,
+    Value<MuscleMassUnit>? unit,
     Value<DateTime>? measuredAt,
     Value<String?>? measurementMethod,
     Value<String?>? notes,
@@ -4367,7 +4409,8 @@ class MuscleMassEntriesCompanion extends UpdateCompanion<MuscleMassEntryRow> {
       version: version ?? this.version,
       id: id ?? this.id,
       userId: userId ?? this.userId,
-      percentage: percentage ?? this.percentage,
+      value: value ?? this.value,
+      unit: unit ?? this.unit,
       measuredAt: measuredAt ?? this.measuredAt,
       measurementMethod: measurementMethod ?? this.measurementMethod,
       notes: notes ?? this.notes,
@@ -4396,8 +4439,13 @@ class MuscleMassEntriesCompanion extends UpdateCompanion<MuscleMassEntryRow> {
     if (userId.present) {
       map['user_id'] = Variable<String>(userId.value);
     }
-    if (percentage.present) {
-      map['percentage'] = Variable<double>(percentage.value);
+    if (value.present) {
+      map['value'] = Variable<double>(value.value);
+    }
+    if (unit.present) {
+      map['unit'] = Variable<String>(
+        $MuscleMassEntriesTable.$converterunit.toSql(unit.value),
+      );
     }
     if (measuredAt.present) {
       map['measured_at'] = Variable<DateTime>(measuredAt.value);
@@ -4423,7 +4471,8 @@ class MuscleMassEntriesCompanion extends UpdateCompanion<MuscleMassEntryRow> {
           ..write('version: $version, ')
           ..write('id: $id, ')
           ..write('userId: $userId, ')
-          ..write('percentage: $percentage, ')
+          ..write('value: $value, ')
+          ..write('unit: $unit, ')
           ..write('measuredAt: $measuredAt, ')
           ..write('measurementMethod: $measurementMethod, ')
           ..write('notes: $notes, ')
@@ -19092,6 +19141,625 @@ class FavoriteRecipesCompanion extends UpdateCompanion<FavoriteRecipeRow> {
   }
 }
 
+class $BodyMeasurementsTable extends BodyMeasurements
+    with TableInfo<$BodyMeasurementsTable, BodyMeasurementRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BodyMeasurementsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<BodyMeasurementType, String>
+  type = GeneratedColumn<String>(
+    'type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  ).withConverter<BodyMeasurementType>($BodyMeasurementsTable.$convertertype);
+  static const VerificationMeta _centimetersMeta = const VerificationMeta(
+    'centimeters',
+  );
+  @override
+  late final GeneratedColumn<double> centimeters = GeneratedColumn<double>(
+    'centimeters',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _measuredAtMeta = const VerificationMeta(
+    'measuredAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> measuredAt = GeneratedColumn<DateTime>(
+    'measured_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    createdAt,
+    updatedAt,
+    deletedAt,
+    version,
+    id,
+    userId,
+    type,
+    centimeters,
+    measuredAt,
+    notes,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'body_measurements';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<BodyMeasurementRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('centimeters')) {
+      context.handle(
+        _centimetersMeta,
+        centimeters.isAcceptableOrUnknown(
+          data['centimeters']!,
+          _centimetersMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_centimetersMeta);
+    }
+    if (data.containsKey('measured_at')) {
+      context.handle(
+        _measuredAtMeta,
+        measuredAt.isAcceptableOrUnknown(data['measured_at']!, _measuredAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_measuredAtMeta);
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  BodyMeasurementRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BodyMeasurementRow(
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+      type: $BodyMeasurementsTable.$convertertype.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}type'],
+        )!,
+      ),
+      centimeters: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}centimeters'],
+      )!,
+      measuredAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}measured_at'],
+      )!,
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+    );
+  }
+
+  @override
+  $BodyMeasurementsTable createAlias(String alias) {
+    return $BodyMeasurementsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<BodyMeasurementType, String, String>
+  $convertertype = const EnumNameConverter<BodyMeasurementType>(
+    BodyMeasurementType.values,
+  );
+}
+
+class BodyMeasurementRow extends DataClass
+    implements Insertable<BodyMeasurementRow> {
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final int version;
+  final String id;
+  final String userId;
+  final BodyMeasurementType type;
+  final double centimeters;
+  final DateTime measuredAt;
+  final String? notes;
+  const BodyMeasurementRow({
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.version,
+    required this.id,
+    required this.userId,
+    required this.type,
+    required this.centimeters,
+    required this.measuredAt,
+    this.notes,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['version'] = Variable<int>(version);
+    map['id'] = Variable<String>(id);
+    map['user_id'] = Variable<String>(userId);
+    {
+      map['type'] = Variable<String>(
+        $BodyMeasurementsTable.$convertertype.toSql(type),
+      );
+    }
+    map['centimeters'] = Variable<double>(centimeters);
+    map['measured_at'] = Variable<DateTime>(measuredAt);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    return map;
+  }
+
+  BodyMeasurementsCompanion toCompanion(bool nullToAbsent) {
+    return BodyMeasurementsCompanion(
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      version: Value(version),
+      id: Value(id),
+      userId: Value(userId),
+      type: Value(type),
+      centimeters: Value(centimeters),
+      measuredAt: Value(measuredAt),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+    );
+  }
+
+  factory BodyMeasurementRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BodyMeasurementRow(
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      version: serializer.fromJson<int>(json['version']),
+      id: serializer.fromJson<String>(json['id']),
+      userId: serializer.fromJson<String>(json['userId']),
+      type: $BodyMeasurementsTable.$convertertype.fromJson(
+        serializer.fromJson<String>(json['type']),
+      ),
+      centimeters: serializer.fromJson<double>(json['centimeters']),
+      measuredAt: serializer.fromJson<DateTime>(json['measuredAt']),
+      notes: serializer.fromJson<String?>(json['notes']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'version': serializer.toJson<int>(version),
+      'id': serializer.toJson<String>(id),
+      'userId': serializer.toJson<String>(userId),
+      'type': serializer.toJson<String>(
+        $BodyMeasurementsTable.$convertertype.toJson(type),
+      ),
+      'centimeters': serializer.toJson<double>(centimeters),
+      'measuredAt': serializer.toJson<DateTime>(measuredAt),
+      'notes': serializer.toJson<String?>(notes),
+    };
+  }
+
+  BodyMeasurementRow copyWith({
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    int? version,
+    String? id,
+    String? userId,
+    BodyMeasurementType? type,
+    double? centimeters,
+    DateTime? measuredAt,
+    Value<String?> notes = const Value.absent(),
+  }) => BodyMeasurementRow(
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    version: version ?? this.version,
+    id: id ?? this.id,
+    userId: userId ?? this.userId,
+    type: type ?? this.type,
+    centimeters: centimeters ?? this.centimeters,
+    measuredAt: measuredAt ?? this.measuredAt,
+    notes: notes.present ? notes.value : this.notes,
+  );
+  BodyMeasurementRow copyWithCompanion(BodyMeasurementsCompanion data) {
+    return BodyMeasurementRow(
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      version: data.version.present ? data.version.value : this.version,
+      id: data.id.present ? data.id.value : this.id,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      type: data.type.present ? data.type.value : this.type,
+      centimeters: data.centimeters.present
+          ? data.centimeters.value
+          : this.centimeters,
+      measuredAt: data.measuredAt.present
+          ? data.measuredAt.value
+          : this.measuredAt,
+      notes: data.notes.present ? data.notes.value : this.notes,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BodyMeasurementRow(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('type: $type, ')
+          ..write('centimeters: $centimeters, ')
+          ..write('measuredAt: $measuredAt, ')
+          ..write('notes: $notes')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    createdAt,
+    updatedAt,
+    deletedAt,
+    version,
+    id,
+    userId,
+    type,
+    centimeters,
+    measuredAt,
+    notes,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BodyMeasurementRow &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.version == this.version &&
+          other.id == this.id &&
+          other.userId == this.userId &&
+          other.type == this.type &&
+          other.centimeters == this.centimeters &&
+          other.measuredAt == this.measuredAt &&
+          other.notes == this.notes);
+}
+
+class BodyMeasurementsCompanion extends UpdateCompanion<BodyMeasurementRow> {
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> version;
+  final Value<String> id;
+  final Value<String> userId;
+  final Value<BodyMeasurementType> type;
+  final Value<double> centimeters;
+  final Value<DateTime> measuredAt;
+  final Value<String?> notes;
+  final Value<int> rowid;
+  const BodyMeasurementsCompanion({
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.id = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.type = const Value.absent(),
+    this.centimeters = const Value.absent(),
+    this.measuredAt = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  BodyMeasurementsCompanion.insert({
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    required String id,
+    required String userId,
+    required BodyMeasurementType type,
+    required double centimeters,
+    required DateTime measuredAt,
+    this.notes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       id = Value(id),
+       userId = Value(userId),
+       type = Value(type),
+       centimeters = Value(centimeters),
+       measuredAt = Value(measuredAt);
+  static Insertable<BodyMeasurementRow> custom({
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? version,
+    Expression<String>? id,
+    Expression<String>? userId,
+    Expression<String>? type,
+    Expression<double>? centimeters,
+    Expression<DateTime>? measuredAt,
+    Expression<String>? notes,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (version != null) 'version': version,
+      if (id != null) 'id': id,
+      if (userId != null) 'user_id': userId,
+      if (type != null) 'type': type,
+      if (centimeters != null) 'centimeters': centimeters,
+      if (measuredAt != null) 'measured_at': measuredAt,
+      if (notes != null) 'notes': notes,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  BodyMeasurementsCompanion copyWith({
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? version,
+    Value<String>? id,
+    Value<String>? userId,
+    Value<BodyMeasurementType>? type,
+    Value<double>? centimeters,
+    Value<DateTime>? measuredAt,
+    Value<String?>? notes,
+    Value<int>? rowid,
+  }) {
+    return BodyMeasurementsCompanion(
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      version: version ?? this.version,
+      id: id ?? this.id,
+      userId: userId ?? this.userId,
+      type: type ?? this.type,
+      centimeters: centimeters ?? this.centimeters,
+      measuredAt: measuredAt ?? this.measuredAt,
+      notes: notes ?? this.notes,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(
+        $BodyMeasurementsTable.$convertertype.toSql(type.value),
+      );
+    }
+    if (centimeters.present) {
+      map['centimeters'] = Variable<double>(centimeters.value);
+    }
+    if (measuredAt.present) {
+      map['measured_at'] = Variable<DateTime>(measuredAt.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BodyMeasurementsCompanion(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('type: $type, ')
+          ..write('centimeters: $centimeters, ')
+          ..write('measuredAt: $measuredAt, ')
+          ..write('notes: $notes, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $SyncCursorsTable extends SyncCursors
     with TableInfo<$SyncCursorsTable, SyncCursorRow> {
   @override
@@ -19416,6 +20084,9 @@ abstract class _$MakrosDatabase extends GeneratedDatabase {
   late final $FavoriteRecipesTable favoriteRecipes = $FavoriteRecipesTable(
     this,
   );
+  late final $BodyMeasurementsTable bodyMeasurements = $BodyMeasurementsTable(
+    this,
+  );
   late final $SyncCursorsTable syncCursors = $SyncCursorsTable(this);
   late final Index weightByUserDate = Index(
     'weight_by_user_date',
@@ -19467,6 +20138,7 @@ abstract class _$MakrosDatabase extends GeneratedDatabase {
     shoppingItems,
     favoriteFoods,
     favoriteRecipes,
+    bodyMeasurements,
     syncCursors,
     weightByUserDate,
     bodyFatByUserDate,
@@ -21543,7 +22215,8 @@ typedef $$MuscleMassEntriesTableCreateCompanionBuilder =
       Value<int> version,
       required String id,
       required String userId,
-      required double percentage,
+      required double value,
+      Value<MuscleMassUnit> unit,
       required DateTime measuredAt,
       Value<String?> measurementMethod,
       Value<String?> notes,
@@ -21557,7 +22230,8 @@ typedef $$MuscleMassEntriesTableUpdateCompanionBuilder =
       Value<int> version,
       Value<String> id,
       Value<String> userId,
-      Value<double> percentage,
+      Value<double> value,
+      Value<MuscleMassUnit> unit,
       Value<DateTime> measuredAt,
       Value<String?> measurementMethod,
       Value<String?> notes,
@@ -21603,9 +22277,15 @@ class $$MuscleMassEntriesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<double> get percentage => $composableBuilder(
-    column: $table.percentage,
+  ColumnFilters<double> get value => $composableBuilder(
+    column: $table.value,
     builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<MuscleMassUnit, MuscleMassUnit, String>
+  get unit => $composableBuilder(
+    column: $table.unit,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
   ColumnFilters<DateTime> get measuredAt => $composableBuilder(
@@ -21663,8 +22343,13 @@ class $$MuscleMassEntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<double> get percentage => $composableBuilder(
-    column: $table.percentage,
+  ColumnOrderings<double> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get unit => $composableBuilder(
+    column: $table.unit,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -21711,10 +22396,11 @@ class $$MuscleMassEntriesTableAnnotationComposer
   GeneratedColumn<String> get userId =>
       $composableBuilder(column: $table.userId, builder: (column) => column);
 
-  GeneratedColumn<double> get percentage => $composableBuilder(
-    column: $table.percentage,
-    builder: (column) => column,
-  );
+  GeneratedColumn<double> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<MuscleMassUnit, String> get unit =>
+      $composableBuilder(column: $table.unit, builder: (column) => column);
 
   GeneratedColumn<DateTime> get measuredAt => $composableBuilder(
     column: $table.measuredAt,
@@ -21776,7 +22462,8 @@ class $$MuscleMassEntriesTableTableManager
                 Value<int> version = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String> userId = const Value.absent(),
-                Value<double> percentage = const Value.absent(),
+                Value<double> value = const Value.absent(),
+                Value<MuscleMassUnit> unit = const Value.absent(),
                 Value<DateTime> measuredAt = const Value.absent(),
                 Value<String?> measurementMethod = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
@@ -21788,7 +22475,8 @@ class $$MuscleMassEntriesTableTableManager
                 version: version,
                 id: id,
                 userId: userId,
-                percentage: percentage,
+                value: value,
+                unit: unit,
                 measuredAt: measuredAt,
                 measurementMethod: measurementMethod,
                 notes: notes,
@@ -21802,7 +22490,8 @@ class $$MuscleMassEntriesTableTableManager
                 Value<int> version = const Value.absent(),
                 required String id,
                 required String userId,
-                required double percentage,
+                required double value,
+                Value<MuscleMassUnit> unit = const Value.absent(),
                 required DateTime measuredAt,
                 Value<String?> measurementMethod = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
@@ -21814,7 +22503,8 @@ class $$MuscleMassEntriesTableTableManager
                 version: version,
                 id: id,
                 userId: userId,
-                percentage: percentage,
+                value: value,
+                unit: unit,
                 measuredAt: measuredAt,
                 measurementMethod: measurementMethod,
                 notes: notes,
@@ -30393,6 +31083,331 @@ typedef $$FavoriteRecipesTableProcessedTableManager =
       FavoriteRecipeRow,
       PrefetchHooks Function()
     >;
+typedef $$BodyMeasurementsTableCreateCompanionBuilder =
+    BodyMeasurementsCompanion Function({
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> version,
+      required String id,
+      required String userId,
+      required BodyMeasurementType type,
+      required double centimeters,
+      required DateTime measuredAt,
+      Value<String?> notes,
+      Value<int> rowid,
+    });
+typedef $$BodyMeasurementsTableUpdateCompanionBuilder =
+    BodyMeasurementsCompanion Function({
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<String> id,
+      Value<String> userId,
+      Value<BodyMeasurementType> type,
+      Value<double> centimeters,
+      Value<DateTime> measuredAt,
+      Value<String?> notes,
+      Value<int> rowid,
+    });
+
+class $$BodyMeasurementsTableFilterComposer
+    extends Composer<_$MakrosDatabase, $BodyMeasurementsTable> {
+  $$BodyMeasurementsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<
+    BodyMeasurementType,
+    BodyMeasurementType,
+    String
+  >
+  get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<double> get centimeters => $composableBuilder(
+    column: $table.centimeters,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get measuredAt => $composableBuilder(
+    column: $table.measuredAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$BodyMeasurementsTableOrderingComposer
+    extends Composer<_$MakrosDatabase, $BodyMeasurementsTable> {
+  $$BodyMeasurementsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get centimeters => $composableBuilder(
+    column: $table.centimeters,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get measuredAt => $composableBuilder(
+    column: $table.measuredAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$BodyMeasurementsTableAnnotationComposer
+    extends Composer<_$MakrosDatabase, $BodyMeasurementsTable> {
+  $$BodyMeasurementsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<BodyMeasurementType, String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<double> get centimeters => $composableBuilder(
+    column: $table.centimeters,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get measuredAt => $composableBuilder(
+    column: $table.measuredAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+}
+
+class $$BodyMeasurementsTableTableManager
+    extends
+        RootTableManager<
+          _$MakrosDatabase,
+          $BodyMeasurementsTable,
+          BodyMeasurementRow,
+          $$BodyMeasurementsTableFilterComposer,
+          $$BodyMeasurementsTableOrderingComposer,
+          $$BodyMeasurementsTableAnnotationComposer,
+          $$BodyMeasurementsTableCreateCompanionBuilder,
+          $$BodyMeasurementsTableUpdateCompanionBuilder,
+          (
+            BodyMeasurementRow,
+            BaseReferences<
+              _$MakrosDatabase,
+              $BodyMeasurementsTable,
+              BodyMeasurementRow
+            >,
+          ),
+          BodyMeasurementRow,
+          PrefetchHooks Function()
+        > {
+  $$BodyMeasurementsTableTableManager(
+    _$MakrosDatabase db,
+    $BodyMeasurementsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BodyMeasurementsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$BodyMeasurementsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$BodyMeasurementsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<String> id = const Value.absent(),
+                Value<String> userId = const Value.absent(),
+                Value<BodyMeasurementType> type = const Value.absent(),
+                Value<double> centimeters = const Value.absent(),
+                Value<DateTime> measuredAt = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => BodyMeasurementsCompanion(
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                version: version,
+                id: id,
+                userId: userId,
+                type: type,
+                centimeters: centimeters,
+                measuredAt: measuredAt,
+                notes: notes,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                required String id,
+                required String userId,
+                required BodyMeasurementType type,
+                required double centimeters,
+                required DateTime measuredAt,
+                Value<String?> notes = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => BodyMeasurementsCompanion.insert(
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                version: version,
+                id: id,
+                userId: userId,
+                type: type,
+                centimeters: centimeters,
+                measuredAt: measuredAt,
+                notes: notes,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$BodyMeasurementsTable, BodyMeasurementRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$MakrosDatabase,
+                    $BodyMeasurementsTable,
+                    BodyMeasurementRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$BodyMeasurementsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$MakrosDatabase,
+      $BodyMeasurementsTable,
+      BodyMeasurementRow,
+      $$BodyMeasurementsTableFilterComposer,
+      $$BodyMeasurementsTableOrderingComposer,
+      $$BodyMeasurementsTableAnnotationComposer,
+      $$BodyMeasurementsTableCreateCompanionBuilder,
+      $$BodyMeasurementsTableUpdateCompanionBuilder,
+      (
+        BodyMeasurementRow,
+        BaseReferences<
+          _$MakrosDatabase,
+          $BodyMeasurementsTable,
+          BodyMeasurementRow
+        >,
+      ),
+      BodyMeasurementRow,
+      PrefetchHooks Function()
+    >;
 typedef $$SyncCursorsTableCreateCompanionBuilder =
     SyncCursorsCompanion Function({
       required String tableName_,
@@ -30622,6 +31637,8 @@ class $MakrosDatabaseManager {
       $$FavoriteFoodsTableTableManager(_db, _db.favoriteFoods);
   $$FavoriteRecipesTableTableManager get favoriteRecipes =>
       $$FavoriteRecipesTableTableManager(_db, _db.favoriteRecipes);
+  $$BodyMeasurementsTableTableManager get bodyMeasurements =>
+      $$BodyMeasurementsTableTableManager(_db, _db.bodyMeasurements);
   $$SyncCursorsTableTableManager get syncCursors =>
       $$SyncCursorsTableTableManager(_db, _db.syncCursors);
 }

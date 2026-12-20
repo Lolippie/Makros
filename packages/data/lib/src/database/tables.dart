@@ -124,7 +124,9 @@ class BodyFatEntries extends Table with SyncColumns {
 class MuscleMassEntries extends Table with SyncColumns {
   TextColumn get id => text()();
   TextColumn get userId => text()();
-  RealColumn get percentage => real()();
+  RealColumn get value => real()();
+  TextColumn get unit =>
+      textEnum<MuscleMassUnit>().withDefault(const Constant('percent'))();
   DateTimeColumn get measuredAt => dateTime()();
   TextColumn get measurementMethod => text().nullable()();
   TextColumn get notes => text().nullable()();
@@ -440,4 +442,18 @@ class FavoriteRecipes extends Table with SyncColumns {
 
   @override
   Set<Column> get primaryKey => {userId, recipeId};
+}
+
+/// Mensurations (BODY-08), une ligne par tour mesuré, en cm.
+@DataClassName('BodyMeasurementRow')
+class BodyMeasurements extends Table with SyncColumns {
+  TextColumn get id => text()();
+  TextColumn get userId => text()();
+  TextColumn get type => textEnum<BodyMeasurementType>()();
+  RealColumn get centimeters => real()();
+  DateTimeColumn get measuredAt => dateTime()();
+  TextColumn get notes => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
 }

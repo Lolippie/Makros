@@ -33,6 +33,7 @@ part 'makros_database.g.dart';
     ShoppingItems,
     FavoriteFoods,
     FavoriteRecipes,
+    BodyMeasurements,
     SyncCursors,
   ],
 )
@@ -45,9 +46,9 @@ class MakrosDatabase extends _$MakrosDatabase {
   /// v1 : schéma initial (F3). v2 : curseurs de synchronisation (F11).
   /// v3 : cibles du jour figées. v4 : repas prévus. v5 : garde-manger.
   /// v6 : préférences alimentaires. v7 : listes de courses.
-  /// v8 : favoris.
+  /// v8 : favoris. v9 : masse musculaire en % ou kg, mensurations.
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   /// Tables synchronisées avec Supabase, dans un ordre compatible avec les
   /// clés étrangères (parents avant enfants).
@@ -78,6 +79,15 @@ class MakrosDatabase extends _$MakrosDatabase {
       if (from < 8) {
         await m.createTable(favoriteFoods);
         await m.createTable(favoriteRecipes);
+      }
+      if (from < 9) {
+        await m.renameColumn(
+          muscleMassEntries,
+          'percentage',
+          muscleMassEntries.value,
+        );
+        await m.addColumn(muscleMassEntries, muscleMassEntries.unit);
+        await m.createTable(bodyMeasurements);
       }
     },
     beforeOpen: (details) async {

@@ -42,6 +42,7 @@ export 'nutrition/weekly_nutrition_service.dart';
 // Progression corporelle
 export 'progress/body_fat_goal_progress_service.dart';
 export 'progress/body_fat_progress_service.dart';
+export 'progress/body_trend.dart';
 export 'progress/config/body_fat_progress_config.dart';
 export 'progress/config/weight_progress_config.dart';
 export 'progress/exceptions/body_fat_progress_exception.dart';
