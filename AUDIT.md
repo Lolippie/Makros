@@ -624,6 +624,6 @@ Back seul (F2). Décisions du 20 décembre 2026 :
 - Sans profil, objectif actif ou pesée : rien n'est calculé, la raison est renvoyée.
 - Migration `20261228000000_target_weight.sql`.
 
-Reste : écrans ; création des transitions.
+Reste : écrans ; création des transitions (voir `docs/front/a-faire.md`).
 
 Tests : domain 465, data 128, application 20.
