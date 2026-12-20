@@ -76,6 +76,19 @@ void main() {
     expect(requests.last.url.queryParameters['offset'], '2');
   });
 
+  test(
+    'changesSince : départage par clé primaire (lignes de même heure)',
+    () async {
+      pages = [[]];
+      await store().changesSince('daily_validations', null);
+      expect(
+        requests.single.url.queryParameters['order'],
+        'server_updated_at.asc.nullslast,user_id.asc.nullslast,'
+        'date.asc.nullslast',
+      );
+    },
+  );
+
   test('changesSince sans curseur : pas de filtre', () async {
     pages = [[]];
     expect(await store().changesSince('meals', null), isEmpty);

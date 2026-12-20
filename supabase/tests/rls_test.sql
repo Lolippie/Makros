@@ -391,6 +391,20 @@ begin
 end;
 $$;
 
+-- Fonctions avec un chemin de recherche figé (relecture sécurité).
+do $$
+begin
+  if exists (
+    select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public'
+      and p.proname in ('set_server_updated_at', 'delete_my_account')
+      and not coalesce(p.proconfig, '{}') @> array['search_path=""']
+  ) then
+    raise exception 'Fonction publique sans search_path figé';
+  end if;
+end;
+$$;
+
 -- Suppression du compte (F12).
 -- Utilisateur 2 : une pesée, qui doit survivre à la suppression du compte 1.
 insert into public.weight_entries

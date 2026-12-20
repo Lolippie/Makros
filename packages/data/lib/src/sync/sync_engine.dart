@@ -52,6 +52,12 @@ class SyncEngine {
   final String userId;
   final Clock _clock;
 
+  /// Marge de relecture : l'heure serveur est celle du début de
+  /// l'écriture, et une écriture plus ancienne peut être validée après une
+  /// plus récente déjà reçue. Les lignes de la marge sont réappliquées
+  /// (sans effet, dernière écriture gagnante) et ne sont pas comptées.
+  static const pullOverlap = Duration(minutes: 2);
+
   static const _goalsTable = 'user_goals';
   static const _remoteOnlyColumns = {'server_updated_at'};
   static const _markers = [
@@ -107,12 +113,17 @@ class SyncEngine {
   Future<int> _pull(TableInfo<Table, Object?> table) async {
     final name = table.actualTableName;
     final cursor = await _cursor(name);
-    final rows = await _remote.changesSince(name, cursor?.pulledCursor);
+    final since = cursor?.pulledCursor;
+    final rows = await _remote.changesSince(name, since?.subtract(pullOverlap));
     if (rows.isEmpty) return 0;
-    DateTime? latest = cursor?.pulledCursor;
+    DateTime? latest = since;
+    var fresh = 0;
     await _db.transaction(() async {
       for (final remote in rows) {
         final serverAt = _parseTimestamp(remote['server_updated_at']);
+        if (since == null || serverAt == null || serverAt.isAfter(since)) {
+          fresh++;
+        }
         if (serverAt != null && (latest == null || serverAt.isAfter(latest!))) {
           latest = serverAt;
         }
@@ -120,7 +131,7 @@ class SyncEngine {
       }
       await _saveCursor(name, pulledCursor: latest);
     });
-    return rows.length;
+    return fresh;
   }
 
   Future<void> _applyRemote(

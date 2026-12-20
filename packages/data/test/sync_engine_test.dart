@@ -84,6 +84,38 @@ void main() {
     expect(onB.items.single.foodName, 'Riz');
   });
 
+  test('écriture validée en retard : rattrapée par la marge', () async {
+    await a.meals.saveMeal(lunch(150));
+    await a.sync();
+    await b.sync();
+    final cursor = DateTime.parse(
+      remote.rows('meals').single['server_updated_at']! as String,
+    );
+
+    a.tick();
+    await a.meals.saveMeal(lunch(200, id: 'm2'));
+    await a.sync();
+    // Écriture commencée avant la dernière lecture de B, validée après.
+    remote
+        .rows('meals')
+        .firstWhere((r) => r['id'] == 'm2')['server_updated_at'] = cursor
+        .subtract(const Duration(seconds: 30))
+        .toIso8601String();
+
+    await b.sync();
+    expect((await b.meals.mealsOn(user, day)).map((m) => m.id), contains('m2'));
+  });
+
+  test('marge de relecture : lignes déjà reçues non recomptées', () async {
+    await a.meals.saveMeal(lunch(150));
+    await a.sync();
+    expect((await b.sync()).pulled, greaterThan(0));
+    await b.sync(); // reçoit ses propres envois
+    final again = await b.sync();
+    expect(again.pulled, 0);
+    expect(again.pushed, 0);
+  });
+
   test('dernière écriture gagnante, dans les deux sens', () async {
     await a.meals.saveMeal(lunch(100));
     await a.sync();

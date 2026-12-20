@@ -31,3 +31,4 @@
 ## Compte
 
 - [ ] **RGPD (F12)** : export (enregistrer ou partager le fichier, synchroniser avant) et suppression du compte avec double confirmation. (§ 12)
+- [ ] **Sécurité de l'app** (§ 32) : identifiants créés en UUID v4 aléatoires ; clés IA dans le coffre sécurisé (`flutter_secure_storage`), jamais dans la base ni les journaux ; Android `android:allowBackup="false"` (ou règles d'exclusion) pour que la base locale (données de santé) ne parte pas dans la sauvegarde Google.

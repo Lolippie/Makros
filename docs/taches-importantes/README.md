@@ -10,6 +10,7 @@ Légende : **🔴 avant tout partage**, **🟠 avant la première release**, **�
 - [ ] 🔴 **Google en production.** *Google Auth Platform → Audience → Publier l'application*. Jusque-là, seuls les « utilisateurs de test » peuvent se connecter avec Google. Google demandera l'URL de la politique de confidentialité.
 - [ ] 🟠 **Client OAuth Android « release ».** Après la création de la clé de signature release (voir plus bas), créer un second client Android (package `io.github.lolippie.makros`, SHA-1 de la clé release) et ajouter son ID au champ *Client IDs* de Supabase. Sans lui, la connexion Google échoue sur l'APK publié.
 - [ ] 🟢 Supabase *Authentication → Policies* : longueur minimale de mot de passe à 10, exiger lettres et chiffres.
+- [ ] 🟢 Supabase *Authentication → Attack Protection* : activer la protection contre les mots de passe divulgués (si l'offre la propose) et vérifier que la confirmation par e-mail est exigée (*Providers → Email*).
 
 ## Schéma Supabase
 
@@ -27,7 +28,8 @@ Légende : **🔴 avant tout partage**, **🟠 avant la première release**, **�
 - [x] 🟠 **Appliquer `supabase/migrations/20261230000000_workouts.sql`** (séances de musculation et séries, schéma v12), après la 20261229. À faire avant de synchroniser depuis la nouvelle version de l'app.
 - [x] 🟠 **Appliquer `supabase/migrations/20261231000000_user_consents.sql`** (accords datés et versionnés, schéma v13). À faire avant de synchroniser depuis la nouvelle version de l'app.
 - [x] 🟠 **Appliquer `supabase/migrations/20270101000000_privacy_consent.sql`** (accord sur la politique de confidentialité) (fait le 20 décembre 2026 ; contrainte seule, non vérifiable depuis l'extérieur).
-- [ ] 🟠 **Appliquer `supabase/migrations/20270102000000_secondary_nutrients.sql`** (sucres, graisses saturées et sel figés dans les ingrédients, schéma v14). À faire avant de synchroniser depuis la nouvelle version de l'app.
+- [x] 🟠 **Appliquer `supabase/migrations/20270102000000_secondary_nutrients.sql`** (sucres, graisses saturées et sel figés dans les ingrédients, schéma v14) (fait le 20 décembre 2026, colonnes vérifiées depuis l'extérieur).
+- [ ] 🟢 **Appliquer `supabase/migrations/20270103000000_trigger_search_path.sql`** (chemin de recherche figé pour la fonction du trigger de synchro). Sans effet sur l'app.
 
 ## Mise en production
 
