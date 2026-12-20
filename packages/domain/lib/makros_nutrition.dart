@@ -1,6 +1,9 @@
 /// API publique du moteur métier Makros (services purs, sans I/O).
 library;
 
+export 'ai/meal_prompt.dart';
+export 'ai/meal_response.dart';
+
 // Nutrition
 export 'nutrition/config/daily_nutrition_config.dart';
 export 'nutrition/config/macro_calculation_config.dart';
