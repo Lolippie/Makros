@@ -1,10 +1,23 @@
 import 'package:drift/drift.dart';
+import 'package:makros_models/models.dart';
 
 import '../database/makros_database.dart';
+import '../repositories/consent_repository.dart';
 import '../repositories/repository_support.dart';
 import 'remote_store.dart';
 
 /// Bilan d'une synchronisation.
+/// Synchronisation refusée : la politique de confidentialité (version
+/// actuelle) n'a pas été acceptée. Les données reçues restent en local.
+class PrivacyPolicyNotAcceptedException implements Exception {
+  const PrivacyPolicyNotAcceptedException();
+
+  @override
+  String toString() =>
+      'PrivacyPolicyNotAcceptedException: politique de confidentialité '
+      'non acceptée.';
+}
+
 class SyncReport {
   final int pulled;
   final int pushed;
@@ -54,6 +67,15 @@ class SyncEngine {
     var pushed = 0;
     for (final table in _db.syncedTables) {
       pulled += await _pull(table);
+    }
+    // Rien n'est envoyé sans accord sur la politique de confidentialité
+    // (version actuelle). La réception passe d'abord : sur un nouvel
+    // appareil, elle ramène l'accord donné ailleurs.
+    final consent = await ConsentRepository(
+      _db,
+    ).consent(userId, ConsentKind.privacyPolicy);
+    if (consent == null || !consent.isCurrent) {
+      throw const PrivacyPolicyNotAcceptedException();
     }
     for (final table in _db.syncedTables) {
       pushed += await _push(table);

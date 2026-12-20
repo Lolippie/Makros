@@ -5,6 +5,8 @@ import 'package:makros_data/makros_data.dart';
 import 'package:makros_models/models.dart';
 import 'package:test/test.dart';
 
+import 'support/privacy.dart';
+
 void main() {
   const user = 'u1';
   var now = DateTime.utc(2026, 12, 20, 10);
@@ -85,6 +87,7 @@ void main() {
     'synchronisation : même aliment sur deux appareils, une ligne',
     () async {
       final remote = InMemoryRemoteStore.forDatabase(db)..currentUserId = user;
+      await acceptPrivacyPolicy(db, user);
       final other = MakrosDatabase(NativeDatabase.memory());
       addTearDown(other.close);
       final otherPantry = PantryRepository(other, clock: () => now);

@@ -5,6 +5,8 @@ import 'package:makros_data/makros_data.dart';
 import 'package:makros_models/models.dart';
 import 'package:test/test.dart';
 
+import 'support/privacy.dart';
+
 void main() {
   const user = 'u1';
   final now = DateTime.utc(2026, 12, 20, 10);
@@ -111,6 +113,7 @@ void main() {
       ),
     );
     final remote = InMemoryRemoteStore.forDatabase(db)..currentUserId = user;
+    await acceptPrivacyPolicy(db, user);
     await SyncEngine(db, remote, userId: user, clock: () => now).sync();
     final other = MakrosDatabase(NativeDatabase.memory());
     addTearDown(other.close);

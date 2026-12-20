@@ -55,12 +55,15 @@ Pour les releases, ajouter dans GitHub (*Settings → Secrets and variables → 
 | `SUPABASE_URL` | URL du projet |
 | `SUPABASE_ANON_KEY` | Clé anon / publishable |
 
+Variables (onglet *Variables*, non secrètes) : `GOOGLE_WEB_CLIENT_ID`, et `PRIVACY_POLICY_URL`, l'adresse de la page de la politique de confidentialité, montrée avant l'inscription.
+
 Le workflow `release.yml` les transmet aux builds Android et Web.
 
 ## Fonctionnement de la synchronisation
 
 - Le téléphone écrit toujours dans sa base locale (Drift), puis `SyncEngine` tire les changements du serveur et pousse les siens.
 - En cas de conflit, la dernière écriture gagne (`updated_at`). Les marqueurs « objectif atteint » ne sont jamais perdus.
+- Rien n'est envoyé tant que la politique de confidentialité (version actuelle) n'est pas acceptée : `SyncEngine` reçoit, puis refuse d'envoyer (`PrivacyPolicyNotAcceptedException`). Sur un nouvel appareil, la réception ramène l'accord donné ailleurs.
 - Les suppressions sont logiques (`deleted_at`) pour se propager à tous les appareils.
 - Le cache Open Food Facts reste local ; seuls les aliments personnels sont synchronisés.
 - Supprimer un utilisateur supprime toutes ses données (cascade). Depuis l'app, l'utilisateur appelle la fonction `delete_my_account()` (security definer, limitée à son propre compte, refusée à `anon`) : aucune clé `service_role` n'est nécessaire. La base locale est ensuite entièrement effacée (lot F12).
