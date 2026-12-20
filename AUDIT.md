@@ -298,9 +298,10 @@ Décisions : suppression de la redistribution par score confirmée ; corriger le
 | U1–U4, U6, U7, U12, U14, U17 | **Supprimé** |
 | M6 (unité des `MealItem`) | Ouvert : relève de la phase 3 (F1) |
 | M8 (SDK `^3.13.7` dans l'app, `^3.9.0` dans les packages) | Conservé : sans effet, le workspace résout sur le SDK installé (Dart 3.13.7) |
-| M9 (SIREN partagés) | Ouvert : à trancher avec le modèle des enseignes (phase 3) |
-| U5 (`NutritionGoalType` doublon de `GoalType`) | Ouvert : découplage acceptable, conversion testée |
-| U8, U9, U11, U13, U15, U16 | Ouvert : questions de la phase 3 |
+| M9 (SIREN partagés) | **Clos** (20 décembre 2026) : enum des enseignes supprimé, magasin en libellé libre (section 17) |
+| U5 (`NutritionGoalType` doublon de `GoalType`) | **Clos** (20 décembre 2026) : gardé, découplage voulu, conversion testée |
+| U8, U9, U11, U13, U15 | Ouvert : questions de la phase 3 |
+| U16 (`NutritionTransition.status`) | **Clos** (20 décembre 2026) : gardé et documenté comme indicatif |
 | U10 (`PlannedActiveDay.targetMacros` jamais rempli) | Ouvert : `DailyNutritionTarget.targetMacros` existe désormais ; le raccord est F2 en phase 3 |
 | **U18** (nouveau) | `nutrition/results/secondary_nutrition_result.dart` est vide ; exclu du point d'entrée, suppression à valider |
 
@@ -560,3 +561,13 @@ Back seul. Décisions du 20 décembre 2026 :
 Reste : écrans ; repas types épinglés (non retenus pour l'instant).
 
 Tests : domain 453, data 122, application 8.
+
+## 19. Relecture du back (branche `fix/back-review`)
+
+Relecture expert-back du 20 décembre 2026, après les lots 12 à 18. Aucun 🔴.
+
+- 🟠 **Clients IA compatibles Web** : `dart:io` retiré de `meal_ai_client.dart` (les erreurs de socket arrivent déjà en `http.ClientException`).
+- 🟠 **Jour local** : `QuickAddService.suggestions` reçoit `today` (l'horloge est en UTC : en France, juste après minuit, elle donnerait la veille).
+- 🟠 **Propriétaire des lignes enfants** (Supabase) : les 8 tables enfants pointent sur `(parent_id, user_id)` au lieu de `parent(id)`. Une clé étrangère étant vérifiée hors RLS, un compte connaissant l'identifiant d'une ligne d'un autre pouvait y rattacher les siennes et bloquer la suppression de ce compte. Migration `20261226000000_child_owner_consistency.sql`, test RLS ajouté.
+- 🟢 `OpenRouterOAuth.createState()` (valeur `state` aléatoire de l'OAuth) ; `ShoppingRepository.list` en requête ciblée ; contrainte SQL : un article de courses relié à un aliment a protéines, glucides et lipides.
+- Ménage : U5 et U16 clos (gardés, U16 documenté), M9 clos. `cupertino_icons` gardé.

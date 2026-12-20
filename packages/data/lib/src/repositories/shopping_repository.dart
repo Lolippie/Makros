@@ -86,10 +86,23 @@ class ShoppingRepository {
   });
 
   /// Listes actives, les plus récentes d'abord.
-  Future<List<ShoppingList>> lists(String userId) async {
+  Future<List<ShoppingList>> lists(String userId) =>
+      _load((l) => l.userId.equals(userId) & l.deletedAt.isNull());
+
+  Future<ShoppingList?> list(String userId, String listId) async {
+    final found = await _load(
+      (l) =>
+          l.id.equals(listId) & l.userId.equals(userId) & l.deletedAt.isNull(),
+    );
+    return found.isEmpty ? null : found.single;
+  }
+
+  Future<List<ShoppingList>> _load(
+    Expression<bool> Function($ShoppingListsTable l) filter,
+  ) async {
     final rows =
         await (_db.select(_db.shoppingLists)
-              ..where((l) => l.userId.equals(userId) & l.deletedAt.isNull())
+              ..where(filter)
               ..orderBy([
                 (l) => OrderingTerm(
                   expression: l.createdAt,
@@ -112,13 +125,6 @@ class ShoppingRepository {
       byList.putIfAbsent(row.shoppingListId, () => []).add(_toItem(row));
     }
     return [for (final row in rows) _toList(row, byList[row.id] ?? const [])];
-  }
-
-  Future<ShoppingList?> list(String userId, String listId) async {
-    for (final l in await lists(userId)) {
-      if (l.id == listId) return l;
-    }
-    return null;
   }
 
   /// Change le statut d'un article. Un article déjà rangé au garde-manger

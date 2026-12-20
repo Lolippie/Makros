@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
@@ -75,10 +74,10 @@ Future<http.Response> postJson(
         .timeout(timeout);
   } on TimeoutException {
     throw const AiProviderException(AiFailure.network, 'Délai dépassé.');
-  } on SocketException {
+  } on http.ClientException {
+    // Inclut les erreurs de socket, que le client http enveloppe : pas de
+    // dart:io ici, pour que le paquet compile aussi sur le Web.
     throw const AiProviderException(AiFailure.network, 'Pas de connexion.');
-  } on http.ClientException catch (e) {
-    throw AiProviderException(AiFailure.network, e.message);
   }
 }
 

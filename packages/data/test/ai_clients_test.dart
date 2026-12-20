@@ -196,6 +196,12 @@ void main() {
       expect(pkce.challenge, OpenRouterOAuth.challengeOf(pkce.verifier));
     });
 
+    test('state aléatoire, base64url', () {
+      final a = OpenRouterOAuth.createState();
+      expect(a, matches(RegExp(r'^[A-Za-z0-9_-]{22}$')));
+      expect(OpenRouterOAuth.createState(), isNot(a));
+    });
+
     test('URL d\'autorisation', () {
       final url = OpenRouterOAuth().authorizationUrl(
         callbackUrl: Uri.parse('makros://openrouter'),
