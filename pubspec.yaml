@@ -10,6 +10,7 @@ workspace:
   - packages/models
   - packages/domain
   - packages/data
+  - packages/application
 
 dev_dependencies:
   melos: ^8.0.0

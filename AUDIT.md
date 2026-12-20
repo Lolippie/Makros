@@ -517,3 +517,17 @@ Domaine seul (`feasibleRecipes`), sans nouvelle table : les recettes viennent de
 - `toPlannedMeal` crée le repas prévu aux portions conseillées.
 
 Tests : domain 426.
+
+## 16. Semaine de repas par l'IA (branche `feat/ai-week`)
+
+Back seul, en « apporte ta propre clé » : l'appel part du téléphone vers le fournisseur, sans serveur Makros. Principe : **l'IA propose les plats, l'app calcule les quantités et les macros** avec de vrais aliments.
+
+- **Préférences (USR-04)** : `MealPreferences` (régime, allergies, exclusions, goûts, temps, matériel, portions, budget), table `meal_preferences` synchronisée (schéma v6, migration `20261223000000_meal_preferences.sql`).
+- **Prompt et validation (domaine)** : `buildMealPrompt` (données minimales, demande libre non fiable nettoyée et bornée à 500 caractères), `parseMealPlan` (JSON strict ; repas hors créneau, en double, mal formé ou avec un allergène déclaré écartés ; identifiant de garde-manger inconnu ignoré). Référence : `docs/ia/prompt-repas.md`.
+- **Clients (data)** : `OpenRouterClient` (sortie `json_schema` stricte, consommation de la clé, connexion OAuth PKCE) et `GeminiClient` (`generateContent` + `responseJsonSchema`). Erreurs typées (`AiFailure`) sans la clé dans les messages.
+- **Assemblage (domaine)** : `assembleMeal` relie chaque ingrédient à l'aliment confirmé ou au garde-manger, puis le solveur fixe les quantités (ingrédient ajustable : 0 à 3 × la suggestion, plafonné par le stock ; sinon quantité fixe). Ingrédients sans aliment listés à part.
+- **Orchestration (nouveau package `application`)** : `MealGenerationService` : cible par créneau = reste du jour partagé entre les créneaux demandés (créneau ignoré sans cible ou sous 200 kcal), une relance si la réponse est illisible, candidats locaux par ingrédient, recherche Open Food Facts à la demande, régénération d'un plat avec la même cible, enregistrement des repas prévus.
+
+Reste : écrans, coffre sécurisé pour la clé, information RGPD avant le premier appel (voir `docs/taches-importantes`).
+
+Tests : domain 442, data 112, application 4.

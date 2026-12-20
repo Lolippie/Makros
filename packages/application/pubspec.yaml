@@ -1,0 +1,19 @@
+name: makros_application
+description: Use cases of Makros, orchestrating data and domain.
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ^3.9.0
+
+resolution: workspace
+
+dependencies:
+  makros_core: ^1.0.0
+  makros_data: ^1.0.0
+  makros_models: ^1.0.0
+  makros_nutrition: ^1.0.0
+
+dev_dependencies:
+  drift: ^2.35.4
+  test: ^1.31.1
