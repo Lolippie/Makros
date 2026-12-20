@@ -1,6 +1,7 @@
 /// API publique du moteur métier Makros (services purs, sans I/O).
 library;
 
+export 'dashboard/dashboard.dart';
 export 'favorites/quick_add.dart';
 export 'ai/meal_assembly.dart';
 export 'ai/meal_prompt.dart';

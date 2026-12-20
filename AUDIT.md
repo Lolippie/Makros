@@ -117,7 +117,7 @@ Remarque : « Fait » signifie que la logique métier existe. Aucune fonctionnal
 | BODY-04 | Tendances | Fait | services de progression |
 | BODY-05 | Suivi des cibles | **Divergent** : tolérance poids 0,1 kg (doc 1 kg) qui pose le marqueur ; cible gras en bulk symétrique (doc : plafond) | `goal_progress_service.dart`, `weight_progress_config.dart`, `body_fat_goal_progress_service.dart` |
 | BODY-06 | Recalcul nutritionnel | Fait | `user_goal_progress_service.dart` |
-| BODY-07 / 08 | Tableau de bord, mensurations | Mensurations faites côté back (section 20) ; tableau de bord absent | `body_measurement.dart`, `body_trend.dart` |
+| BODY-07 / 08 | Tableau de bord, mensurations | Faits côté back (sections 20 et 21) | `dashboard.dart`, `DashboardService` |
 
 ### Courses
 
@@ -584,3 +584,18 @@ Back seul. Décisions du 20 décembre 2026 :
 Reste : écrans ; tableau de bord (BODY-07) ; le recalcul confirmé lui-même dépend du flux de planification de l'app (F2).
 
 Tests : domain 457, data 127, application 9.
+
+## 21. Tableau de bord (branche `feat/dashboard`)
+
+Back seul (BODY-07). Décisions du 20 décembre 2026 :
+
+- **Période** au choix (7, 30 ou 90 jours), jusqu'à hier inclus : aujourd'hui est encore en cours.
+- **Jour réussi** : calories et protéines atteintes, d'après les bilans de `DailyNutritionService` sur la cible figée du jour.
+- **Jour sans repas** : « non saisi », ni réussi ni manqué ; validé à la main sans repas : « traité », jamais réussi ; sans cible (A2) : à part. Le taux de réussite ne compte que les jours réussis ou manqués.
+- **Nutrition** : verdict par jour, taux de réussite, moyennes consommées face aux cibles (jours avec repas et cible), série en cours et meilleure série.
+- **Corps** : tendances du poids, de la masse grasse, de la masse musculaire (dans l'unité de la dernière mesure, jamais convertie) et du tour de taille, avec l'écart sur la période.
+- Aucune table : tout est calculé à la volée (`nutritionDashboard`, `bodyDashboard`, `DashboardService.build`).
+
+Reste : écrans.
+
+Tests : domain 460, application 10.
