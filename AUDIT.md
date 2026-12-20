@@ -662,7 +662,7 @@ Corrections demandées le 20 décembre 2026 après la relecture critique des rè
 - Plancher calorique : la cible ne descend jamais sous la dépense de repos, ni sous 1 200 kcal (femme) ou 1 500 kcal (homme) ; signalé par `floorApplied`. S'applique aussi aux jours d'une transition.
 - Déficit plafonné à 25 % (au lieu de 30 %), surplus à 20 % (au lieu de 30 %). Défauts inchangés : −15 % et +10 %.
 - Calculs réservés aux adultes (18 ans et plus) : refus dans le moteur, raison `underage` dans `TargetService`.
-- Grossesse ou allaitement (`UserProfile.pregnantOrBreastfeeding`, schéma v11, migration `20261229000000_profile_pregnancy.sql`) : aucun déficit (`deficitBlocked`), recalcul proposé quand le champ change.
+- Grossesse ou allaitement (`UserProfile.pregnantOrBreastfeeding` ; schéma v11 et migration `20261229000000_profile_pregnancy.sql`, qui portent aussi le diet break) : aucun déficit (`deficitBlocked`), recalcul proposé quand le champ change.
 
 **Précision des besoins**
 - Dépense mesurée (`measureExpenditure`) : apport saisi moyen sur 28 jours (au moins 14 jours complets) moins la pente des pesées (au moins 8 sur 14 jours) × 7 700 kcal/kg. Le maintien estimé est corrigé de l'écart, borné à ±15 % (`maintenanceCorrectionKcal`). Une sous-déclaration régulière est absorbée, puisque la cible reste cohérente avec ce qui est saisi. Un plateau en sèche est ainsi corrigé automatiquement au recalcul.
@@ -672,6 +672,10 @@ Corrections demandées le 20 décembre 2026 après la relecture critique des rè
 **Transitions**
 - Départ : journées incomplètes ignorées (moins de la moitié de la cible), et jamais sous le plancher (`raisedToMinimum`).
 - Transition vers moins de calories marquée facultative (`TransitionProposal.lowering`) ; recommandée pour remonter après une sèche.
+
+**Diet break** (demande du 20 décembre 2026)
+- Sèche seulement : si la pente des pesées des 21 derniers jours montre une perte de moins de 0,1 kg par semaine (au moins 6 pesées sur 14 jours), l'app fait un constat (`detectCutStall`) et propose un diet break.
+- Accepté : 10 jours au maintien dès demain (`UserGoal.dietBreakStartDate`, prioritaire sur une transition), répartition des macros de la sèche conservée, puis retour à la sèche. Aucun nouveau constat avant 3 semaines de pesées après la fin. Rien en grossesse ou allaitement.
 
 **Bilans**
 - Jour réussi : tolérance des calories portée à ±10 % (au lieu de ±5 %), plus réaliste face aux erreurs d'étiquetage et de saisie.

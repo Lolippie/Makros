@@ -23,6 +23,7 @@ void main() {
     targetBodyFatMeasurementMethod: 'impédance',
     startDate: start ?? DateTime.utc(2026, 10, 1),
     endDate: end,
+    dietBreakStartDate: DateTime.utc(2026, 11, 2),
   );
 
   test('profil : aller-retour et mise à jour', () async {

@@ -71,6 +71,8 @@ class UserGoals extends Table with SyncColumns {
   TextColumn get startDate => text().map(const CivilDayConverter())();
   TextColumn get endDate => text().map(const CivilDayConverter()).nullable()();
   RealColumn get calorieAdjustmentPercentage => real().nullable()();
+  TextColumn get dietBreakStartDate =>
+      text().map(const CivilDayConverter()).nullable()();
 
   @override
   Set<Column> get primaryKey => {id};

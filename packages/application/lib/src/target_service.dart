@@ -92,6 +92,23 @@ class TransitionProposal {
   }
 }
 
+/// Diet break à proposer après un constat de stagnation en sèche, à
+/// confirmer avant [TargetService.startDietBreak].
+class DietBreakProposal {
+  const DietBreakProposal({
+    required this.finding,
+    required this.startDate,
+    required this.endDate,
+  });
+
+  /// Constat à montrer : période, évolution du poids, nombre de pesées.
+  final StallFinding finding;
+
+  /// Premier jour au maintien (demain) ; [endDate] : retour à la sèche.
+  final DateTime startDate;
+  final DateTime endDate;
+}
+
 typedef _Inputs = ({UserProfile profile, UserGoal goal, double weightKg});
 
 /// Recalcul des cibles des jours à venir (F2, décisions du 20 décembre
@@ -268,6 +285,54 @@ class TargetService {
       }
     }
     await transitions.saveTransition(transition);
+    return recalculate(userId, today: day);
+  }
+
+  /// Constat de stagnation en sèche (3 semaines, [detectCutStall]) et diet
+  /// break proposé dès demain, ou null. Rien en grossesse ou allaitement
+  /// (aucun déficit, donc rien à suspendre).
+  Future<DietBreakProposal?> proposeDietBreak(
+    String userId, {
+    required DateTime today,
+  }) async {
+    final day = civilDay(today);
+    final (skip, inputs) = await _load(userId, day);
+    if (skip != null) return null;
+    final (:profile, :goal, weightKg: _) = inputs!;
+    if (profile.pregnantOrBreastfeeding) return null;
+    final finding = detectCutStall(
+      goal: goal,
+      weights: await measurements.weights(userId),
+      today: day,
+    );
+    if (finding == null) return null;
+    final start = day.add(const Duration(days: 1));
+    return DietBreakProposal(
+      finding: finding,
+      startDate: start,
+      endDate: start.add(const Duration(days: dietBreakDurationDays)),
+    );
+  }
+
+  /// Démarre le diet break proposé (après confirmation) : 10 jours au
+  /// maintien dès demain, puis recalcul des cibles. [StateError] si aucun
+  /// diet break n'est proposable aujourd'hui.
+  Future<TargetRecalculation> startDietBreak(
+    String userId, {
+    required DateTime today,
+  }) async {
+    final day = civilDay(today);
+    final proposal = await proposeDietBreak(userId, today: day);
+    if (proposal == null) {
+      throw StateError('Aucun diet break à proposer aujourd’hui.');
+    }
+    final active = (await profiles.activeGoal(userId, day))!;
+    await profiles.updateGoal(
+      active.value.copyWith(
+        dietBreakStartDate: SetField<DateTime?>(proposal.startDate),
+      ),
+      expectedVersion: active.version,
+    );
     return recalculate(userId, today: day);
   }
 

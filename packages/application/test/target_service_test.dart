@@ -243,4 +243,66 @@ void main() {
       ),
     );
   });
+
+  test(
+    'diet break : constat de stagnation, puis 10 jours au maintien',
+    () async {
+      await setUpUser(); // sèche depuis le 1er novembre, poids stable
+      final before = await service.recalculate(user, today: today);
+      final cut = before.weeks.first.planning.calculation;
+
+      final proposal = (await service.proposeDietBreak(user, today: today))!;
+      expect(proposal.finding.weightChangeKgPerWeek.abs(), lessThan(0.1));
+      expect(proposal.startDate, DateTime.utc(2026, 12, 24));
+      expect(proposal.endDate, DateTime.utc(2027, 1, 3));
+
+      final r = await service.startDietBreak(user, today: today);
+      expect(r.weeks.first.planning.usesDietBreak, isTrue);
+      final goal = (await profiles.activeGoal(user, today))!.value;
+      expect(goal.dietBreakStartDate, DateTime.utc(2026, 12, 24));
+
+      double kcal(DateTime d) => r.weeks
+          .expand((w) => w.planning.days)
+          .firstWhere((t) => t.date == d)
+          .caloriesKcal;
+      expect(
+        kcal(DateTime.utc(2026, 12, 24)),
+        closeTo(cut.maintenanceCaloriesKcal, 1e-6),
+      );
+      expect(
+        kcal(DateTime.utc(2027, 1, 3)),
+        closeTo(cut.targetCaloriesKcal, 1e-6),
+      );
+      // Aujourd'hui reste figé à la cible de sèche.
+      expect(
+        (await targets.targetOn(user, today))!.referenceCaloriesKcal,
+        closeTo(cut.targetCaloriesKcal, 1e-6),
+      );
+
+      // Pendant le diet break et les 3 semaines suivantes : rien de proposé.
+      expect(await service.proposeDietBreak(user, today: today), isNull);
+      await expectLater(
+        service.startDietBreak(user, today: today),
+        throwsStateError,
+      );
+    },
+  );
+
+  test('diet break : rien en grossesse ou allaitement', () async {
+    await setUpUser();
+    final p = (await profiles.profile(user))!;
+    await profiles.saveProfile(
+      UserProfile(
+        userId: user,
+        birthDate: p.birthDate,
+        height: p.height,
+        gender: p.gender,
+        activityLevel: p.activityLevel,
+        pregnantOrBreastfeeding: true,
+        createdAt: at,
+        updatedAt: at,
+      ),
+    );
+    expect(await service.proposeDietBreak(user, today: today), isNull);
+  });
 }

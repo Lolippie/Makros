@@ -59,21 +59,52 @@ MeasuredExpenditure? measureExpenditure({
       .toList();
   if (complete.length < minimumExpenditureLoggedDays) return null;
 
+  final trend = weightTrend(
+    weights: weights,
+    from: from,
+    to: day,
+    minimumWeighIns: minimumExpenditureWeighIns,
+    minimumSpanDays: minimumExpenditureWeighInSpanDays,
+  );
+  if (trend == null) return null;
+
+  final intake = complete.reduce((a, b) => a + b) / complete.length;
+  return MeasuredExpenditure(
+    kcalPerDay: intake - trend.kgPerDay * kcalPerKgBodyMass,
+    averageIntakeKcal: intake,
+    weightChangeKgPerWeek: trend.kgPerDay * 7,
+    loggedDays: complete.length,
+    weighIns: trend.weighIns,
+  );
+}
+
+/// Pente des moindres carrés des pesées de [from] (inclus) à [to] (exclu),
+/// en kg par jour : robuste aux variations d'eau. Null avec moins de
+/// [minimumWeighIns] pesées ou un écart de moins de [minimumSpanDays] jours
+/// entre la première et la dernière.
+({double kgPerDay, int weighIns})? weightTrend({
+  required List<WeightHistory> weights,
+  required DateTime from,
+  required DateTime to,
+  required int minimumWeighIns,
+  required int minimumSpanDays,
+}) {
+  final start = civilDay(from);
+  final end = civilDay(to);
   final points = [
     for (final w in weights)
-      if (inWindow(civilDay(w.measuredAt)))
+      if (!civilDay(w.measuredAt).isBefore(start) &&
+          civilDay(w.measuredAt).isBefore(end))
         (
-          x: civilDay(w.measuredAt).difference(from).inDays.toDouble(),
+          x: civilDay(w.measuredAt).difference(start).inDays.toDouble(),
           y: w.weight,
         ),
   ];
-  if (points.length < minimumExpenditureWeighIns) return null;
+  if (points.isEmpty || points.length < minimumWeighIns) return null;
   final xs = points.map((p) => p.x);
   final span =
       xs.reduce((a, b) => a > b ? a : b) - xs.reduce((a, b) => a < b ? a : b);
-  if (span < minimumExpenditureWeighInSpanDays) return null;
-
-  // Pente des moindres carrés (kg par jour) : robuste aux variations d'eau.
+  if (span < minimumSpanDays) return null;
   final n = points.length;
   final meanX = points.fold<double>(0, (s, p) => s + p.x) / n;
   final meanY = points.fold<double>(0, (s, p) => s + p.y) / n;
@@ -84,14 +115,5 @@ MeasuredExpenditure? measureExpenditure({
     den += (p.x - meanX) * (p.x - meanX);
   }
   if (den == 0) return null;
-  final slope = num / den;
-
-  final intake = complete.reduce((a, b) => a + b) / complete.length;
-  return MeasuredExpenditure(
-    kcalPerDay: intake - slope * kcalPerKgBodyMass,
-    averageIntakeKcal: intake,
-    weightChangeKgPerWeek: slope * 7,
-    loggedDays: complete.length,
-    weighIns: n,
-  );
+  return (kgPerDay: num / den, weighIns: n);
 }

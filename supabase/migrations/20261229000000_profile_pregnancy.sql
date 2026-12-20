@@ -7,3 +7,8 @@
 
 alter table public.user_profiles
   add column pregnant_or_breastfeeding boolean not null default false;
+
+-- Diet break (sèche seulement) : premier jour des 10 jours au maintien
+-- proposés après 3 semaines de stagnation. Seul le dernier est gardé.
+alter table public.user_goals
+  add column diet_break_start_date date;

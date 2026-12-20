@@ -930,6 +930,15 @@ class $UserGoalsTable extends UserGoals
         requiredDuringInsert: false,
       );
   @override
+  late final GeneratedColumnWithTypeConverter<DateTime?, String>
+  dietBreakStartDate = GeneratedColumn<String>(
+    'diet_break_start_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<DateTime?>($UserGoalsTable.$converterdietBreakStartDaten);
+  @override
   List<GeneratedColumn> get $columns => [
     createdAt,
     updatedAt,
@@ -948,6 +957,7 @@ class $UserGoalsTable extends UserGoals
     startDate,
     endDate,
     calorieAdjustmentPercentage,
+    dietBreakStartDate,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1146,6 +1156,12 @@ class $UserGoalsTable extends UserGoals
         DriftSqlType.double,
         data['${effectivePrefix}calorie_adjustment_percentage'],
       ),
+      dietBreakStartDate: $UserGoalsTable.$converterdietBreakStartDaten.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}diet_break_start_date'],
+        ),
+      ),
     );
   }
 
@@ -1172,6 +1188,10 @@ class $UserGoalsTable extends UserGoals
       const CivilDayConverter();
   static TypeConverter<DateTime?, String?> $converterendDaten =
       NullAwareTypeConverter.wrap($converterendDate);
+  static TypeConverter<DateTime, String> $converterdietBreakStartDate =
+      const CivilDayConverter();
+  static TypeConverter<DateTime?, String?> $converterdietBreakStartDaten =
+      NullAwareTypeConverter.wrap($converterdietBreakStartDate);
 }
 
 class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
@@ -1192,6 +1212,7 @@ class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
   final DateTime startDate;
   final DateTime? endDate;
   final double? calorieAdjustmentPercentage;
+  final DateTime? dietBreakStartDate;
   const UserGoalRow({
     required this.createdAt,
     required this.updatedAt,
@@ -1210,6 +1231,7 @@ class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
     required this.startDate,
     this.endDate,
     this.calorieAdjustmentPercentage,
+    this.dietBreakStartDate,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1273,6 +1295,11 @@ class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
         calorieAdjustmentPercentage,
       );
     }
+    if (!nullToAbsent || dietBreakStartDate != null) {
+      map['diet_break_start_date'] = Variable<String>(
+        $UserGoalsTable.$converterdietBreakStartDaten.toSql(dietBreakStartDate),
+      );
+    }
     return map;
   }
 
@@ -1314,6 +1341,9 @@ class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
           calorieAdjustmentPercentage == null && nullToAbsent
           ? const Value.absent()
           : Value(calorieAdjustmentPercentage),
+      dietBreakStartDate: dietBreakStartDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dietBreakStartDate),
     );
   }
 
@@ -1356,6 +1386,9 @@ class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
       calorieAdjustmentPercentage: serializer.fromJson<double?>(
         json['calorieAdjustmentPercentage'],
       ),
+      dietBreakStartDate: serializer.fromJson<DateTime?>(
+        json['dietBreakStartDate'],
+      ),
     );
   }
   @override
@@ -1393,6 +1426,7 @@ class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
       'calorieAdjustmentPercentage': serializer.toJson<double?>(
         calorieAdjustmentPercentage,
       ),
+      'dietBreakStartDate': serializer.toJson<DateTime?>(dietBreakStartDate),
     };
   }
 
@@ -1414,6 +1448,7 @@ class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
     DateTime? startDate,
     Value<DateTime?> endDate = const Value.absent(),
     Value<double?> calorieAdjustmentPercentage = const Value.absent(),
+    Value<DateTime?> dietBreakStartDate = const Value.absent(),
   }) => UserGoalRow(
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -1443,6 +1478,9 @@ class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
     calorieAdjustmentPercentage: calorieAdjustmentPercentage.present
         ? calorieAdjustmentPercentage.value
         : this.calorieAdjustmentPercentage,
+    dietBreakStartDate: dietBreakStartDate.present
+        ? dietBreakStartDate.value
+        : this.dietBreakStartDate,
   );
   UserGoalRow copyWithCompanion(UserGoalsCompanion data) {
     return UserGoalRow(
@@ -1482,6 +1520,9 @@ class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
       calorieAdjustmentPercentage: data.calorieAdjustmentPercentage.present
           ? data.calorieAdjustmentPercentage.value
           : this.calorieAdjustmentPercentage,
+      dietBreakStartDate: data.dietBreakStartDate.present
+          ? data.dietBreakStartDate.value
+          : this.dietBreakStartDate,
     );
   }
 
@@ -1510,7 +1551,8 @@ class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
           )
           ..write('startDate: $startDate, ')
           ..write('endDate: $endDate, ')
-          ..write('calorieAdjustmentPercentage: $calorieAdjustmentPercentage')
+          ..write('calorieAdjustmentPercentage: $calorieAdjustmentPercentage, ')
+          ..write('dietBreakStartDate: $dietBreakStartDate')
           ..write(')'))
         .toString();
   }
@@ -1534,6 +1576,7 @@ class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
     startDate,
     endDate,
     calorieAdjustmentPercentage,
+    dietBreakStartDate,
   );
   @override
   bool operator ==(Object other) =>
@@ -1559,7 +1602,8 @@ class UserGoalRow extends DataClass implements Insertable<UserGoalRow> {
           other.startDate == this.startDate &&
           other.endDate == this.endDate &&
           other.calorieAdjustmentPercentage ==
-              this.calorieAdjustmentPercentage);
+              this.calorieAdjustmentPercentage &&
+          other.dietBreakStartDate == this.dietBreakStartDate);
 }
 
 class UserGoalsCompanion extends UpdateCompanion<UserGoalRow> {
@@ -1580,6 +1624,7 @@ class UserGoalsCompanion extends UpdateCompanion<UserGoalRow> {
   final Value<DateTime> startDate;
   final Value<DateTime?> endDate;
   final Value<double?> calorieAdjustmentPercentage;
+  final Value<DateTime?> dietBreakStartDate;
   final Value<int> rowid;
   const UserGoalsCompanion({
     this.createdAt = const Value.absent(),
@@ -1599,6 +1644,7 @@ class UserGoalsCompanion extends UpdateCompanion<UserGoalRow> {
     this.startDate = const Value.absent(),
     this.endDate = const Value.absent(),
     this.calorieAdjustmentPercentage = const Value.absent(),
+    this.dietBreakStartDate = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   UserGoalsCompanion.insert({
@@ -1619,6 +1665,7 @@ class UserGoalsCompanion extends UpdateCompanion<UserGoalRow> {
     required DateTime startDate,
     this.endDate = const Value.absent(),
     this.calorieAdjustmentPercentage = const Value.absent(),
+    this.dietBreakStartDate = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : createdAt = Value(createdAt),
        updatedAt = Value(updatedAt),
@@ -1644,6 +1691,7 @@ class UserGoalsCompanion extends UpdateCompanion<UserGoalRow> {
     Expression<String>? startDate,
     Expression<String>? endDate,
     Expression<double>? calorieAdjustmentPercentage,
+    Expression<String>? dietBreakStartDate,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1672,6 +1720,8 @@ class UserGoalsCompanion extends UpdateCompanion<UserGoalRow> {
       if (endDate != null) 'end_date': endDate,
       if (calorieAdjustmentPercentage != null)
         'calorie_adjustment_percentage': calorieAdjustmentPercentage,
+      if (dietBreakStartDate != null)
+        'diet_break_start_date': dietBreakStartDate,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1694,6 +1744,7 @@ class UserGoalsCompanion extends UpdateCompanion<UserGoalRow> {
     Value<DateTime>? startDate,
     Value<DateTime?>? endDate,
     Value<double?>? calorieAdjustmentPercentage,
+    Value<DateTime?>? dietBreakStartDate,
     Value<int>? rowid,
   }) {
     return UserGoalsCompanion(
@@ -1722,6 +1773,7 @@ class UserGoalsCompanion extends UpdateCompanion<UserGoalRow> {
       endDate: endDate ?? this.endDate,
       calorieAdjustmentPercentage:
           calorieAdjustmentPercentage ?? this.calorieAdjustmentPercentage,
+      dietBreakStartDate: dietBreakStartDate ?? this.dietBreakStartDate,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1804,6 +1856,13 @@ class UserGoalsCompanion extends UpdateCompanion<UserGoalRow> {
         calorieAdjustmentPercentage.value,
       );
     }
+    if (dietBreakStartDate.present) {
+      map['diet_break_start_date'] = Variable<String>(
+        $UserGoalsTable.$converterdietBreakStartDaten.toSql(
+          dietBreakStartDate.value,
+        ),
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1836,6 +1895,7 @@ class UserGoalsCompanion extends UpdateCompanion<UserGoalRow> {
           ..write('startDate: $startDate, ')
           ..write('endDate: $endDate, ')
           ..write('calorieAdjustmentPercentage: $calorieAdjustmentPercentage, ')
+          ..write('dietBreakStartDate: $dietBreakStartDate, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -20639,6 +20699,7 @@ typedef $$UserGoalsTableCreateCompanionBuilder =
       required DateTime startDate,
       Value<DateTime?> endDate,
       Value<double?> calorieAdjustmentPercentage,
+      Value<DateTime?> dietBreakStartDate,
       Value<int> rowid,
     });
 typedef $$UserGoalsTableUpdateCompanionBuilder =
@@ -20660,6 +20721,7 @@ typedef $$UserGoalsTableUpdateCompanionBuilder =
       Value<DateTime> startDate,
       Value<DateTime?> endDate,
       Value<double?> calorieAdjustmentPercentage,
+      Value<DateTime?> dietBreakStartDate,
       Value<int> rowid,
     });
 
@@ -20793,6 +20855,12 @@ class $$UserGoalsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnWithTypeConverterFilters<DateTime?, DateTime, String>
+  get dietBreakStartDate => $composableBuilder(
+    column: $table.dietBreakStartDate,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
   Expression<bool> nutritionTransitionsRefs(
     Expression<bool> Function($$NutritionTransitionsTableFilterComposer f) f,
   ) {
@@ -20915,6 +20983,11 @@ class $$UserGoalsTableOrderingComposer
     column: $table.calorieAdjustmentPercentage,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get dietBreakStartDate => $composableBuilder(
+    column: $table.dietBreakStartDate,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$UserGoalsTableAnnotationComposer
@@ -20997,6 +21070,12 @@ class $$UserGoalsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumnWithTypeConverter<DateTime?, String> get dietBreakStartDate =>
+      $composableBuilder(
+        column: $table.dietBreakStartDate,
+        builder: (column) => column,
+      );
+
   Expression<T> nutritionTransitionsRefs<T extends Object>(
     Expression<T> Function($$NutritionTransitionsTableAnnotationComposer a) f,
   ) {
@@ -21073,6 +21152,7 @@ class $$UserGoalsTableTableManager
                 Value<DateTime?> endDate = const Value.absent(),
                 Value<double?> calorieAdjustmentPercentage =
                     const Value.absent(),
+                Value<DateTime?> dietBreakStartDate = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => UserGoalsCompanion(
                 createdAt: createdAt,
@@ -21094,6 +21174,7 @@ class $$UserGoalsTableTableManager
                 startDate: startDate,
                 endDate: endDate,
                 calorieAdjustmentPercentage: calorieAdjustmentPercentage,
+                dietBreakStartDate: dietBreakStartDate,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -21119,6 +21200,7 @@ class $$UserGoalsTableTableManager
                 Value<DateTime?> endDate = const Value.absent(),
                 Value<double?> calorieAdjustmentPercentage =
                     const Value.absent(),
+                Value<DateTime?> dietBreakStartDate = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => UserGoalsCompanion.insert(
                 createdAt: createdAt,
@@ -21140,6 +21222,7 @@ class $$UserGoalsTableTableManager
                 startDate: startDate,
                 endDate: endDate,
                 calorieAdjustmentPercentage: calorieAdjustmentPercentage,
+                dietBreakStartDate: dietBreakStartDate,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

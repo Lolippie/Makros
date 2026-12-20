@@ -95,6 +95,7 @@ class MakrosDatabase extends _$MakrosDatabase {
       }
       if (from < 11) {
         await m.addColumn(userProfiles, userProfiles.pregnantOrBreastfeeding);
+        await m.addColumn(userGoals, userGoals.dietBreakStartDate);
       }
     },
     beforeOpen: (details) async {

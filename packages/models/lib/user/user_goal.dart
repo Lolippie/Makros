@@ -6,6 +6,9 @@ import 'user_goal_validation.dart';
 
 enum GoalType { cut, bulk, maintenance }
 
+/// Durée d'un diet break : 10 jours au maintien.
+const dietBreakDurationDays = 10;
+
 /// Objectif et ses atteintes historiques.
 ///
 /// `type`, `startDate`, `id` et `userId` ne sont pas modifiables via copyWith.
@@ -30,6 +33,11 @@ class UserGoal {
   final DateTime? endDate;
   final double? calorieAdjustmentPercentage;
 
+  /// Premier jour d'un diet break (sèche seulement, décision du 20 décembre
+  /// 2026) : pendant [dietBreakDurationDays] jours, les cibles passent au
+  /// maintien. Seul le dernier diet break est gardé.
+  final DateTime? dietBreakStartDate;
+
   const UserGoal({
     required this.id,
     required this.userId,
@@ -44,7 +52,23 @@ class UserGoal {
     required this.startDate,
     this.endDate,
     this.calorieAdjustmentPercentage,
+    this.dietBreakStartDate,
   });
+
+  /// Lendemain du dernier jour du diet break, ou null.
+  DateTime? get dietBreakEndDate => dietBreakStartDate == null
+      ? null
+      : civilDay(
+          dietBreakStartDate!,
+        ).add(const Duration(days: dietBreakDurationDays));
+
+  /// Vrai si [date] tombe dans le diet break d'une sèche.
+  bool isDietBreakDay(DateTime date) {
+    if (type != GoalType.cut || dietBreakStartDate == null) return false;
+    final day = civilDay(date);
+    return !day.isBefore(civilDay(dietBreakStartDate!)) &&
+        day.isBefore(dietBreakEndDate!);
+  }
 
   bool _withinPeriod(DateTime value) {
     final day = civilDay(value);
@@ -328,6 +352,7 @@ class UserGoal {
     FieldUpdate<DateTime?> endDate = const KeepField<DateTime?>(),
     FieldUpdate<double?> calorieAdjustmentPercentage =
         const KeepField<double?>(),
+    FieldUpdate<DateTime?> dietBreakStartDate = const KeepField<DateTime?>(),
   }) {
     final requestedMethod = switch (targetBodyFatMeasurementMethod) {
       KeepField<String?>() => this.targetBodyFatMeasurementMethod,
@@ -380,6 +405,10 @@ class UserGoal {
         KeepField<double?>() => this.calorieAdjustmentPercentage,
         SetField<double?>(:final value) => value,
       },
+      dietBreakStartDate: switch (dietBreakStartDate) {
+        KeepField<DateTime?>() => this.dietBreakStartDate,
+        SetField<DateTime?>(:final value) => value,
+      },
     );
   }
 
@@ -402,7 +431,8 @@ class UserGoal {
               targetBodyFatPercentageAchievedAt &&
           other.startDate == startDate &&
           other.endDate == endDate &&
-          other.calorieAdjustmentPercentage == calorieAdjustmentPercentage;
+          other.calorieAdjustmentPercentage == calorieAdjustmentPercentage &&
+          other.dietBreakStartDate == dietBreakStartDate;
 
   @override
   int get hashCode => Object.hashAll([
@@ -419,6 +449,7 @@ class UserGoal {
     startDate,
     endDate,
     calorieAdjustmentPercentage,
+    dietBreakStartDate,
   ]);
 
   @override
@@ -433,5 +464,6 @@ class UserGoal {
       'targetWeightAchievedAt: $targetWeightAchievedAt, '
       'targetBodyFatPercentageAchievedAt: $targetBodyFatPercentageAchievedAt, '
       'startDate: $startDate, endDate: $endDate, '
-      'calorieAdjustmentPercentage: $calorieAdjustmentPercentage)';
+      'calorieAdjustmentPercentage: $calorieAdjustmentPercentage, '
+      'dietBreakStartDate: $dietBreakStartDate)';
 }

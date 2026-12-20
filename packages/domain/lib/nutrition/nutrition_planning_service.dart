@@ -132,7 +132,15 @@ class NutritionPlanningService {
     // s'ajoute à la cible de la semaine. La cible varie avec les séances
     // prévues : une transition ne devient pas caduque à chaque planning.
     // Jamais sous le plancher de santé.
-    double caloriesAt(DateTime date) => transition == null
+    // Diet break d'une sèche : maintien (corrigé par la dépense mesurée),
+    // prioritaire sur la transition. Les macros gardent la répartition de
+    // la sèche : protéines identiques, le surplus va surtout aux glucides.
+    double caloriesAt(DateTime date) => goal.isDietBreakDay(date)
+        ? max(
+            calculation.minimumCaloriesKcal,
+            calculation.maintenanceCaloriesKcal,
+          )
+        : transition == null
         ? calculation.targetCaloriesKcal
         : max(
             calculation.minimumCaloriesKcal,
@@ -196,6 +204,9 @@ class NutritionPlanningService {
       calculation: calculation,
       distribution: distribution,
       usesTransition: transition != null,
+      usesDietBreak: [
+        for (var i = 0; i < 7; i++) start.add(Duration(days: i)),
+      ].any(goal.isDietBreakDay),
     );
   }
 

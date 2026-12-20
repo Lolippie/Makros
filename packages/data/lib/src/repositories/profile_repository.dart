@@ -153,6 +153,7 @@ class ProfileRepository {
     startDate: goal.startDate,
     endDate: Value(goal.endDate),
     calorieAdjustmentPercentage: Value(goal.calorieAdjustmentPercentage),
+    dietBreakStartDate: Value(goal.dietBreakStartDate),
     createdAt: createdAt,
     updatedAt: updatedAt,
     deletedAt: const Value(null),
@@ -173,5 +174,6 @@ class ProfileRepository {
     startDate: row.startDate,
     endDate: row.endDate,
     calorieAdjustmentPercentage: row.calorieAdjustmentPercentage,
+    dietBreakStartDate: row.dietBreakStartDate,
   );
 }

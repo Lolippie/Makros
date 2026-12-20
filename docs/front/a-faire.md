@@ -11,6 +11,7 @@
 - [ ] **Jours invalides (A2)** : afficher et expliquer les jours dont la cible est insuffisante.
 - [ ] **Garde-fous** : mention « ne remplace pas un avis médical » ; question grossesse ou allaitement dans le profil (`pregnantOrBreastfeeding`, conseil de voir un professionnel) ; message si `skipped == underage` (18 ans et plus) ; expliquer quand la cible est relevée au plancher (`floorApplied`) ou le déficit bloqué (`deficitBlocked`). (§ 26)
 - [ ] **Dépense mesurée** : afficher la dépense mesurée et la correction appliquée (`TargetRecalculation.measured`, `maintenanceCorrectionKcal`), et ce qui manque sinon (14 jours saisis complets, 8 pesées sur 14 jours). (§ 26)
+- [ ] **Diet break** : en sèche, afficher le constat (`TargetService.proposeDietBreak` : période, évolution du poids en kg/semaine, pesées) puis proposer 10 jours au maintien (`startDietBreak`), en expliquant que la sèche reprend ensuite. Signaler les semaines concernées (`usesDietBreak`). (§ 26)
 
 ## Suivi
 
