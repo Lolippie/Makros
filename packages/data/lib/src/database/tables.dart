@@ -357,3 +357,23 @@ class PantryItems extends Table with SyncColumns, NutritionColumns {
   @override
   Set<Column> get primaryKey => {userId, foodId};
 }
+
+/// Préférences alimentaires (USR-04), une ligne par utilisateur.
+@DataClassName('MealPreferencesRow')
+class MealPreferencesTable extends Table with SyncColumns {
+  @override
+  String get tableName => 'meal_preferences';
+
+  TextColumn get userId => text()();
+  TextColumn get diet => textEnum<Diet>()();
+  TextColumn get allergies => text().map(const StringListConverter())();
+  TextColumn get exclusions => text().map(const StringListConverter())();
+  TextColumn get likes => text().map(const StringListConverter())();
+  IntColumn get maxPrepMinutes => integer().nullable()();
+  TextColumn get equipment => text().map(const StringListConverter())();
+  IntColumn get servingsPerMeal => integer().withDefault(const Constant(1))();
+  TextColumn get budget => textEnum<FoodBudget>().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {userId};
+}

@@ -73,11 +73,12 @@ jobs:
             packages/models/lib packages/models/test \
             packages/domain/lib packages/domain/test \
             packages/data/lib packages/data/test \
+            packages/application/lib packages/application/test \
             apps/makros_app/lib apps/makros_app/test
 
       - name: Analyse des packages Dart
         run: |
-          for pkg in core models domain data; do
+          for pkg in core models domain data application; do
             (cd packages/$pkg && dart analyze --fatal-infos)
           done
 
@@ -87,6 +88,7 @@ jobs:
           (cd packages/models && dart test)
           (cd packages/domain && dart test)
           (cd packages/data && dart test)
+          (cd packages/application && dart test)
 
       # Le code Drift généré est versionné : il doit correspondre au schéma.
       - name: Code généré à jour

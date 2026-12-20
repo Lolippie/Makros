@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:makros_core/makros_core.dart';
 
@@ -30,4 +32,18 @@ String formatCivilDay(DateTime value) {
   final m = day.month.toString().padLeft(2, '0');
   final d = day.day.toString().padLeft(2, '0');
   return '$y-$m-$d';
+}
+
+/// Liste de textes stockée en JSON (`["four","micro-ondes"]`), en local
+/// comme sur Supabase (colonne text) : la synchronisation la transporte
+/// telle quelle.
+class StringListConverter extends TypeConverter<List<String>, String> {
+  const StringListConverter();
+
+  @override
+  List<String> fromSql(String fromDb) =>
+      (jsonDecode(fromDb) as List).cast<String>();
+
+  @override
+  String toSql(List<String> value) => jsonEncode(value);
 }

@@ -1,0 +1,5 @@
+/// Cas d'usage de Makros : orchestrent les dépôts (data) et les règles
+/// métier (domain). Aucune interface ici.
+library;
+
+export 'src/meal_generation_service.dart';

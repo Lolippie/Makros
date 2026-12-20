@@ -9,6 +9,7 @@ environment:
 resolution: workspace
 
 dependencies:
+  crypto: ^3.0.8
   drift: ^2.35.4
   http: ^1.6.0
   makros_core: ^1.0.0
