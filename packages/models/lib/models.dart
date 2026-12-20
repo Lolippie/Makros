@@ -14,6 +14,7 @@ export 'alimentation/food.dart';
 export 'alimentation/macros.dart';
 export 'alimentation/meal.dart';
 export 'alimentation/meal_item.dart';
+export 'alimentation/planned_meal.dart';
 export 'alimentation/quantity_unit.dart';
 export 'alimentation/meal_type.dart';
 export 'alimentation/food_category.dart';

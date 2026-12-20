@@ -99,6 +99,38 @@ begin
 end;
 $$;
 
+-- Repas prévus : isolation et cohérence recette / portions.
+select set_config('request.jwt.claim.sub',
+  '11111111-1111-1111-1111-111111111111', false);
+insert into public.planned_meals
+  (id, user_id, date, type, recipe_id, recipe_servings, created_at, updated_at)
+values ('p1', '11111111-1111-1111-1111-111111111111', '2026-12-22', 'lunch',
+  'r1', 1.5, now(), now());
+
+do $$
+begin
+  begin
+    insert into public.planned_meals
+      (id, user_id, date, type, recipe_id, created_at, updated_at)
+    values ('p2', '11111111-1111-1111-1111-111111111111', '2026-12-22',
+      'dinner', 'r1', now(), now());
+    raise exception 'Contrainte : recette sans portions acceptée';
+  exception when check_violation then
+    null; -- attendu
+  end;
+end;
+$$;
+
+select set_config('request.jwt.claim.sub',
+  '22222222-2222-2222-2222-222222222222', false);
+do $$
+begin
+  if (select count(*) from public.planned_meals) <> 0 then
+    raise exception 'RLS : repas prévus d''un autre utilisateur visibles';
+  end if;
+end;
+$$;
+
 -- Suppression du compte (F12).
 -- Utilisateur 2 : une pesée, qui doit survivre à la suppression du compte 1.
 insert into public.weight_entries
@@ -149,6 +181,8 @@ begin
   if exists (select 1 from public.weight_entries
              where user_id = '11111111-1111-1111-1111-111111111111')
      or exists (select 1 from public.daily_target_snapshots
+                where user_id = '11111111-1111-1111-1111-111111111111')
+     or exists (select 1 from public.planned_meals
                 where user_id = '11111111-1111-1111-1111-111111111111') then
     raise exception 'Données du compte 1 non supprimées (cascade)';
   end if;

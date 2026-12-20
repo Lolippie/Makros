@@ -477,3 +477,16 @@ Décisions du 20 décembre 2026 : suppression par **fonction SQL** (pas d'Edge F
 Reste pour l'app : écrans d'export (enregistrer ou partager le fichier) et de suppression (double confirmation), synchroniser avant d'exporter.
 
 Tests : data 78.
+
+## 13. Repas prévus, MEAL-06 (branche `feat/planned-meals`)
+
+Décisions du 20 décembre 2026 : un repas prévu contient **une recette (portions décimales) et/ou des aliments libres** ; il est rattaché à une **date et un type de repas**, indépendamment du planning sportif ; **un plan reste un plan** : les bilans ne comptent que le journal, et « marquer comme mangé » le copie dans un `Meal` aux valeurs figées ; le plan est **comparé à la cible figée** du jour.
+
+| Couche | Contenu |
+|---|---|
+| models | `PlannedMeal` (recette et portions vont ensemble, plan vide refusé, `eatenMealId`) |
+| domain | `plannedMealMacros` (null si la recette manque : pas de total à moitié), `mealFromPlan` (ingrédients mis à l'échelle des portions puis figés), `planDay` → `PlannedDayResult` (total, plans non comptés, écart avec la cible via `NutritionVariance` ; aucun écart pour un jour invalide A2) |
+| data | Tables `planned_meals` et `planned_meal_items` (schéma v4, migration testée sur une base v3), `PlannedMealRepository` (`markEaten` révoque la validation manuelle du jour, `unmarkEaten` supprime le repas du journal, supprimer un plan garde le repas mangé), synchronisation et export RGPD |
+| supabase | Migration `20261221000000_planned_meals.sql` (RLS, contrainte recette / portions), testée en CI ; **à appliquer sur le projet** |
+
+Tests : models 17, domain 406, data 88.

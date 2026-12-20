@@ -165,6 +165,9 @@ void main() {
         ),
       );
       await v3.customStatement('DROP TABLE daily_target_snapshots');
+      // Tables apparues après la v2 (v4 : repas prévus).
+      await v3.customStatement('DROP TABLE planned_meal_items');
+      await v3.customStatement('DROP TABLE planned_meals');
       await v3.customStatement('PRAGMA user_version = 2');
       await v3.close();
 
@@ -181,7 +184,7 @@ void main() {
       final version = await migrated
           .customSelect('PRAGMA user_version')
           .getSingle();
-      expect(version.data.values.single, 3);
+      expect(version.data.values.single, migrated.schemaVersion);
       await migrated.close();
     } finally {
       await dir.delete(recursive: true);

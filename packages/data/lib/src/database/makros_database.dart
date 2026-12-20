@@ -25,6 +25,8 @@ part 'makros_database.g.dart';
     PlannedSessions,
     DailyValidations,
     DailyTargetSnapshots,
+    PlannedMeals,
+    PlannedMealItems,
     SyncCursors,
   ],
 )
@@ -35,9 +37,9 @@ class MakrosDatabase extends _$MakrosDatabase {
 
   @override
   /// v1 : schéma initial (F3). v2 : curseurs de synchronisation (F11).
-  /// v3 : cibles du jour figées.
+  /// v3 : cibles du jour figées. v4 : repas prévus.
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   /// Tables synchronisées avec Supabase, dans un ordre compatible avec les
   /// clés étrangères (parents avant enfants).
@@ -50,6 +52,11 @@ class MakrosDatabase extends _$MakrosDatabase {
     onUpgrade: (m, from, to) async {
       if (from < 2) await m.createTable(syncCursors);
       if (from < 3) await m.createTable(dailyTargetSnapshots);
+      if (from < 4) {
+        await m.createTable(plannedMeals);
+        await m.createTable(plannedMealItems);
+        await m.createIndex(plannedMealByUserDate);
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

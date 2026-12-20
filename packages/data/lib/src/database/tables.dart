@@ -310,3 +310,32 @@ class DailyValidations extends Table with SyncColumns {
   @override
   Set<Column> get primaryKey => {userId, date};
 }
+
+/// Repas prévus (MEAL-06) : date + type de repas, recette et/ou aliments
+/// libres. [eatenMealId] : repas du journal créé par « marquer comme mangé ».
+@DataClassName('PlannedMealRow')
+@TableIndex(name: 'planned_meal_by_user_date', columns: {#userId, #date})
+class PlannedMeals extends Table with SyncColumns {
+  TextColumn get id => text()();
+  TextColumn get userId => text()();
+  TextColumn get date => text().map(const CivilDayConverter())();
+  TextColumn get type => textEnum<MealType>()();
+  TextColumn get name => text().nullable()();
+  TextColumn get recipeId => text().nullable()();
+  RealColumn get recipeServings => real().nullable()();
+  TextColumn get eatenMealId => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Aliments libres d'un repas prévu (copies figées).
+@DataClassName('PlannedMealItemRow')
+class PlannedMealItems extends Table
+    with SyncColumns, NutritionColumns, FoodSnapshotColumns {
+  TextColumn get id => text()();
+  TextColumn get plannedMealId => text().references(PlannedMeals, #id)();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
