@@ -116,4 +116,22 @@ void main() {
       throwsArgumentError,
     );
   });
+
+  test('séance par identifiant ; période bornée des deux côtés', () async {
+    for (final (id, day) in [('w1', 1), ('w2', 10), ('w3', 20)]) {
+      await repo.saveWorkout(workout(id, DateTime.utc(2026, 12, day), []));
+    }
+    expect(
+      (await repo.workouts(
+        'u1',
+        from: DateTime.utc(2026, 12, 1),
+        to: DateTime.utc(2026, 12, 10),
+      )).map((w) => w.id),
+      ['w2', 'w1'],
+    );
+    expect((await repo.workout('u1', 'w2'))!.date, DateTime.utc(2026, 12, 10));
+    expect(await repo.workout('u2', 'w2'), isNull);
+    await repo.deleteWorkout('w2');
+    expect(await repo.workout('u1', 'w2'), isNull);
+  });
 }

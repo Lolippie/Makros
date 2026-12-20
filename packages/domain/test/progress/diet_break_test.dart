@@ -154,4 +154,35 @@ void main() {
     );
     expect(r.days[3].caloriesKcal, lessThan(maintenance));
   });
+
+  test('dépense mesurée faussée pendant le diet break et 7 jours après', () {
+    // Diet break du 21 au 30 décembre ; poids stabilisé dès le 7 janvier.
+    final g = goal(breakStart: DateTime.utc(2026, 12, 21));
+    bool distorts(DateTime from, DateTime to) =>
+        dietBreakDistortsWeights(g, from, to);
+    expect(
+      distorts(DateTime.utc(2026, 11, 23), DateTime.utc(2026, 12, 21)),
+      isFalse,
+    );
+    expect(
+      distorts(DateTime.utc(2026, 11, 24), DateTime.utc(2026, 12, 22)),
+      isTrue,
+    );
+    expect(
+      distorts(DateTime.utc(2027, 1, 6), DateTime.utc(2027, 2, 3)),
+      isTrue,
+    );
+    expect(
+      distorts(DateTime.utc(2027, 1, 7), DateTime.utc(2027, 2, 4)),
+      isFalse,
+    );
+    expect(
+      dietBreakDistortsWeights(
+        goal(),
+        DateTime.utc(2026, 11, 24),
+        DateTime.utc(2026, 12, 22),
+      ),
+      isFalse,
+    );
+  });
 }
