@@ -183,6 +183,43 @@ begin
 end;
 $$;
 
+-- Courses : isolation, quantité et unité ensemble.
+select set_config('request.jwt.claim.sub',
+  '11111111-1111-1111-1111-111111111111', false);
+insert into public.shopping_lists (id, user_id, name, created_at, updated_at)
+values ('l1', '11111111-1111-1111-1111-111111111111', 'Semaine', now(), now());
+insert into public.shopping_items
+  (id, user_id, shopping_list_id, position, name, nutrition_basis, status,
+   created_at, updated_at)
+values ('si1', '11111111-1111-1111-1111-111111111111', 'l1', 0, 'Sel',
+  'per100g', 'toBuy', now(), now());
+
+do $$
+begin
+  begin
+    insert into public.shopping_items
+      (id, user_id, shopping_list_id, position, name, nutrition_basis,
+       quantity, status, created_at, updated_at)
+    values ('si2', '11111111-1111-1111-1111-111111111111', 'l1', 1, 'Riz',
+      'per100g', 500, 'toBuy', now(), now());
+    raise exception 'Contrainte : quantité sans unité acceptée';
+  exception when check_violation then
+    null; -- attendu
+  end;
+end;
+$$;
+
+select set_config('request.jwt.claim.sub',
+  '22222222-2222-2222-2222-222222222222', false);
+do $$
+begin
+  if (select count(*) from public.shopping_lists) <> 0
+     or (select count(*) from public.shopping_items) <> 0 then
+    raise exception 'RLS : courses d''un autre utilisateur visibles';
+  end if;
+end;
+$$;
+
 -- Suppression du compte (F12).
 -- Utilisateur 2 : une pesée, qui doit survivre à la suppression du compte 1.
 insert into public.weight_entries
@@ -237,6 +274,10 @@ begin
      or exists (select 1 from public.planned_meals
                 where user_id = '11111111-1111-1111-1111-111111111111')
      or exists (select 1 from public.pantry_items
+                where user_id = '11111111-1111-1111-1111-111111111111')
+     or exists (select 1 from public.shopping_lists
+                where user_id = '11111111-1111-1111-1111-111111111111')
+     or exists (select 1 from public.shopping_items
                 where user_id = '11111111-1111-1111-1111-111111111111')
      or exists (select 1 from public.meal_preferences
                 where user_id = '11111111-1111-1111-1111-111111111111') then

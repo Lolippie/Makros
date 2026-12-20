@@ -377,3 +377,44 @@ class MealPreferencesTable extends Table with SyncColumns {
   @override
   Set<Column> get primaryKey => {userId};
 }
+
+/// Listes de courses (SHOP-01). Période renseignée si la liste est générée
+/// depuis les repas prévus.
+@DataClassName('ShoppingListRow')
+class ShoppingLists extends Table with SyncColumns {
+  TextColumn get id => text()();
+  TextColumn get userId => text()();
+  TextColumn get name => text()();
+  TextColumn get description => text().nullable()();
+  TextColumn get fromDate => text().map(const CivilDayConverter()).nullable()();
+  TextColumn get toDate => text().map(const CivilDayConverter()).nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Articles d'une liste (SHOP-02). Valeurs nutritionnelles figées si
+/// l'article est relié à un aliment, toutes nulles sinon.
+@DataClassName('ShoppingItemRow')
+class ShoppingItems extends Table with SyncColumns {
+  TextColumn get id => text()();
+  TextColumn get shoppingListId => text().references(ShoppingLists, #id)();
+  IntColumn get position => integer()();
+  TextColumn get foodId => text().nullable()();
+  TextColumn get name => text()();
+  TextColumn get nutritionBasis => textEnum<NutritionBasis>()();
+  RealColumn get calories => real().nullable()();
+  RealColumn get protein => real().nullable()();
+  RealColumn get carbohydrates => real().nullable()();
+  RealColumn get fat => real().nullable()();
+  RealColumn get fiber => real().nullable()();
+  RealColumn get servingSize => real().nullable()();
+  RealColumn get quantity => real().nullable()();
+  TextColumn get unit => textEnum<QuantityUnit>().nullable()();
+  TextColumn get store => text().nullable()();
+  TextColumn get status => textEnum<ShoppingItemStatus>()();
+  DateTimeColumn get addedToPantryAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}

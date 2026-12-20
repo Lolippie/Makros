@@ -17,8 +17,6 @@ class Food {
   /// Taille d'une portion en g ou ml (selon [nutritionBasis]), si connue.
   final double? servingSize;
 
-  final String? buyingPlaceBrandId;
-
   final FoodCategory? foodCategory;
   final List<NutritionalCategory>? nutritionalCategories;
 
@@ -29,7 +27,6 @@ class Food {
   const Food({
     required this.id,
     required this.name,
-    this.buyingPlaceBrandId,
     this.barcode,
     this.imageUrl,
     required this.macros,
