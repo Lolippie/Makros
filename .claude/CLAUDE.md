@@ -1,0 +1,1 @@
+Applique toujours le skill mode-concis, sauf si je demande des détails.

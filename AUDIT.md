@@ -505,3 +505,15 @@ Décisions du 20 décembre 2026 : quantité **facultative**, jamais décomptée 
 Choix de conception : la clé `(userId, foodId)` évite deux lignes concurrentes quand le même aliment est ajouté sur deux appareils. Les fibres ne sont pas visées par le solveur.
 
 Tests : models 20, domain 420, data 94.
+
+## 15. Recettes faisables (branche `feat/feasible-recipes`)
+
+Domaine seul (`feasibleRecipes`), sans nouvelle table : les recettes viennent de `RecipeRepository.recipes`, le garde-manger de `PantryRepository.items`, la cible de `remainingForDay`.
+
+- Disponibilité par aliment du garde-manger ; **à un ingrédient près** par défaut (`maxMissing: 1`), les manquants sont listés pour les courses.
+- Les quantités connues plafonnent les portions (comparaison en g / ml, y compris pour un stock en portions) ; plafond de 3 portions par repas.
+- La recette est mise à l'échelle d'un bloc par le solveur (pas d'une demi-portion) : ses proportions ne changent jamais.
+- Tri : complètes d'abord, puis statut du solveur, puis écart sur les protéines et les calories.
+- `toPlannedMeal` crée le repas prévu aux portions conseillées.
+
+Tests : domain 426.
