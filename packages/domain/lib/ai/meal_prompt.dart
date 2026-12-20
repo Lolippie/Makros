@@ -40,6 +40,11 @@ class MealPrompt {
 /// Longueur maximale de la demande libre (texte non fiable).
 const maxFreeTextLength = 500;
 
+/// Valeurs saisies ailleurs (préférences, noms d'aliments, plats) : non
+/// fiables elles aussi, nettoyées et bornées avant d'entrer dans le prompt.
+const maxPromptValueLength = 100;
+const maxPromptListLength = 30;
+
 /// Prompt de génération des repas (docs/ia/prompt-repas.md).
 ///
 /// Données minimales (RGPD) : cibles de macros des créneaux, préférences,
@@ -54,8 +59,11 @@ MealPrompt buildMealPrompt({
 }) {
   if (slots.isEmpty) throw ArgumentError('Aucun créneau à remplir.');
   final p = preferences;
-  String list(List<String>? values) =>
-      values == null || values.isEmpty ? 'aucun' : values.join(', ');
+  String list(List<String>? values) {
+    final clean = _cleanList(values);
+    return clean.isEmpty ? 'aucun' : clean.join(', ');
+  }
+
   String grams(double v) => v.round().toString();
 
   final user = StringBuffer()
@@ -82,7 +90,7 @@ MealPrompt buildMealPrompt({
         ? 'non précisée'
         : '${_number(available)} ${_unitLabel(item.unit)}';
     user.writeln(
-      '${_oneLine(item.foodId)} | ${_oneLine(item.foodName)} | '
+      '${_oneLine(item.foodId)} | ${_value(item.foodName)} | '
       '$quantity',
     );
   }
@@ -104,8 +112,9 @@ MealPrompt buildMealPrompt({
       'Nombre de portions cuisinées par repas : ${p?.servingsPerMeal ?? 1}',
     )
     ..writeln('Budget : ${_budgetLabel(p?.budget)}');
-  if (avoidDishes.isNotEmpty) {
-    user.writeln('Plats à ne pas reproposer : ${avoidDishes.join(', ')}');
+  final avoid = _cleanList(avoidDishes);
+  if (avoid.isNotEmpty) {
+    user.writeln('Plats à ne pas reproposer : ${avoid.join(', ')}');
   }
   final wish = _sanitize(freeText);
   user
@@ -254,6 +263,22 @@ String _sanitize(String? text) {
   }
   return clean;
 }
+
+/// Une valeur : une ligne, sans délimiteurs ni séparateurs (`|`, `,`),
+/// [maxPromptValueLength] caractères au plus.
+String _value(String value) {
+  final clean = _oneLine(
+    value.replaceAll('<<<', '').replaceAll('>>>', '').replaceAll(',', ' '),
+  ).replaceAll(RegExp(r'\s+'), ' ');
+  return clean.length > maxPromptValueLength
+      ? clean.substring(0, maxPromptValueLength).trim()
+      : clean;
+}
+
+/// Liste : valeurs nettoyées, vides retirées, [maxPromptListLength] au plus.
+List<String> _cleanList(List<String>? values) => [
+  for (final v in values ?? const <String>[]) _value(v),
+].where((v) => v.isNotEmpty).take(maxPromptListLength).toList();
 
 String _oneLine(String value) =>
     value.replaceAll(RegExp(r'[\x00-\x1F\x7F|]+'), ' ').trim();

@@ -744,3 +744,15 @@ Décisions du 20 décembre 2026. Back seul.
 - **Fibres** : un seul repère (`SecondaryNutritionConfig.fiberGrams`), repris par `NutritionDashboard.fiberGoalGrams` (fin du doublon).
 - **Copie figée** : `MealItem.secondaryPer100` (sucres, graisses saturées, sel pour 100) copié depuis l'aliment, comme les macros, et recopié dans les favoris, repas prévus, alternatives de courses et repas proposés par l'IA. Drift v14 (colonnes sur `meal_items`, `recipe_ingredients`, `planned_meal_items`) et migration `20270102000000_secondary_nutrients.sql`.
 - `Dashboard.secondary` (application) expose le résumé.
+
+## 32. Relecture sécurité (branche `fix/security-review`)
+
+Décisions du 20 décembre 2026. Back seul.
+
+- **Déjà solide** : RLS « propriétaire » sur toutes les tables, tables enfants liées au même utilisateur, `delete_my_account` réservée aux connectés (`security definer`, chemin figé), clé publique seule dans l'app, clés IA jamais journalisées, délais sur les appels réseau, code-barres vérifié.
+- 🔴 **Pagination de la synchro** : tri par heure serveur puis clé primaire. Les lignes d'un même lot ont la même heure ; sans départage, une ligne pouvait être sautée entre deux pages, et perdue.
+- 🟠 **Marge de relecture** (`SyncEngine.pullOverlap`, 2 minutes) : l'heure serveur est celle du début de l'écriture ; une écriture validée après une plus récente déjà reçue était manquée. Les lignes de la marge sont réappliquées sans effet et non comptées.
+- 🟠 **Prompt IA** : préférences, noms d'aliments et plats à éviter nettoyés comme la demande libre (une ligne, délimiteurs et séparateurs retirés), 100 caractères par valeur et 30 valeurs par liste.
+- 🟢 **`set_server_updated_at`** : chemin de recherche figé (migration `20270103000000_trigger_search_path.sql`), vérifié en CI.
+- Test : l'accord de confidentialité des tests est daté avec une horloge fixe (il était renvoyé à chaque synchro, car plus récent que les horloges simulées).
+- **Reste côté front et configuration** : UUID aléatoires, coffre sécurisé pour les clés IA, sauvegarde Android, protections de Supabase Auth (`docs/front/a-faire.md`, `docs/taches-importantes/`).
