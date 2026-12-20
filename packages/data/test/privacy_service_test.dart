@@ -5,6 +5,8 @@ import 'package:makros_data/makros_data.dart';
 import 'package:makros_models/models.dart';
 import 'package:test/test.dart';
 
+import 'support/privacy.dart';
+
 class _FailingRemote implements AccountRemote {
   @override
   Future<void> deleteAccount() async => throw StateError('hors ligne');
@@ -133,6 +135,7 @@ void main() {
 
     test('compte : distant puis local, session fermée', () async {
       final remote = InMemoryRemoteStore.forDatabase(db)..currentUserId = user;
+      await acceptPrivacyPolicy(db, user);
       await seed();
       await SyncEngine(db, remote, userId: user, clock: () => now).sync();
       expect(remote.rows('meals'), isNotEmpty);

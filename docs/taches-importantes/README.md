@@ -25,19 +25,20 @@ Légende : **🔴 avant tout partage**, **🟠 avant la première release**, **�
 - [x] 🟠 **Appliquer `supabase/migrations/20261228000000_target_weight.sql`** (fait le 20 décembre 2026, colonne vérifiée depuis l'extérieur).
 - [x] 🟠 **Appliquer `supabase/migrations/20261229000000_profile_pregnancy.sql`** (colonnes `user_profiles.pregnant_or_breastfeeding` et `user_goals.diet_break_start_date`, schéma v11). À faire avant de synchroniser depuis la nouvelle version de l'app.
 - [x] 🟠 **Appliquer `supabase/migrations/20261230000000_workouts.sql`** (séances de musculation et séries, schéma v12), après la 20261229. À faire avant de synchroniser depuis la nouvelle version de l'app.
-- [ ] 🟠 **Appliquer `supabase/migrations/20261231000000_user_consents.sql`** (accords datés et versionnés, schéma v13). À faire avant de synchroniser depuis la nouvelle version de l'app.
+- [x] 🟠 **Appliquer `supabase/migrations/20261231000000_user_consents.sql`** (accords datés et versionnés, schéma v13). À faire avant de synchroniser depuis la nouvelle version de l'app.
+- [ ] 🟠 **Appliquer `supabase/migrations/20270101000000_privacy_consent.sql`** (accord sur la politique de confidentialité). À faire avant de synchroniser depuis la nouvelle version de l'app.
 
 ## Mise en production
 
 - [ ] 🟠 **Clé de signature Android** : la générer, la **sauvegarder hors du dépôt** (sa perte empêche toute mise à jour), puis ajouter les 4 secrets `ANDROID_*` (voir `docs/DEPLOIEMENT.md`).
 - [ ] 🟠 **Secrets GitHub** (*Settings → Secrets and variables → Actions → Repository secrets*) : `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
-- [ ] 🟠 **Variable GitHub** (même page, onglet *Variables*) : `GOOGLE_WEB_CLIENT_ID` = ID du client OAuth Web. Ce n'est pas un secret.
+- [ ] 🟠 **Variable GitHub** (même page, onglet *Variables*) : `GOOGLE_WEB_CLIENT_ID` = ID du client OAuth Web. Et `PRIVACY_POLICY_URL` = adresse de la page de la politique de confidentialité, une fois publiée. Ce n'est pas un secret.
 - [ ] 🟠 **Cloudflare Pages** : créer le projet `makros`. Ajouter son URL dans les *Origines JavaScript autorisées* du client Google Web, et dans Supabase *URL Configuration* (Site URL + Redirect URLs).
 - [x] 🟢 **Protection de la branche `main`** (fait le 20 décembre 2026) : ruleset sur la branche par défaut, suppression et force push interdits, PR obligatoire (0 approbation), CI obligatoire (`secrets-scan`, `supabase-schema`, `check`), aucun contournement.
 
 ## Confidentialité et RGPD (données de santé)
 
-- [ ] 🔴 **Politique de confidentialité** publiée (page Web) : données collectées, finalité, hébergement (Supabase UE), durée, droits (accès, export, suppression).
+- [ ] 🔴 **Politique de confidentialité** publiée (page Web) : données collectées, finalité, hébergement (Supabase UE), durée, droits (accès, export, suppression). Acceptation datée et versionnée faite côté back (§ 30) : à chaque changement de fond, augmenter `ConsentKind.privacyPolicy`.
 - [ ] 🔴 **Export et suppression du compte depuis l'app** (lot F12). Back fait (`PrivacyService`, fonction SQL `delete_my_account`) ; restent la migration à appliquer (voir « Schéma Supabase ») et les écrans, avec une confirmation explicite avant suppression.
 - [ ] 🔴 **Avertissement** dans l'app : les calculs sont des estimations, pas un avis médical. Back fait (§ 29 : texte versionné, accord daté, cibles bloquées sans accord) ; restent les écrans.
 - [ ] 🔴 **IA (clé personnelle)** : avant le premier appel, dire quelles données partent chez le fournisseur (cibles des repas, préférences, garde-manger, demande libre ; jamais nom, poids ni âge) et que l'offre gratuite de Gemini peut utiliser ce contenu pour améliorer les produits Google. Clé gardée dans le coffre sécurisé du téléphone, jamais synchronisée. Back fait (§ 29 : texte par fournisseur, appel refusé sans accord) ; restent les écrans et le stockage de l'accord dans le coffre sécurisé (`AiConsentStore`).

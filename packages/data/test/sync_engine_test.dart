@@ -3,6 +3,8 @@ import 'package:makros_data/makros_data.dart';
 import 'package:makros_models/models.dart';
 import 'package:test/test.dart';
 
+import 'support/privacy.dart';
+
 /// Un appareil : base locale, horloge contrôlée, repositories, moteur.
 class Device {
   Device(this.remote, {required this.userId, required DateTime start})
@@ -52,12 +54,14 @@ void main() {
     updatedAt: day,
   );
 
-  setUp(() {
+  setUp(() async {
     final schema = MakrosDatabase(NativeDatabase.memory());
     remote = InMemoryRemoteStore.forDatabase(schema)..currentUserId = user;
     schema.close();
     a = Device(remote, userId: user, start: DateTime.utc(2026, 12, 2, 8));
     b = Device(remote, userId: user, start: DateTime.utc(2026, 12, 2, 8));
+    await acceptPrivacyPolicy(a.db, user);
+    await acceptPrivacyPolicy(b.db, user);
   });
   tearDown(() async {
     await a.db.close();
@@ -67,7 +71,7 @@ void main() {
   test('un repas saisi sur A apparaît sur B, avec ses ingrédients', () async {
     await a.meals.saveMeal(lunch(150));
     final pushed = await a.sync();
-    expect(pushed.pushed, 2); // repas + ingrédient
+    expect(pushed.pushed, 3); // repas, ingrédient et accord (politique)
 
     final row = remote.rows('meals').single;
     expect(row['user_id'], user);
@@ -204,5 +208,28 @@ void main() {
     remote.currentUserId = null;
     await a.meals.saveMeal(lunch(100));
     await expectLater(a.sync(), throwsStateError);
+  });
+
+  test('sans accord sur la politique : rien n\'est envoyé', () async {
+    final c = Device(remote, userId: user, start: DateTime.utc(2026, 12, 2, 8));
+    addTearDown(c.db.close);
+    await c.measurements.saveWeight(
+      WeightHistory(
+        id: 'w-c',
+        userId: user,
+        weight: 70,
+        measuredAt: DateTime.utc(2026, 12, 2),
+      ),
+    );
+    await expectLater(
+      c.engine.sync(),
+      throwsA(isA<PrivacyPolicyNotAcceptedException>()),
+    );
+    expect(remote.rows('weight_entries'), isEmpty);
+
+    // Accord donné sur un autre appareil : reçu, puis l'envoi passe.
+    await a.sync();
+    await c.engine.sync();
+    expect(remote.rows('weight_entries').single['id'], 'w-c');
   });
 }

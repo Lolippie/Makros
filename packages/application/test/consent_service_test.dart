@@ -56,4 +56,15 @@ void main() {
     expect(aiDataNoticeText(AiProvider.openRouter), contains('OpenRouter'));
     expect(medicalDisclaimerText, contains('pas un avis médical'));
   });
+
+  test('politique de confidentialité : demandée puis acceptée', () async {
+    expect(await service.needsPrivacyPolicy('local'), isTrue);
+    await service.acceptPrivacyPolicy('local');
+    expect(await service.needsPrivacyPolicy('local'), isFalse);
+    final c = (await consents.consent('local', ConsentKind.privacyPolicy))!;
+    expect(c.textVersion, privacyPolicyVersion);
+    expect(c.isCurrent, isTrue);
+    // Sans --dart-define=PRIVACY_POLICY_URL : pas d'adresse.
+    expect(privacyPolicyUrl, isNull);
+  });
 }

@@ -77,7 +77,8 @@ jobs:
             --build-number=${{ github.run_number }} \
             --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
             --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }} \
-            --dart-define=GOOGLE_WEB_CLIENT_ID=${{ vars.GOOGLE_WEB_CLIENT_ID }}
+            --dart-define=GOOGLE_WEB_CLIENT_ID=${{ vars.GOOGLE_WEB_CLIENT_ID }} \
+            --dart-define=PRIVACY_POLICY_URL=${{ vars.PRIVACY_POLICY_URL }}
           cp build/app/outputs/flutter-apk/app-release.apk \
             "makros-${GITHUB_REF_NAME}.apk"
 
@@ -112,7 +113,8 @@ jobs:
             --build-number=${{ github.run_number }} \
             --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
             --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }} \
-            --dart-define=GOOGLE_WEB_CLIENT_ID=${{ vars.GOOGLE_WEB_CLIENT_ID }}
+            --dart-define=GOOGLE_WEB_CLIENT_ID=${{ vars.GOOGLE_WEB_CLIENT_ID }} \
+            --dart-define=PRIVACY_POLICY_URL=${{ vars.PRIVACY_POLICY_URL }}
 
       - name: Secrets Cloudflare présents
         env:

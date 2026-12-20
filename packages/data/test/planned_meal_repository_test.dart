@@ -5,6 +5,8 @@ import 'package:makros_data/makros_data.dart';
 import 'package:makros_models/models.dart';
 import 'package:test/test.dart';
 
+import 'support/privacy.dart';
+
 /// Copie simplifiée de `mealFromPlan` (domaine), sans recette : le package
 /// data ne dépend pas du domaine.
 Meal mealFromPlan(
@@ -201,6 +203,7 @@ void main() {
   test('synchronisation et export RGPD des repas prévus', () async {
     await plans.savePlan(plan());
     final remote = InMemoryRemoteStore.forDatabase(db)..currentUserId = user;
+    await acceptPrivacyPolicy(db, user);
     await SyncEngine(db, remote, userId: user, clock: () => now).sync();
     expect(remote.rows('planned_meals'), hasLength(1));
     expect(remote.rows('planned_meal_items'), hasLength(1));

@@ -721,3 +721,12 @@ Décisions du 20 décembre 2026. Back seul ; bloquant pour la production (`docs/
 - **Blocage** : sans accord sur la version actuelle, aucune cible n'est calculée (`TargetRecalculationSkip.disclaimerNotAccepted`) ; journal et pesées restent utilisables.
 - **IA** : information par fournisseur (`aiDataNoticeText` : données envoyées, jamais nom, e-mail, poids ni âge ; conditions de Gemini gratuit ou d'OpenRouter). Accord gardé sur le téléphone comme la clé (`AiConsentStore`, à implémenter par le front avec le coffre sécurisé), jamais synchronisé. Sans accord, `MealGenerationService` refuse tout appel (`AiConsentRequiredException`), avant l'envoi du prompt.
 - `MealAiClient.provider` (`AiProvider.gemini`, `openRouter`).
+
+## 30. Accord sur la politique de confidentialité (branche `feat/privacy-consent`)
+
+Décisions du 20 décembre 2026. Back seul.
+
+- `ConsentKind.privacyPolicy`, même mécanisme que l'avertissement médical (§ 29) : accord daté et versionné, synchronisé et exporté. La version actuelle de chaque texte est portée par `ConsentKind.currentVersion` (`Consent.isCurrent`).
+- **Blocage de la synchronisation** : `SyncEngine.sync` reçoit d'abord (un nouvel appareil récupère l'accord donné ailleurs), puis refuse d'envoyer sans accord sur la version actuelle (`PrivacyPolicyNotAcceptedException`). L'app reste utilisable en local. Accepté avant l'inscription avec l'identifiant local, l'accord suit les données au compte (`adoptLocalData`).
+- **Adresse de la page** : configuration de build `PRIVACY_POLICY_URL` (exemple de config, `release.yml` via la variable GitHub du même nom), lue par `privacyPolicyUrl` ; null tant qu'elle n'est pas fournie.
+- Migration `20270101000000_privacy_consent.sql` : contrainte `kind` étendue.

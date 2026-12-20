@@ -5,6 +5,8 @@ import 'package:makros_data/makros_data.dart';
 import 'package:makros_models/models.dart';
 import 'package:test/test.dart';
 
+import 'support/privacy.dart';
+
 void main() {
   final today = DateTime.utc(2026, 12, 3);
   final yesterday = today.subtract(const Duration(days: 1));
@@ -132,6 +134,7 @@ void main() {
     final a = memory();
     final b = memory();
     final remote = InMemoryRemoteStore.forDatabase(a)..currentUserId = 'u1';
+    await acceptPrivacyPolicy(a, 'u1');
     await DailyTargetRepository(
       a,
     ).saveSnapshots([snapshot(tomorrow)], today: today);

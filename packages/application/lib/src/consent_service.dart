@@ -1,9 +1,19 @@
 import 'package:makros_data/makros_data.dart';
 import 'package:makros_models/models.dart';
 
-/// Version du texte de l'avertissement médical. À augmenter à chaque
-/// changement de fond du texte : l'accord est alors redemandé.
-const medicalDisclaimerVersion = 1;
+/// Version actuelle du texte de l'avertissement médical
+/// ([ConsentKind.currentVersion]).
+final medicalDisclaimerVersion = ConsentKind.medicalDisclaimer.currentVersion;
+
+/// Version actuelle de la politique de confidentialité.
+final privacyPolicyVersion = ConsentKind.privacyPolicy.currentVersion;
+
+/// Adresse de la page de la politique, fournie au build
+/// (`--dart-define=PRIVACY_POLICY_URL=…`) ; null si absente.
+String? get privacyPolicyUrl {
+  const url = String.fromEnvironment('PRIVACY_POLICY_URL');
+  return url.isEmpty ? null : url;
+}
 
 const medicalDisclaimerText =
     'Makros calcule des estimations à partir de formules reconnues et de '
@@ -103,6 +113,25 @@ class ConsentService {
       userId: userId,
       kind: ConsentKind.medicalDisclaimer,
       textVersion: medicalDisclaimerVersion,
+      acceptedAt: clock(),
+    ),
+  );
+
+  /// Vrai si la politique de confidentialité (version actuelle) reste à
+  /// accepter. À montrer avant l'inscription ; sans accord, la
+  /// synchronisation n'envoie rien ([PrivacyPolicyNotAcceptedException]).
+  Future<bool> needsPrivacyPolicy(String userId) async {
+    final c = await consents.consent(userId, ConsentKind.privacyPolicy);
+    return c == null || !c.isCurrent;
+  }
+
+  /// Accord sur la politique, avec l'identifiant local avant l'inscription
+  /// (rattaché ensuite au compte par `SyncEngine.adoptLocalData`).
+  Future<void> acceptPrivacyPolicy(String userId) => consents.record(
+    Consent(
+      userId: userId,
+      kind: ConsentKind.privacyPolicy,
+      textVersion: privacyPolicyVersion,
       acceptedAt: clock(),
     ),
   );
