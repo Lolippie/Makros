@@ -165,7 +165,8 @@ void main() {
         ),
       );
       await v3.customStatement('DROP TABLE daily_target_snapshots');
-      // Tables apparues après la v2 (v4 : repas prévus).
+      // Tables apparues après la v2 (v4 : repas prévus, v5 : garde-manger).
+      await v3.customStatement('DROP TABLE pantry_items');
       await v3.customStatement('DROP TABLE planned_meal_items');
       await v3.customStatement('DROP TABLE planned_meals');
       await v3.customStatement('PRAGMA user_version = 2');

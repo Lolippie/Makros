@@ -131,6 +131,40 @@ begin
 end;
 $$;
 
+-- Garde-manger : isolation et quantité positive.
+select set_config('request.jwt.claim.sub',
+  '11111111-1111-1111-1111-111111111111', false);
+insert into public.pantry_items
+  (user_id, food_id, food_name, nutrition_basis, calories, protein,
+   carbohydrates, fat, unit, available_quantity, created_at, updated_at)
+values ('11111111-1111-1111-1111-111111111111', 'rice', 'Riz', 'per100g',
+  130, 2.7, 28, 0.3, 'gram', 500, now(), now());
+
+do $$
+begin
+  begin
+    insert into public.pantry_items
+      (user_id, food_id, food_name, nutrition_basis, calories, protein,
+       carbohydrates, fat, unit, available_quantity, created_at, updated_at)
+    values ('11111111-1111-1111-1111-111111111111', 'oil', 'Huile',
+      'per100g', 884, 0, 0, 100, 'gram', -1, now(), now());
+    raise exception 'Contrainte : quantité négative acceptée';
+  exception when check_violation then
+    null; -- attendu
+  end;
+end;
+$$;
+
+select set_config('request.jwt.claim.sub',
+  '22222222-2222-2222-2222-222222222222', false);
+do $$
+begin
+  if (select count(*) from public.pantry_items) <> 0 then
+    raise exception 'RLS : garde-manger d''un autre utilisateur visible';
+  end if;
+end;
+$$;
+
 -- Suppression du compte (F12).
 -- Utilisateur 2 : une pesée, qui doit survivre à la suppression du compte 1.
 insert into public.weight_entries
@@ -183,6 +217,8 @@ begin
      or exists (select 1 from public.daily_target_snapshots
                 where user_id = '11111111-1111-1111-1111-111111111111')
      or exists (select 1 from public.planned_meals
+                where user_id = '11111111-1111-1111-1111-111111111111')
+     or exists (select 1 from public.pantry_items
                 where user_id = '11111111-1111-1111-1111-111111111111') then
     raise exception 'Données du compte 1 non supprimées (cascade)';
   end if;
