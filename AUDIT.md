@@ -74,9 +74,9 @@ Remarque : « Fait » signifie que la logique métier existe. Aucune fonctionnal
 | NUT-02 | Calculer les macros | **Divergent** : deux jeux de coefficients (bulk lipides 0,9 g/kg dans l'un, 1,0 g/kg dans l'autre) | `config/macro_calculation_config.dart`, `config/nutrition_target_distribution_config.dart` |
 | NUT-03 | Journal d'activité prévu | Partiel (modèle, une séance par jour) | `models/lib/sport/planned_active_day.dart` |
 | NUT-04 | Répartition jours actifs / repos | **Divergent** : deux mécanismes concurrents ; la règle A2 n'est pas appliquée dans le planning (voir § 4, C1) | `nutrition_planning_service.dart`, `nutrition_target_distribution_service.dart`, `nutrition_activity_redistribution_service.dart` |
-| NUT-05 | Copier une semaine | Absent | — |
+| NUT-05 | Copier une semaine | Back fait (planning sportif) | `copyWeekPlan`, `PlanningService.copyWeek` |
 | NUT-06 | Recalcul proposé selon le poids de référence | Fait (+ doublon `shouldRecalculateForWeightChange`) | `weight_progress_service.dart`, `user_goal_progress_service.dart` |
-| NUT-07 | Estimation d'évolution | Absent | — |
+| NUT-07 | Estimation d'évolution | Back fait (tendance mesurée) | `projectWeight`, `ProgressService` |
 | NUT-08 | Plusieurs séances par jour | Absent | — |
 
 ### Journal et bilans
@@ -599,3 +599,16 @@ Back seul (BODY-07). Décisions du 20 décembre 2026 :
 Reste : écrans.
 
 Tests : domain 460, application 10.
+
+## 22. Copie de semaine et projection (branche `feat/week-copy-projection`)
+
+Back seul. Décisions du 20 décembre 2026 :
+
+- **Copie de semaine (NUT-05)** : planning sportif seulement (journées et séances, au même jour de la semaine, nouveaux identifiants). Les cibles ne sont pas copiées : elles sont à recalculer par la planification.
+- **Destination** : une semaine pas encore commencée (les cibles d'aujourd'hui et des jours passés sont figées). Une semaine déjà planifiée est refusée (`WeekNotEmptyException`), sauf remplacement explicite (`replace: true`).
+- **Correctif** : l'unicité `(semaine, date)` des journées compte aussi les lignes supprimées (synchronisation). `WeekPlanRepository.saveWeekPlan` réutilise désormais la ligne stockée à la même date (et une semaine supprimée au même lundi) au lieu d'échouer.
+- **Projection (NUT-07)** : à partir de la tendance mesurée des pesées (`WeightProgressService`), jamais du déficit théorique. Date estimée avec une fourchette (±30 % sur la vitesse) ; statuts : pas de cible, données insuffisantes, atteint, en route, trop loin (plus de 2 ans), stable, mauvais sens. Un rythme de perte au-delà de 1 % du poids par semaine est signalé.
+
+Reste : écrans.
+
+Tests : domain 465, data 128, application 15.
