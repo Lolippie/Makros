@@ -1,0 +1,171 @@
+import 'package:drift/drift.dart';
+import 'package:makros_core/makros_core.dart';
+import 'package:makros_models/models.dart';
+
+import '../database/makros_database.dart';
+import 'repository_support.dart';
+
+/// Séances de musculation réalisées et leurs séries (suivi des charges).
+class WorkoutRepository {
+  WorkoutRepository(this._db, {Clock clock = systemClock}) : _clock = clock;
+
+  final MakrosDatabase _db;
+  final Clock _clock;
+
+  /// Crée ou remplace une séance et ses séries ; une série retirée est
+  /// supprimée.
+  Future<void> saveWorkout(Workout workout) => _db.transaction(() async {
+    final now = _clock();
+    final existing = await _workoutRow(workout.id);
+    if (existing != null && existing.userId != workout.userId) {
+      throw ArgumentError(
+        'La séance ${workout.id} appartient à un autre '
+        'profil.',
+      );
+    }
+    await _db
+        .into(_db.workouts)
+        .insertOnConflictUpdate(
+          WorkoutsCompanion.insert(
+            id: workout.id,
+            userId: workout.userId,
+            date: workout.date,
+            plannedSessionId: Value(workout.plannedSessionId),
+            name: Value(workout.name),
+            notes: Value(workout.notes),
+            createdAt: existing?.createdAt ?? now,
+            updatedAt: now,
+            deletedAt: const Value(null),
+            version: Value((existing?.version ?? 0) + 1),
+          ),
+        );
+
+    final ids = {for (final s in workout.sets) s.id};
+    await (_db.update(_db.workoutSets)..where(
+          (s) =>
+              s.workoutId.equals(workout.id) &
+              s.id.isNotIn(ids) &
+              s.deletedAt.isNull(),
+        ))
+        .write(_setDeletion(now));
+
+    for (final (position, set) in workout.sets.indexed) {
+      final previous = await (_db.select(
+        _db.workoutSets,
+      )..where((s) => s.id.equals(set.id))).getSingleOrNull();
+      if (previous != null && previous.workoutId != workout.id) {
+        throw ArgumentError('Série ${set.id} d’une autre séance.');
+      }
+      await _db
+          .into(_db.workoutSets)
+          .insertOnConflictUpdate(
+            WorkoutSetsCompanion.insert(
+              id: set.id,
+              workoutId: workout.id,
+              position: position,
+              exercise: set.exercise,
+              reps: set.reps,
+              weightKg: set.weightKg,
+              rpe: Value(set.rpe),
+              createdAt: previous?.createdAt ?? now,
+              updatedAt: now,
+              deletedAt: const Value(null),
+              version: Value((previous?.version ?? 0) + 1),
+            ),
+          );
+    }
+  });
+
+  /// Séances actives de [userId], de la plus récente à la plus ancienne ;
+  /// bornes facultatives (jours civils inclus).
+  Future<List<Workout>> workouts(
+    String userId, {
+    DateTime? from,
+    DateTime? to,
+  }) async {
+    final query = _db.select(_db.workouts)
+      ..where((w) => w.userId.equals(userId) & w.deletedAt.isNull())
+      ..orderBy([
+        (w) => OrderingTerm(expression: w.date, mode: OrderingMode.desc),
+        (w) => OrderingTerm(expression: w.createdAt, mode: OrderingMode.desc),
+      ]);
+    var rows = await query.get();
+    if (from != null || to != null) {
+      final start = from == null ? null : civilDay(from);
+      final end = to == null ? null : civilDay(to);
+      rows = [
+        for (final r in rows)
+          if ((start == null || !r.date.isBefore(start)) &&
+              (end == null || !r.date.isAfter(end)))
+            r,
+      ];
+    }
+    if (rows.isEmpty) return const [];
+    final sets =
+        await (_db.select(_db.workoutSets)
+              ..where(
+                (s) =>
+                    s.workoutId.isIn(rows.map((r) => r.id)) &
+                    s.deletedAt.isNull(),
+              )
+              ..orderBy([(s) => OrderingTerm(expression: s.position)]))
+            .get();
+    final byWorkout = <String, List<WorkoutSet>>{};
+    for (final s in sets) {
+      byWorkout
+          .putIfAbsent(s.workoutId, () => [])
+          .add(
+            WorkoutSet(
+              id: s.id,
+              workoutId: s.workoutId,
+              exercise: s.exercise,
+              reps: s.reps,
+              weightKg: s.weightKg,
+              rpe: s.rpe,
+            ),
+          );
+    }
+    return [
+      for (final r in rows)
+        Workout(
+          id: r.id,
+          userId: r.userId,
+          date: r.date,
+          plannedSessionId: r.plannedSessionId,
+          name: r.name,
+          notes: r.notes,
+          sets: byWorkout[r.id] ?? const [],
+          createdAt: r.createdAt,
+          updatedAt: r.updatedAt,
+        ),
+    ];
+  }
+
+  /// Suppression logique d'une séance et de ses séries.
+  Future<void> deleteWorkout(String workoutId) => _db.transaction(() async {
+    final now = _clock();
+    await (_db.update(
+      _db.workouts,
+    )..where((w) => w.id.equals(workoutId) & w.deletedAt.isNull())).write(
+      WorkoutsCompanion.custom(
+        deletedAt: Constant(now),
+        updatedAt: Constant(now),
+        version: _db.workouts.version + const Constant(1),
+      ),
+    );
+    await (_db.update(_db.workoutSets)
+          ..where((s) => s.workoutId.equals(workoutId) & s.deletedAt.isNull()))
+        .write(_setDeletion(now));
+  });
+
+  Future<WorkoutRow?> _workoutRow(String id) => (_db.select(
+    _db.workouts,
+  )..where((w) => w.id.equals(id))).getSingleOrNull();
+
+  Insertable<WorkoutSetRow> _setDeletion(DateTime now) =>
+      WorkoutSetsCompanion.custom(
+        deletedAt: Constant(now),
+        updatedAt: Constant(now),
+        version: _db.workoutSets.version + const Constant(1),
+      );
+}

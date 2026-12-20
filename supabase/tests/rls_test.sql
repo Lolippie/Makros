@@ -310,6 +310,55 @@ begin
 end;
 $$;
 
+-- Suivi des charges : séances et séries isolées, série liée au compte de
+-- sa séance.
+select set_config('request.jwt.claim.sub',
+  '11111111-1111-1111-1111-111111111111', false);
+insert into public.workouts (id, user_id, date, created_at, updated_at)
+values ('wo1', '11111111-1111-1111-1111-111111111111', current_date, now(),
+  now());
+insert into public.workout_sets
+  (id, user_id, workout_id, position, exercise, reps, weight_kg, created_at,
+   updated_at)
+values ('ws1', '11111111-1111-1111-1111-111111111111', 'wo1', 0, 'Squat', 5,
+  100, now(), now());
+
+do $$
+begin
+  begin
+    insert into public.workout_sets
+      (id, user_id, workout_id, position, exercise, reps, weight_kg,
+       created_at, updated_at)
+    values ('ws2', '11111111-1111-1111-1111-111111111111', 'wo1', 1, 'Squat',
+      0, 100, now(), now());
+    raise exception 'Contrainte : série à 0 répétition acceptée';
+  exception when check_violation then
+    null; -- attendu
+  end;
+end;
+$$;
+
+select set_config('request.jwt.claim.sub',
+  '22222222-2222-2222-2222-222222222222', false);
+do $$
+begin
+  if (select count(*) from public.workouts) <> 0
+     or (select count(*) from public.workout_sets) <> 0 then
+    raise exception 'RLS : séances d''un autre utilisateur visibles';
+  end if;
+  begin
+    insert into public.workout_sets
+      (id, user_id, workout_id, position, exercise, reps, weight_kg,
+       created_at, updated_at)
+    values ('ws3', '22222222-2222-2222-2222-222222222222', 'wo1', 0, 'Squat',
+      5, 100, now(), now());
+    raise exception 'Série rattachée à la séance d''un autre compte';
+  exception when foreign_key_violation then
+    null; -- attendu
+  end;
+end;
+$$;
+
 -- Suppression du compte (F12).
 -- Utilisateur 2 : une pesée, qui doit survivre à la suppression du compte 1.
 insert into public.weight_entries
@@ -376,6 +425,10 @@ begin
      or exists (select 1 from public.shopping_items
                 where user_id = '11111111-1111-1111-1111-111111111111')
      or exists (select 1 from public.meal_preferences
+                where user_id = '11111111-1111-1111-1111-111111111111')
+     or exists (select 1 from public.workouts
+                where user_id = '11111111-1111-1111-1111-111111111111')
+     or exists (select 1 from public.workout_sets
                 where user_id = '11111111-1111-1111-1111-111111111111') then
     raise exception 'Données du compte 1 non supprimées (cascade)';
   end if;

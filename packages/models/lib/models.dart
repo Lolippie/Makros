@@ -32,6 +32,7 @@ export 'alimentation/daily_target_snapshot.dart';
 export 'sport/planned_active_day.dart';
 export 'sport/sport_type.dart';
 export 'sport/week_plan.dart';
+export 'sport/workout.dart';
 
 // Recipe
 export 'recipe/recipe.dart';
