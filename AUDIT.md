@@ -756,3 +756,10 @@ Décisions du 20 décembre 2026. Back seul.
 - 🟢 **`set_server_updated_at`** : chemin de recherche figé (migration `20270103000000_trigger_search_path.sql`), vérifié en CI.
 - Test : l'accord de confidentialité des tests est daté avec une horloge fixe (il était renvoyé à chaque synchro, car plus récent que les horloges simulées).
 - **Reste côté front et configuration** : UUID aléatoires, coffre sécurisé pour les clés IA, sauvegarde Android, protections de Supabase Auth (`docs/front/a-faire.md`, `docs/taches-importantes/`).
+
+## 33. Dependabot et interrupteur de connexion par e-mail (branche `chore/dependabot-email-flag`)
+
+Décisions du 20 décembre 2026.
+
+- **Dependabot** : les mises à jour hebdomadaires existaient déjà (`.github/dependabot.yml`). Alertes de vulnérabilité et correctifs de sécurité automatiques activés sur le dépôt.
+- **`emailSignInEnabled`** (application, `--dart-define=EMAIL_SIGN_IN`, variable GitHub du même nom, éteint par défaut) : la connexion par e-mail reste masquée tant que le SMTP personnalisé n'est pas branché (domaine `makros.eu.org` ou pack étudiant en attente). L'interrupteur ne fait que masquer l'option ; la vraie barrière est le fournisseur *Email* de Supabase.

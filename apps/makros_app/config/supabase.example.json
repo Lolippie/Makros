@@ -2,5 +2,6 @@
   "SUPABASE_URL": "https://VOTRE-PROJET.supabase.co",
   "SUPABASE_ANON_KEY": "sb_publishable_...",
   "GOOGLE_WEB_CLIENT_ID": "....apps.googleusercontent.com",
-  "PRIVACY_POLICY_URL": "https://exemple.fr/confidentialite"
+  "PRIVACY_POLICY_URL": "https://exemple.fr/confidentialite",
+  "EMAIL_SIGN_IN": "false"
 }
