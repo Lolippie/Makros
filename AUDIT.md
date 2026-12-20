@@ -463,3 +463,17 @@ Décision du 3 décembre 2026 : **la cible d'un jour est figée dès que ce jour
 Corrigé au passage : `pubspec.lock` régénéré par Dependabot avec des versions de test incompatibles avec Flutter 3.47.9.
 
 Tests : models 13, domain 397, data 70.
+
+## 12. F12 : export et suppression RGPD (branche `feat/f12-rgpd`)
+
+Décisions du 20 décembre 2026 : suppression par **fonction SQL** (pas d'Edge Function, pas de clé service_role) ; après suppression, **base locale entièrement effacée** ; export des **données actives** seulement ; **un fichier JSON** versionné.
+
+| Couche | Contenu |
+|---|---|
+| data | `PrivacyService` : `exportData` / `exportJson` (données actives de l'utilisateur, enfants filtrés par leur parent, cache Open Food Facts et colonnes techniques exclus, booléens en JSON), `wipeLocalData` (première installation), `deleteAccount` (distant d'abord ; en cas d'échec, rien n'est effacé localement) |
+| data | `AccountRemote` : `SupabaseAccountRemote` (RPC puis déconnexion) et `InMemoryRemoteStore` pour les tests |
+| supabase | Migration `20261220000000_delete_my_account.sql` (security definer, `auth.uid()` uniquement, refusée à `anon`) ; la CI vérifie la cascade et que les autres comptes ne sont pas touchés ; **à appliquer sur le projet** |
+
+Reste pour l'app : écrans d'export (enregistrer ou partager le fichier) et de suppression (double confirmation), synchroniser avant d'exporter.
+
+Tests : data 78.

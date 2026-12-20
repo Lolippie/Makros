@@ -63,4 +63,4 @@ Le workflow `release.yml` les transmet aux builds Android et Web.
 - En cas de conflit, la dernière écriture gagne (`updated_at`). Les marqueurs « objectif atteint » ne sont jamais perdus.
 - Les suppressions sont logiques (`deleted_at`) pour se propager à tous les appareils.
 - Le cache Open Food Facts reste local ; seuls les aliments personnels sont synchronisés.
-- Supprimer un utilisateur dans *Authentication* supprime toutes ses données (cascade), ce qui prépare l'effacement RGPD (lot F12).
+- Supprimer un utilisateur supprime toutes ses données (cascade). Depuis l'app, l'utilisateur appelle la fonction `delete_my_account()` (security definer, limitée à son propre compte, refusée à `anon`) : aucune clé `service_role` n'est nécessaire. La base locale est ensuite entièrement effacée (lot F12).

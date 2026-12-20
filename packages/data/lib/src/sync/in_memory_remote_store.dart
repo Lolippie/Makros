@@ -1,4 +1,5 @@
 import '../database/makros_database.dart';
+import '../privacy/privacy_service.dart';
 import 'remote_store.dart';
 
 /// Serveur simulé en mémoire, pour les tests (moteur de synchro, app).
@@ -6,7 +7,7 @@ import 'remote_store.dart';
 /// Reproduit les comportements de Supabase utiles au moteur : RLS (un
 /// utilisateur n'écrit et ne lit que ses lignes) et `server_updated_at`
 /// strictement croissant posé à chaque écriture.
-class InMemoryRemoteStore implements RemoteStore {
+class InMemoryRemoteStore implements RemoteStore, AccountRemote {
   InMemoryRemoteStore(this._primaryKeys, {DateTime? serverStart})
     : _serverClock = serverStart ?? DateTime.utc(2026, 1, 1);
 
@@ -63,5 +64,17 @@ class InMemoryRemoteStore implements RemoteStore {
         b['server_updated_at']! as String,
       ),
     );
+  }
+
+  /// Imite `delete_my_account` : supprime les lignes de l'utilisateur
+  /// connecté (cascade sur le compte) et ferme la session.
+  @override
+  Future<void> deleteAccount() async {
+    final uid = currentUserId;
+    if (uid == null) throw StateError('Aucun utilisateur connecté.');
+    for (final table in _tables.values) {
+      table.removeWhere((_, row) => row['user_id'] == uid);
+    }
+    currentUserId = null;
   }
 }

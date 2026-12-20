@@ -91,4 +91,19 @@ void main() {
       throwsArgumentError,
     );
   });
+
+  test('suppression du compte : RPC delete_my_account', () async {
+    final client = SupabaseClient(
+      'https://example.supabase.co',
+      'anon-key',
+      httpClient: MockClient((request) async {
+        requests.add(request);
+        return http.Response('', 204, request: request);
+      }),
+    );
+    await SupabaseAccountRemote(client).deleteAccount();
+    final rpc = requests.single;
+    expect(rpc.method, 'POST');
+    expect(rpc.url.path, '/rest/v1/rpc/delete_my_account');
+  });
 }

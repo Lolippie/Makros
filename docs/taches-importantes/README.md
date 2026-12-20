@@ -14,6 +14,7 @@ Légende : **🔴 avant tout partage**, **🟠 avant la première release**, **�
 ## Schéma Supabase
 
 - [x] 🟠 **Appliquer `supabase/migrations/20261203000000_daily_target_snapshots.sql`** (fait le 3 décembre 2026, table et RLS vérifiées depuis l'extérieur) sur le projet Supabase (*SQL Editor → New query*, coller le fichier, *Run*), après la fusion de la PR des cibles figées. Sans elle, la synchronisation échoue sur la table `daily_target_snapshots`. Règle générale : **chaque nouveau fichier de `supabase/migrations/` doit être appliqué une fois**, dans l'ordre des noms.
+- [ ] 🔴 **Appliquer `supabase/migrations/20261220000000_delete_my_account.sql`** après la fusion de la PR F12 (même procédure). Sans elle, la suppression du compte depuis l'app échoue (fonction `delete_my_account` introuvable) et rien n'est effacé.
 
 ## Mise en production
 
@@ -21,12 +22,12 @@ Légende : **🔴 avant tout partage**, **🟠 avant la première release**, **�
 - [ ] 🟠 **Secrets GitHub** (*Settings → Secrets and variables → Actions → Repository secrets*) : `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
 - [ ] 🟠 **Variable GitHub** (même page, onglet *Variables*) : `GOOGLE_WEB_CLIENT_ID` = ID du client OAuth Web. Ce n'est pas un secret.
 - [ ] 🟠 **Cloudflare Pages** : créer le projet `makros`. Ajouter son URL dans les *Origines JavaScript autorisées* du client Google Web, et dans Supabase *URL Configuration* (Site URL + Redirect URLs).
-- [ ] 🟢 **Protection de la branche `main`** : *Settings → Branches → Add rule* → exiger une PR et la réussite de la CI avant fusion.
+- [x] 🟢 **Protection de la branche `main`** (fait le 20 décembre 2026) : ruleset sur la branche par défaut, suppression et force push interdits, PR obligatoire (0 approbation), CI obligatoire (`secrets-scan`, `supabase-schema`, `check`), aucun contournement.
 
 ## Confidentialité et RGPD (données de santé)
 
 - [ ] 🔴 **Politique de confidentialité** publiée (page Web) : données collectées, finalité, hébergement (Supabase UE), durée, droits (accès, export, suppression).
-- [ ] 🔴 **Export et suppression du compte depuis l'app** (lot F12). La suppression d'un utilisateur Supabase efface déjà toutes ses données (cascade).
+- [ ] 🔴 **Export et suppression du compte depuis l'app** (lot F12). Back fait (`PrivacyService`, fonction SQL `delete_my_account`) ; restent la migration à appliquer (voir « Schéma Supabase ») et les écrans, avec une confirmation explicite avant suppression.
 - [ ] 🔴 **Avertissement** dans l'app : les calculs sont des estimations, pas un avis médical.
 
 ## Sécurité du dépôt
