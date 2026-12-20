@@ -220,6 +220,28 @@ begin
 end;
 $$;
 
+-- Favoris : isolation.
+select set_config('request.jwt.claim.sub',
+  '11111111-1111-1111-1111-111111111111', false);
+insert into public.favorite_foods
+  (user_id, food_id, food_name, nutrition_basis, calories, protein,
+   carbohydrates, fat, created_at, updated_at)
+values ('11111111-1111-1111-1111-111111111111', 'skyr', 'Skyr', 'per100g',
+  63, 11, 4, 0.2, now(), now());
+insert into public.favorite_recipes (user_id, recipe_id, created_at, updated_at)
+values ('11111111-1111-1111-1111-111111111111', 'r1', now(), now());
+
+select set_config('request.jwt.claim.sub',
+  '22222222-2222-2222-2222-222222222222', false);
+do $$
+begin
+  if (select count(*) from public.favorite_foods) <> 0
+     or (select count(*) from public.favorite_recipes) <> 0 then
+    raise exception 'RLS : favoris d''un autre utilisateur visibles';
+  end if;
+end;
+$$;
+
 -- Suppression du compte (F12).
 -- Utilisateur 2 : une pesée, qui doit survivre à la suppression du compte 1.
 insert into public.weight_entries
@@ -274,6 +296,10 @@ begin
      or exists (select 1 from public.planned_meals
                 where user_id = '11111111-1111-1111-1111-111111111111')
      or exists (select 1 from public.pantry_items
+                where user_id = '11111111-1111-1111-1111-111111111111')
+     or exists (select 1 from public.favorite_foods
+                where user_id = '11111111-1111-1111-1111-111111111111')
+     or exists (select 1 from public.favorite_recipes
                 where user_id = '11111111-1111-1111-1111-111111111111')
      or exists (select 1 from public.shopping_lists
                 where user_id = '11111111-1111-1111-1111-111111111111')
