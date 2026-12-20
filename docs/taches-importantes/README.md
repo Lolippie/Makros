@@ -14,6 +14,7 @@ Légende : **🔴 avant tout partage**, **🟠 avant la première release**, **�
 ## Schéma Supabase
 
 - [x] 🟠 **Appliquer `supabase/migrations/20261203000000_daily_target_snapshots.sql`** (fait le 3 décembre 2026, table et RLS vérifiées depuis l'extérieur) sur le projet Supabase (*SQL Editor → New query*, coller le fichier, *Run*), après la fusion de la PR des cibles figées. Sans elle, la synchronisation échoue sur la table `daily_target_snapshots`. Règle générale : **chaque nouveau fichier de `supabase/migrations/` doit être appliqué une fois**, dans l'ordre des noms.
+- [ ] 🔴 **Appliquer `supabase/migrations/20261220000000_delete_my_account.sql`** après la fusion de la PR F12 (même procédure). Sans elle, la suppression du compte depuis l'app échoue (fonction `delete_my_account` introuvable) et rien n'est effacé.
 
 ## Mise en production
 
@@ -26,7 +27,7 @@ Légende : **🔴 avant tout partage**, **🟠 avant la première release**, **�
 ## Confidentialité et RGPD (données de santé)
 
 - [ ] 🔴 **Politique de confidentialité** publiée (page Web) : données collectées, finalité, hébergement (Supabase UE), durée, droits (accès, export, suppression).
-- [ ] 🔴 **Export et suppression du compte depuis l'app** (lot F12). La suppression d'un utilisateur Supabase efface déjà toutes ses données (cascade).
+- [ ] 🔴 **Export et suppression du compte depuis l'app** (lot F12). Back fait (`PrivacyService`, fonction SQL `delete_my_account`) ; restent la migration à appliquer (voir « Schéma Supabase ») et les écrans, avec une confirmation explicite avant suppression.
 - [ ] 🔴 **Avertissement** dans l'app : les calculs sont des estimations, pas un avis médical.
 
 ## Sécurité du dépôt
