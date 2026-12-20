@@ -102,6 +102,7 @@ void main() {
     expect(r.item.foodId, 'dinde');
     expect(r.item.quantity, 165); // 150 × 31 / 29 = 160,3 → 165
     expect(r.changedPlans.map((p) => p.id), ['p1']);
+    expect(r.caloriesDeltaKcal, closeTo(-20.2, 0.1));
     final list = await ShoppingRepository(db).list(user, 'l1');
     expect(list!.items.single.foodId, 'dinde');
     expect(list.items.single.status, ShoppingItemStatus.toBuy);

@@ -44,6 +44,7 @@ void main() {
         height: 171,
         gender: profile.gender,
         activityLevel: ActivityLevel.moderatelyActive,
+        pregnantOrBreastfeeding: true,
         createdAt: now,
         updatedAt: now,
       ),
@@ -51,6 +52,7 @@ void main() {
     final read = (await repo.profile('u1'))!;
     expect(read.height, 171);
     expect(read.activityLevel, ActivityLevel.moderatelyActive);
+    expect(read.pregnantOrBreastfeeding, isTrue);
     expect(read.birthDate, DateTime.utc(1995, 5, 10));
     expect((await db.select(db.userProfiles).getSingle()).version, 2);
     expect(await repo.profile('u2'), isNull);

@@ -136,6 +136,9 @@ void main() {
       await v9.customStatement(
         'ALTER TABLE daily_target_snapshots DROP COLUMN weight_kg',
       );
+      await v9.customStatement(
+        'ALTER TABLE user_profiles DROP COLUMN pregnant_or_breastfeeding',
+      ); // v11
       await v9.customStatement('DROP TABLE body_measurements');
       await v9.customStatement(
         'ALTER TABLE muscle_mass_entries RENAME COLUMN value TO percentage',

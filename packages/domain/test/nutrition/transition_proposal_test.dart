@@ -89,4 +89,19 @@ void main() {
       2050,
     );
   });
+  test('journées incomplètes ignorées, départ jamais sous le plancher', () {
+    final meals = [
+      for (var d = 1; d <= 4; d++) meal(d, 1100),
+      for (var d = 5; d <= 7; d++) meal(d, 300), // à moitié saisies
+    ];
+    final p = transitionStartingPoint(
+      meals: meals,
+      today: today,
+      targetCalories: 2000,
+      minimumCalories: 1200,
+    )!;
+    expect(p.days, 4);
+    expect(p.calories, 1200);
+    expect(p.raisedToMinimum, isTrue);
+  });
 }

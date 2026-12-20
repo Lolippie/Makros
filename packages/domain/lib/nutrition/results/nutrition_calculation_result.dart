@@ -9,7 +9,24 @@ class NutritionCalculationResult {
     required this.maintenanceCaloriesKcal,
     required this.targetCaloriesKcal,
     required this.adjustmentPercentage,
+    this.minimumCaloriesKcal = 0,
+    this.floorApplied = false,
+    this.maintenanceCorrectionKcal = 0,
+    this.deficitBlocked = false,
   });
+
+  /// Plancher de santé : dépense de repos, et au moins 1 200 kcal (femme)
+  /// ou 1 500 kcal (homme). La cible ne descend jamais en dessous.
+  final double minimumCaloriesKcal;
+
+  /// La cible a été relevée au plancher : déficit demandé trop fort.
+  final bool floorApplied;
+
+  /// Correction du maintien par la dépense mesurée (bornée), en kcal/jour.
+  final double maintenanceCorrectionKcal;
+
+  /// Grossesse ou allaitement : déficit non appliqué (maintien).
+  final bool deficitBlocked;
 
   final double restingEnergyExpenditureKcal;
   final double dailyBaselineCaloriesKcal;

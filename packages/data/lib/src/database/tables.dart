@@ -43,6 +43,8 @@ class UserProfiles extends Table with SyncColumns {
   RealColumn get heightCm => real()();
   TextColumn get gender => textEnum<Gender>()();
   TextColumn get activityLevel => textEnum<ActivityLevel>()();
+  BoolColumn get pregnantOrBreastfeeding =>
+      boolean().withDefault(const Constant(false))();
   TextColumn get firstName => text().nullable()();
   TextColumn get lastName => text().nullable()();
 

@@ -20,7 +20,12 @@ class ItemReplacement {
     required this.changedPlans,
     required this.unconvertedPlans,
     required this.recipePlans,
+    this.caloriesDeltaKcal = 0,
   });
+
+  /// Écart de calories des repas prévus modifiés (remplaçant − original) :
+  /// la macro principale est conservée, pas forcément les calories.
+  final double caloriesDeltaKcal;
 
   /// Article remplacé, enregistré.
   final ShoppingItem item;
@@ -195,6 +200,7 @@ class ShoppingAlternativesService {
         for (final p in period)
           if (!p.isEaten && usingRecipes.contains(p.recipeId)) p,
       ],
+      caloriesDeltaKcal: result.caloriesDeltaKcal,
     );
   }
 

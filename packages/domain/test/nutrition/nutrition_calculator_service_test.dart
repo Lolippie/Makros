@@ -147,7 +147,7 @@ void main() {
           durationMinutes: 60,
           metValue: 5,
         ),
-        294,
+        220.5,
       );
       expect(
         service.calculateSessionCalories(
@@ -221,7 +221,7 @@ void main() {
             activeDay(date: DateTime(2025, 6, 16), hasActivity: false),
           ],
         ),
-        514.5,
+        385.875,
       );
     });
 
@@ -280,14 +280,14 @@ void main() {
       // muscu : (6 − 1) × 1,05 × 70 × 0,5 = 183,75.
       expect(
         service.calculateDayExerciseCalories(weightKg: 70, day: day),
-        closeTo(698.25, 1e-9),
+        closeTo(496.125, 1e-9),
       );
       expect(
         service.calculateWeeklyExerciseCalories(
           weightKg: 70,
           plannedDays: [day],
         ),
-        closeTo(698.25, 1e-9),
+        closeTo(496.125, 1e-9),
       );
       expect(day.totalDurationMinutes, 90);
     });
@@ -358,17 +358,17 @@ void main() {
     test('plafonds inclus, dépassements exclus', () {
       expect(
         service.getAdjustmentPercentage(
-          goal(type: GoalType.cut, percentage: 30),
+          goal(type: GoalType.cut, percentage: 25),
         ),
-        -30,
+        -25,
       );
       expect(
         service.getAdjustmentPercentage(
-          goal(type: GoalType.bulk, percentage: 30),
+          goal(type: GoalType.bulk, percentage: 20),
         ),
-        30,
+        20,
       );
-      for (final percentage in [30.01, 100.0, double.nan, double.infinity]) {
+      for (final percentage in [25.01, 100.0, double.nan, double.infinity]) {
         expect(
           () => service.getAdjustmentPercentage(
             goal(type: GoalType.cut, percentage: percentage),
@@ -407,11 +407,14 @@ void main() {
       );
       expect(result.restingEnergyExpenditureKcal, 1623.75);
       expect(result.dailyBaselineCaloriesKcal, 2273.25);
-      expect(result.weeklyExerciseCaloriesKcal, 514.5);
-      expect(result.averageDailyExerciseCaloriesKcal, 73.5);
-      expect(result.maintenanceCaloriesKcal, 2346.75);
+      expect(result.weeklyExerciseCaloriesKcal, 385.875);
+      expect(result.averageDailyExerciseCaloriesKcal, 55.125);
+      expect(result.maintenanceCaloriesKcal, 2328.375);
       expect(result.adjustmentPercentage, -15);
-      expect(result.targetCaloriesKcal, closeTo(1994.7375, 0.0001));
+      expect(result.targetCaloriesKcal, closeTo(1979.11875, 0.0001));
+      expect(result.minimumCaloriesKcal, 1623.75); // dépense de repos
+      expect(result.floorApplied, isFalse);
+      expect(result.deficitBlocked, isFalse);
     });
   });
 
@@ -666,7 +669,7 @@ void main() {
             activeDay(date: DateTime(2025, 6, 21)),
           ],
         ),
-        closeTo(1029, 1e-9),
+        closeTo(771.75, 1e-9),
       );
     });
 

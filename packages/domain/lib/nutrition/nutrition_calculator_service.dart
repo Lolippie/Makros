@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:makros_core/makros_core.dart';
 import 'package:makros_models/models.dart';
 
@@ -77,7 +79,8 @@ class NutritionCalculatorService {
     );
   }
 
-  /// Dépense sportive nette estimée au-dessus du repos (MET - 1).
+  /// Dépense sportive nette estimée au-dessus du repos (MET - 1), dont seule
+  /// la part [NutritionCalculationConfig.exerciseCaloriesShare] est comptée.
   double calculateSessionCalories({
     required double weightKg,
     required int durationMinutes,
@@ -91,7 +94,12 @@ class NutritionCalculatorService {
     if (!metValue.isFinite || metValue < 1) {
       throw ArgumentError('La valeur MET doit être supérieure ou égale à 1.');
     }
-    final result = (metValue - 1) * 1.05 * weightKg * (durationMinutes / 60);
+    final result =
+        (metValue - 1) *
+        1.05 *
+        weightKg *
+        (durationMinutes / 60) *
+        config.exerciseCaloriesShare;
     return _requireFiniteNonNegative(result, 'Les calories de séance');
   }
 
@@ -198,8 +206,24 @@ class NutritionCalculatorService {
     required double currentWeightKg,
     required List<PlannedActiveDay> plannedDays,
     required DateTime referenceDate,
+    double maintenanceCorrectionKcal = 0,
   }) {
     _validateConfig();
+    if (_calculateAge(
+          birthDate: profile.birthDate,
+          referenceDate: referenceDate,
+        ) <
+        config.minimumAdultAge) {
+      throw ArgumentError(
+        'Calculs réservés aux adultes (${config.minimumAdultAge} ans et plus).',
+      );
+    }
+    if (!maintenanceCorrectionKcal.isFinite) {
+      throw ArgumentError.value(
+        maintenanceCorrectionKcal,
+        'maintenanceCorrectionKcal',
+      );
+    }
     if (profile.userId.trim().isEmpty || goal.userId.trim().isEmpty) {
       throw ArgumentError(
         'Les identifiants utilisateur ne peuvent pas être vides.',
@@ -228,17 +252,38 @@ class NutritionCalculatorService {
       weeklyExerciseCalories / 7,
       'La moyenne sportive quotidienne',
     );
+    final estimatedMaintenance =
+        dailyBaselineCalories + averageDailyExerciseCalories;
+    // Correction par la dépense mesurée, bornée (décision du
+    // 20 décembre 2026) : les formules se trompent de ±10 à 15 %.
+    final bound =
+        estimatedMaintenance * config.maxMaintenanceCorrectionFraction;
+    final correction = maintenanceCorrectionKcal.clamp(-bound, bound);
     final maintenanceCalories = _requireFinitePositive(
-      dailyBaselineCalories + averageDailyExerciseCalories,
+      estimatedMaintenance + correction,
       'Le maintien calorique',
     );
-    final adjustmentPercentage = getAdjustmentPercentage(goal);
+    // Grossesse ou allaitement : jamais de déficit.
+    final deficitBlocked =
+        profile.pregnantOrBreastfeeding && goal.type == GoalType.cut;
+    final adjustmentPercentage = deficitBlocked
+        ? 0.0
+        : getAdjustmentPercentage(goal);
+    final minimumCalories = max(restingEnergy, switch (profile.gender) {
+      Gender.female => config.minimumCaloriesFemale,
+      Gender.male => config.minimumCaloriesMale,
+    });
+    final rawTarget = maintenanceCalories * (1 + adjustmentPercentage / 100);
     final targetCalories = _requireFinitePositive(
-      maintenanceCalories * (1 + adjustmentPercentage / 100),
+      max(rawTarget, minimumCalories),
       'La cible calorique',
     );
 
     return NutritionCalculationResult(
+      minimumCaloriesKcal: minimumCalories,
+      floorApplied: rawTarget < minimumCalories,
+      maintenanceCorrectionKcal: correction.toDouble(),
+      deficitBlocked: deficitBlocked,
       restingEnergyExpenditureKcal: restingEnergy,
       dailyBaselineCaloriesKcal: dailyBaselineCalories,
       weeklyExerciseCaloriesKcal: weeklyExerciseCalories,

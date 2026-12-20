@@ -101,6 +101,21 @@ class $UserProfilesTable extends UserProfiles
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   ).withConverter<ActivityLevel>($UserProfilesTable.$converteractivityLevel);
+  static const VerificationMeta _pregnantOrBreastfeedingMeta =
+      const VerificationMeta('pregnantOrBreastfeeding');
+  @override
+  late final GeneratedColumn<bool> pregnantOrBreastfeeding =
+      GeneratedColumn<bool>(
+        'pregnant_or_breastfeeding',
+        aliasedName,
+        false,
+        type: DriftSqlType.bool,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("pregnant_or_breastfeeding" IN (0, 1))',
+        ),
+        defaultValue: const Constant(false),
+      );
   static const VerificationMeta _firstNameMeta = const VerificationMeta(
     'firstName',
   );
@@ -134,6 +149,7 @@ class $UserProfilesTable extends UserProfiles
     heightCm,
     gender,
     activityLevel,
+    pregnantOrBreastfeeding,
     firstName,
     lastName,
   ];
@@ -192,6 +208,15 @@ class $UserProfilesTable extends UserProfiles
       );
     } else if (isInserting) {
       context.missing(_heightCmMeta);
+    }
+    if (data.containsKey('pregnant_or_breastfeeding')) {
+      context.handle(
+        _pregnantOrBreastfeedingMeta,
+        pregnantOrBreastfeeding.isAcceptableOrUnknown(
+          data['pregnant_or_breastfeeding']!,
+          _pregnantOrBreastfeedingMeta,
+        ),
+      );
     }
     if (data.containsKey('first_name')) {
       context.handle(
@@ -256,6 +281,10 @@ class $UserProfilesTable extends UserProfiles
           data['${effectivePrefix}activity_level'],
         )!,
       ),
+      pregnantOrBreastfeeding: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pregnant_or_breastfeeding'],
+      )!,
       firstName: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}first_name'],
@@ -292,6 +321,7 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
   final double heightCm;
   final Gender gender;
   final ActivityLevel activityLevel;
+  final bool pregnantOrBreastfeeding;
   final String? firstName;
   final String? lastName;
   const UserProfileRow({
@@ -304,6 +334,7 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
     required this.heightCm,
     required this.gender,
     required this.activityLevel,
+    required this.pregnantOrBreastfeeding,
     this.firstName,
     this.lastName,
   });
@@ -333,6 +364,7 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
         $UserProfilesTable.$converteractivityLevel.toSql(activityLevel),
       );
     }
+    map['pregnant_or_breastfeeding'] = Variable<bool>(pregnantOrBreastfeeding);
     if (!nullToAbsent || firstName != null) {
       map['first_name'] = Variable<String>(firstName);
     }
@@ -355,6 +387,7 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
       heightCm: Value(heightCm),
       gender: Value(gender),
       activityLevel: Value(activityLevel),
+      pregnantOrBreastfeeding: Value(pregnantOrBreastfeeding),
       firstName: firstName == null && nullToAbsent
           ? const Value.absent()
           : Value(firstName),
@@ -383,6 +416,9 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
       activityLevel: $UserProfilesTable.$converteractivityLevel.fromJson(
         serializer.fromJson<String>(json['activityLevel']),
       ),
+      pregnantOrBreastfeeding: serializer.fromJson<bool>(
+        json['pregnantOrBreastfeeding'],
+      ),
       firstName: serializer.fromJson<String?>(json['firstName']),
       lastName: serializer.fromJson<String?>(json['lastName']),
     );
@@ -404,6 +440,9 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
       'activityLevel': serializer.toJson<String>(
         $UserProfilesTable.$converteractivityLevel.toJson(activityLevel),
       ),
+      'pregnantOrBreastfeeding': serializer.toJson<bool>(
+        pregnantOrBreastfeeding,
+      ),
       'firstName': serializer.toJson<String?>(firstName),
       'lastName': serializer.toJson<String?>(lastName),
     };
@@ -419,6 +458,7 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
     double? heightCm,
     Gender? gender,
     ActivityLevel? activityLevel,
+    bool? pregnantOrBreastfeeding,
     Value<String?> firstName = const Value.absent(),
     Value<String?> lastName = const Value.absent(),
   }) => UserProfileRow(
@@ -431,6 +471,8 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
     heightCm: heightCm ?? this.heightCm,
     gender: gender ?? this.gender,
     activityLevel: activityLevel ?? this.activityLevel,
+    pregnantOrBreastfeeding:
+        pregnantOrBreastfeeding ?? this.pregnantOrBreastfeeding,
     firstName: firstName.present ? firstName.value : this.firstName,
     lastName: lastName.present ? lastName.value : this.lastName,
   );
@@ -447,6 +489,9 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
       activityLevel: data.activityLevel.present
           ? data.activityLevel.value
           : this.activityLevel,
+      pregnantOrBreastfeeding: data.pregnantOrBreastfeeding.present
+          ? data.pregnantOrBreastfeeding.value
+          : this.pregnantOrBreastfeeding,
       firstName: data.firstName.present ? data.firstName.value : this.firstName,
       lastName: data.lastName.present ? data.lastName.value : this.lastName,
     );
@@ -464,6 +509,7 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
           ..write('heightCm: $heightCm, ')
           ..write('gender: $gender, ')
           ..write('activityLevel: $activityLevel, ')
+          ..write('pregnantOrBreastfeeding: $pregnantOrBreastfeeding, ')
           ..write('firstName: $firstName, ')
           ..write('lastName: $lastName')
           ..write(')'))
@@ -481,6 +527,7 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
     heightCm,
     gender,
     activityLevel,
+    pregnantOrBreastfeeding,
     firstName,
     lastName,
   );
@@ -497,6 +544,7 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
           other.heightCm == this.heightCm &&
           other.gender == this.gender &&
           other.activityLevel == this.activityLevel &&
+          other.pregnantOrBreastfeeding == this.pregnantOrBreastfeeding &&
           other.firstName == this.firstName &&
           other.lastName == this.lastName);
 }
@@ -511,6 +559,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
   final Value<double> heightCm;
   final Value<Gender> gender;
   final Value<ActivityLevel> activityLevel;
+  final Value<bool> pregnantOrBreastfeeding;
   final Value<String?> firstName;
   final Value<String?> lastName;
   final Value<int> rowid;
@@ -524,6 +573,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
     this.heightCm = const Value.absent(),
     this.gender = const Value.absent(),
     this.activityLevel = const Value.absent(),
+    this.pregnantOrBreastfeeding = const Value.absent(),
     this.firstName = const Value.absent(),
     this.lastName = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -538,6 +588,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
     required double heightCm,
     required Gender gender,
     required ActivityLevel activityLevel,
+    this.pregnantOrBreastfeeding = const Value.absent(),
     this.firstName = const Value.absent(),
     this.lastName = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -558,6 +609,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
     Expression<double>? heightCm,
     Expression<String>? gender,
     Expression<String>? activityLevel,
+    Expression<bool>? pregnantOrBreastfeeding,
     Expression<String>? firstName,
     Expression<String>? lastName,
     Expression<int>? rowid,
@@ -572,6 +624,8 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
       if (heightCm != null) 'height_cm': heightCm,
       if (gender != null) 'gender': gender,
       if (activityLevel != null) 'activity_level': activityLevel,
+      if (pregnantOrBreastfeeding != null)
+        'pregnant_or_breastfeeding': pregnantOrBreastfeeding,
       if (firstName != null) 'first_name': firstName,
       if (lastName != null) 'last_name': lastName,
       if (rowid != null) 'rowid': rowid,
@@ -588,6 +642,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
     Value<double>? heightCm,
     Value<Gender>? gender,
     Value<ActivityLevel>? activityLevel,
+    Value<bool>? pregnantOrBreastfeeding,
     Value<String?>? firstName,
     Value<String?>? lastName,
     Value<int>? rowid,
@@ -602,6 +657,8 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
       heightCm: heightCm ?? this.heightCm,
       gender: gender ?? this.gender,
       activityLevel: activityLevel ?? this.activityLevel,
+      pregnantOrBreastfeeding:
+          pregnantOrBreastfeeding ?? this.pregnantOrBreastfeeding,
       firstName: firstName ?? this.firstName,
       lastName: lastName ?? this.lastName,
       rowid: rowid ?? this.rowid,
@@ -644,6 +701,11 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
         $UserProfilesTable.$converteractivityLevel.toSql(activityLevel.value),
       );
     }
+    if (pregnantOrBreastfeeding.present) {
+      map['pregnant_or_breastfeeding'] = Variable<bool>(
+        pregnantOrBreastfeeding.value,
+      );
+    }
     if (firstName.present) {
       map['first_name'] = Variable<String>(firstName.value);
     }
@@ -668,6 +730,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
           ..write('heightCm: $heightCm, ')
           ..write('gender: $gender, ')
           ..write('activityLevel: $activityLevel, ')
+          ..write('pregnantOrBreastfeeding: $pregnantOrBreastfeeding, ')
           ..write('firstName: $firstName, ')
           ..write('lastName: $lastName, ')
           ..write('rowid: $rowid')
@@ -20214,6 +20277,7 @@ typedef $$UserProfilesTableCreateCompanionBuilder =
       required double heightCm,
       required Gender gender,
       required ActivityLevel activityLevel,
+      Value<bool> pregnantOrBreastfeeding,
       Value<String?> firstName,
       Value<String?> lastName,
       Value<int> rowid,
@@ -20229,6 +20293,7 @@ typedef $$UserProfilesTableUpdateCompanionBuilder =
       Value<double> heightCm,
       Value<Gender> gender,
       Value<ActivityLevel> activityLevel,
+      Value<bool> pregnantOrBreastfeeding,
       Value<String?> firstName,
       Value<String?> lastName,
       Value<int> rowid,
@@ -20289,6 +20354,11 @@ class $$UserProfilesTableFilterComposer
   get activityLevel => $composableBuilder(
     column: $table.activityLevel,
     builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<bool> get pregnantOrBreastfeeding => $composableBuilder(
+    column: $table.pregnantOrBreastfeeding,
+    builder: (column) => ColumnFilters(column),
   );
 
   ColumnFilters<String> get firstName => $composableBuilder(
@@ -20356,6 +20426,11 @@ class $$UserProfilesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get pregnantOrBreastfeeding => $composableBuilder(
+    column: $table.pregnantOrBreastfeeding,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get firstName => $composableBuilder(
     column: $table.firstName,
     builder: (column) => ColumnOrderings(column),
@@ -20405,6 +20480,11 @@ class $$UserProfilesTableAnnotationComposer
         column: $table.activityLevel,
         builder: (column) => column,
       );
+
+  GeneratedColumn<bool> get pregnantOrBreastfeeding => $composableBuilder(
+    column: $table.pregnantOrBreastfeeding,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get firstName =>
       $composableBuilder(column: $table.firstName, builder: (column) => column);
@@ -20457,6 +20537,7 @@ class $$UserProfilesTableTableManager
                 Value<double> heightCm = const Value.absent(),
                 Value<Gender> gender = const Value.absent(),
                 Value<ActivityLevel> activityLevel = const Value.absent(),
+                Value<bool> pregnantOrBreastfeeding = const Value.absent(),
                 Value<String?> firstName = const Value.absent(),
                 Value<String?> lastName = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -20470,6 +20551,7 @@ class $$UserProfilesTableTableManager
                 heightCm: heightCm,
                 gender: gender,
                 activityLevel: activityLevel,
+                pregnantOrBreastfeeding: pregnantOrBreastfeeding,
                 firstName: firstName,
                 lastName: lastName,
                 rowid: rowid,
@@ -20485,6 +20567,7 @@ class $$UserProfilesTableTableManager
                 required double heightCm,
                 required Gender gender,
                 required ActivityLevel activityLevel,
+                Value<bool> pregnantOrBreastfeeding = const Value.absent(),
                 Value<String?> firstName = const Value.absent(),
                 Value<String?> lastName = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -20498,6 +20581,7 @@ class $$UserProfilesTableTableManager
                 heightCm: heightCm,
                 gender: gender,
                 activityLevel: activityLevel,
+                pregnantOrBreastfeeding: pregnantOrBreastfeeding,
                 firstName: firstName,
                 lastName: lastName,
                 rowid: rowid,

@@ -11,7 +11,7 @@ class DailyNutritionConfig {
   final double comparisonEpsilon;
 
   const DailyNutritionConfig({
-    this.caloriesToleranceFraction = 0.05,
+    this.caloriesToleranceFraction = 0.10,
     this.carbohydratesToleranceFraction = 0.10,
     this.fatToleranceFraction = 0.10,
     this.minimumCarbohydratesToleranceGrams = 0,

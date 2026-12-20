@@ -55,6 +55,19 @@ class NutritionDashboard {
   final int currentStreak;
   final int bestStreak;
 
+  /// Repère de fibres (adultes, ANSES) : 30 g par jour.
+  static const fiberGoalGrams = 30.0;
+
+  /// Fibres consommées en moyenne ; null si une valeur manque (étiquette
+  /// sans fibres) : jamais remplacée par 0.
+  double? get averageFiberGrams => averageConsumed?.fiber;
+
+  /// Vrai ou faux face au repère de 30 g ; null si inconnu.
+  bool? get fiberGoalReached {
+    final fiber = averageFiberGrams;
+    return fiber == null ? null : fiber >= fiberGoalGrams;
+  }
+
   int count(DashboardDayOutcome outcome) =>
       days.where((d) => d.$2 == outcome).length;
 
