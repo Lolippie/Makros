@@ -113,6 +113,13 @@ void main() {
       final file = File('${dir.path}/makros.sqlite');
       final v5 = MakrosDatabase(NativeDatabase(file));
       await PantryRepository(v5).items(user); // ouvre la base
+      await v5.customStatement('DROP TABLE body_measurements'); // v9
+      await v5.customStatement(
+        'ALTER TABLE muscle_mass_entries RENAME COLUMN value TO percentage',
+      );
+      await v5.customStatement(
+        'ALTER TABLE muscle_mass_entries DROP COLUMN unit',
+      );
       await v5.customStatement('DROP TABLE favorite_foods'); // v8
       await v5.customStatement('DROP TABLE favorite_recipes');
       await v5.customStatement('DROP TABLE shopping_items'); // v7

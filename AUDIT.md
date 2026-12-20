@@ -49,7 +49,7 @@ Remarque : « Fait » signifie que la logique métier existe. Aucune fonctionnal
 | ID | Fonctionnalité | État | Fichiers |
 |---|---|---|---|
 | USR-01 | Créer son profil | Partiel (modèle) | `models/lib/user/user_profile.dart`, `user.dart` |
-| USR-02 | Modifier le profil + recalcul proposé | Partiel : la suggestion de recalcul n'existe que pour le poids, pas pour un changement de profil | `domain/lib/progress/weight_progress_service.dart` |
+| USR-02 | Modifier le profil + recalcul proposé | Fait côté back (section 20) : recalcul proposé si taille, naissance, sexe ou activité changent | `body_trend.dart`, `ProfileService` |
 | USR-03 | Compte et synchronisation | Absent | — |
 | USR-04 | Préférences | Absent | — |
 | USR-05 | Confidentialité (export, suppression) | Absent | — |
@@ -113,11 +113,11 @@ Remarque : « Fait » signifie que la logique métier existe. Aucune fonctionnal
 |---|---|---|---|
 | BODY-01 | Historique du poids | Fait (domaine) | `weight_progress_service.dart` |
 | BODY-02 | Historique masse grasse | Fait (domaine) | `body_fat_progress_service.dart` |
-| BODY-03 | Masse musculaire | Partiel (modèle seul) | `muscle_mass_history.dart` |
+| BODY-03 | Masse musculaire | Fait côté back (section 20) : % ou kg, suivi seulement | `muscle_mass_history.dart`, `MeasurementRepository` |
 | BODY-04 | Tendances | Fait | services de progression |
 | BODY-05 | Suivi des cibles | **Divergent** : tolérance poids 0,1 kg (doc 1 kg) qui pose le marqueur ; cible gras en bulk symétrique (doc : plafond) | `goal_progress_service.dart`, `weight_progress_config.dart`, `body_fat_goal_progress_service.dart` |
 | BODY-06 | Recalcul nutritionnel | Fait | `user_goal_progress_service.dart` |
-| BODY-07 / 08 | Tableau de bord, mensurations | Absent | — |
+| BODY-07 / 08 | Tableau de bord, mensurations | Mensurations faites côté back (section 20) ; tableau de bord absent | `body_measurement.dart`, `body_trend.dart` |
 
 ### Courses
 
@@ -571,3 +571,16 @@ Relecture expert-back du 20 décembre 2026, après les lots 12 à 18. Aucun 🔴
 - 🟠 **Propriétaire des lignes enfants** (Supabase) : les 8 tables enfants pointent sur `(parent_id, user_id)` au lieu de `parent(id)`. Une clé étrangère étant vérifiée hors RLS, un compte connaissant l'identifiant d'une ligne d'un autre pouvait y rattacher les siennes et bloquer la suppression de ce compte. Migration `20261226000000_child_owner_consistency.sql`, test RLS ajouté.
 - 🟢 `OpenRouterOAuth.createState()` (valeur `state` aléatoire de l'OAuth) ; `ShoppingRepository.list` en requête ciblée ; contrainte SQL : un article de courses relié à un aliment a protéines, glucides et lipides.
 - Ménage : U5 et U16 clos (gardés, U16 documenté), M9 clos. `cupertino_icons` gardé.
+
+## 20. Corps et profil (branche `feat/body-profile`)
+
+Back seul. Décisions du 20 décembre 2026 :
+
+- **Masse musculaire (BODY-03)** : valeur en % ou en kg, telle qu'affichée par la balance, jamais convertie ; tendance calculée par unité. Suivi seulement : n'entre pas dans le calcul des cibles (impédancemétrie peu fiable). La colonne `percentage` devient `value`, plus `unit` (la table n'avait jamais reçu de données).
+- **Mensurations (BODY-08)** : taille, hanches, poitrine, cou, bras, avant-bras, cuisse, mollet, en cm ; une ligne par tour mesuré. Tendance par tour (depuis la première mesure et sur 30 jours).
+- **USR-02** : un changement de taille, date de naissance, sexe ou niveau d'activité propose un recalcul des cibles (`ProfileService.updateProfile`), sans l'imposer ; prénom et nom ne déclenchent rien.
+- Schéma v9, migration `20261227000000_body_measurements.sql`, export RGPD compris.
+
+Reste : écrans ; tableau de bord (BODY-07) ; le recalcul confirmé lui-même dépend du flux de planification de l'app (F2).
+
+Tests : domain 457, data 127, application 9.

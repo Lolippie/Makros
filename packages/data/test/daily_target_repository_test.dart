@@ -167,6 +167,13 @@ void main() {
       await v3.customStatement('DROP TABLE daily_target_snapshots');
       // Tables apparues après la v2 (v4 : repas prévus, v5 : garde-manger,
       // v6 : préférences).
+      await v3.customStatement('DROP TABLE body_measurements'); // v9
+      await v3.customStatement(
+        'ALTER TABLE muscle_mass_entries RENAME COLUMN value TO percentage',
+      );
+      await v3.customStatement(
+        'ALTER TABLE muscle_mass_entries DROP COLUMN unit',
+      );
       await v3.customStatement('DROP TABLE favorite_foods'); // v8
       await v3.customStatement('DROP TABLE favorite_recipes');
       await v3.customStatement('DROP TABLE shopping_items'); // v7
