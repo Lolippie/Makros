@@ -300,10 +300,12 @@ Décisions : suppression de la redistribution par score confirmée ; corriger le
 | M8 (SDK `^3.13.7` dans l'app, `^3.9.0` dans les packages) | Conservé : sans effet, le workspace résout sur le SDK installé (Dart 3.13.7) |
 | M9 (SIREN partagés) | **Clos** (20 décembre 2026) : enum des enseignes supprimé, magasin en libellé libre (section 17) |
 | U5 (`NutritionGoalType` doublon de `GoalType`) | **Clos** (20 décembre 2026) : gardé, découplage voulu, conversion testée |
-| U8, U9, U11, U13, U15 | Ouvert : questions de la phase 3 |
+| U8, U11, U13 | **Supprimé** (commit `8311d9f` pour U8 et U13 ; `DailyMeal` a disparu avec le renommage Meal/Recipe) |
+| U9 (`PlannedActiveDay.weekPlanId`) | **Clos** (20 décembre 2026) : gardé, `WeekPlan` est persisté (repas prévus) |
+| U15 (nutriments secondaires) | **Clos** (20 décembre 2026) : branché au tableau de bord (section 31) |
 | U16 (`NutritionTransition.status`) | **Clos** (20 décembre 2026) : gardé et documenté comme indicatif |
 | U10 (`PlannedActiveDay.targetMacros` jamais rempli) | Clos : les cibles passent par `DailyTargetSnapshot` (`TargetService`, section 23) |
-| **U18** (nouveau) | `nutrition/results/secondary_nutrition_result.dart` est vide ; exclu du point d'entrée, suppression à valider |
+| U18 (fichier vide) | **Supprimé** (commit `8311d9f`) |
 
 ### État des outils à la fin de la phase 2
 
@@ -730,3 +732,15 @@ Décisions du 20 décembre 2026. Back seul.
 - **Blocage de la synchronisation** : `SyncEngine.sync` reçoit d'abord (un nouvel appareil récupère l'accord donné ailleurs), puis refuse d'envoyer sans accord sur la version actuelle (`PrivacyPolicyNotAcceptedException`). L'app reste utilisable en local. Accepté avant l'inscription avec l'identifiant local, l'accord suit les données au compte (`adoptLocalData`).
 - **Adresse de la page** : configuration de build `PRIVACY_POLICY_URL` (exemple de config, `release.yml` via la variable GitHub du même nom), lue par `privacyPolicyUrl` ; null tant qu'elle n'est pas fournie.
 - Migration `20270101000000_privacy_consent.sql` : contrainte `kind` étendue.
+
+## 31. Ménage U8–U15 et repères secondaires (branche `chore/cleanup-u8-u15`)
+
+Décisions du 20 décembre 2026. Back seul.
+
+- **Ménage** : U8, U11, U13 et U18 étaient déjà supprimés ; U9 est gardé (`WeekPlan` persisté). Le tableau de la phase 2 est mis à jour.
+- **U15 branché** : `secondaryIntake` (domaine) donne, par jour saisi sur la période du tableau de bord, la moyenne de sel, sucres, graisses saturées et fibres, comparée aux repères de `SecondaryNutritionConfig` (sel 5 g et graisses saturées 10 % des calories selon l'OMS, fibres 30 g selon l'ANSES). Sans jugement : un constat (`NutritionComparison`).
+- **Sucres** : les étiquettes donnent les sucres totaux ; le repère de l'OMS porte sur les sucres libres. Moyenne affichée sans repère.
+- **Couverture** : part des calories dont la valeur est connue. Sous 80 %, pas de moyenne ; au-dessus, la moyenne est un minimum.
+- **Fibres** : un seul repère (`SecondaryNutritionConfig.fiberGrams`), repris par `NutritionDashboard.fiberGoalGrams` (fin du doublon).
+- **Copie figée** : `MealItem.secondaryPer100` (sucres, graisses saturées, sel pour 100) copié depuis l'aliment, comme les macros, et recopié dans les favoris, repas prévus, alternatives de courses et repas proposés par l'IA. Drift v14 (colonnes sur `meal_items`, `recipe_ingredients`, `planned_meal_items`) et migration `20270102000000_secondary_nutrients.sql`.
+- `Dashboard.secondary` (application) expose le résumé.

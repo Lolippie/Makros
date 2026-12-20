@@ -26,7 +26,8 @@ Légende : **🔴 avant tout partage**, **🟠 avant la première release**, **�
 - [x] 🟠 **Appliquer `supabase/migrations/20261229000000_profile_pregnancy.sql`** (colonnes `user_profiles.pregnant_or_breastfeeding` et `user_goals.diet_break_start_date`, schéma v11). À faire avant de synchroniser depuis la nouvelle version de l'app.
 - [x] 🟠 **Appliquer `supabase/migrations/20261230000000_workouts.sql`** (séances de musculation et séries, schéma v12), après la 20261229. À faire avant de synchroniser depuis la nouvelle version de l'app.
 - [x] 🟠 **Appliquer `supabase/migrations/20261231000000_user_consents.sql`** (accords datés et versionnés, schéma v13). À faire avant de synchroniser depuis la nouvelle version de l'app.
-- [ ] 🟠 **Appliquer `supabase/migrations/20270101000000_privacy_consent.sql`** (accord sur la politique de confidentialité). À faire avant de synchroniser depuis la nouvelle version de l'app.
+- [x] 🟠 **Appliquer `supabase/migrations/20270101000000_privacy_consent.sql`** (accord sur la politique de confidentialité) (fait le 20 décembre 2026 ; contrainte seule, non vérifiable depuis l'extérieur).
+- [ ] 🟠 **Appliquer `supabase/migrations/20270102000000_secondary_nutrients.sql`** (sucres, graisses saturées et sel figés dans les ingrédients, schéma v14). À faire avant de synchroniser depuis la nouvelle version de l'app.
 
 ## Mise en production
 

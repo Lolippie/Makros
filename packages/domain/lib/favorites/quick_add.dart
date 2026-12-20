@@ -90,6 +90,7 @@ Meal copyMeal(
           quantity: item.quantity,
           unit: item.unit,
           servingSize: item.servingSize,
+          secondaryPer100: item.secondaryPer100,
         ),
     ],
     createdAt: now,

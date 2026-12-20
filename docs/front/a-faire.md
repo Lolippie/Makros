@@ -17,6 +17,7 @@
 ## Suivi
 
 - [ ] **Tableau de bord (BODY-07)** : périodes 7, 30, 90 jours (`DashboardService.build`). Mettre en avant les moyennes de la période plutôt que le jour ; présenter la série sans culpabiliser (pas de « série perdue » rouge) ; afficher les fibres face au repère de 30 g (`fiberGoalReached`, inconnu si des étiquettes manquent). (§ 21, 26)
+- [ ] **Repères secondaires du tableau de bord** (`Dashboard.secondary`) : sel, sucres, graisses saturées et fibres en moyenne par jour, face au repère, sans couleur d'alerte ni jugement (un constat). Afficher la part des calories couverte ; sans moyenne sous 80 %, dire que les étiquettes manquent. Sucres sans repère (sucres totaux). (§ 31)
 - [ ] **Projection du poids (NUT-07)** : date estimée et fourchette (`ProgressService.weightProjection`), présentée comme une estimation (la perte ralentit avec le temps), avertissement si le rythme de perte est trop rapide. **Rappel obligatoire à côté** : valeur supposée et indicative, ce n’est en aucun cas un objectif de perte à tenir ; ne jamais la présenter comme un retard ou un échec (pas de rouge, pas de « en retard »), le poids varie naturellement d’un jour à l’autre. (§ 22)
 - [ ] **Corps** : masse musculaire (% ou kg), mensurations, profil. (§ 20)
 

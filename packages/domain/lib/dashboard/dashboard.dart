@@ -3,6 +3,7 @@ import 'package:makros_models/models.dart';
 
 import '../nutrition/results/daily_nutrition_result.dart';
 import '../progress/body_trend.dart';
+import '../nutrition/config/secondary_nutrition_config.dart';
 
 /// Verdict d'un jour passé (décisions du 20 décembre 2026).
 enum DashboardDayOutcome {
@@ -55,8 +56,8 @@ class NutritionDashboard {
   final int currentStreak;
   final int bestStreak;
 
-  /// Repère de fibres (adultes, ANSES) : 30 g par jour.
-  static const fiberGoalGrams = 30.0;
+  /// Repère de fibres (adultes, ANSES), celui de [SecondaryNutritionConfig].
+  static final fiberGoalGrams = const SecondaryNutritionConfig().fiberGrams;
 
   /// Fibres consommées en moyenne ; null si une valeur manque (étiquette
   /// sans fibres) : jamais remplacée par 0.

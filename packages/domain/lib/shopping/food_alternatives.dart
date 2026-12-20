@@ -218,6 +218,7 @@ PlannedMealReplacement replaceInPlannedMeals(
         quantity: max(1, amount.roundToDouble()),
         unit: replacement.nutritionBasis.unit,
         servingSize: replacement.servingSize,
+        secondaryPer100: replacement.secondaryNutrients,
       );
       delta += swapped.macros.calories - item.macros.calories;
       items.add(swapped);

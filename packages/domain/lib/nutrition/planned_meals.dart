@@ -135,4 +135,5 @@ MealItem _copy(MealItem item, String id, {double scale = 1}) => MealItem(
   quantity: item.quantity * scale,
   unit: item.unit,
   servingSize: item.servingSize,
+  secondaryPer100: item.secondaryPer100,
 );

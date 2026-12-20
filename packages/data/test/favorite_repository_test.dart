@@ -86,6 +86,15 @@ void main() {
       await v8.customStatement(
         'ALTER TABLE daily_target_snapshots DROP COLUMN weight_kg',
       ); // v10
+      for (final t in [
+        'meal_items',
+        'recipe_ingredients',
+        'planned_meal_items',
+      ]) {
+        for (final c in ['sugars', 'saturated_fat', 'salt']) {
+          await v8.customStatement('ALTER TABLE $t DROP COLUMN $c'); // v14
+        }
+      }
       await v8.customStatement('DROP TABLE user_consents'); // v13
       await v8.customStatement('DROP TABLE workout_sets'); // v12
       await v8.customStatement('DROP TABLE workouts'); // v12

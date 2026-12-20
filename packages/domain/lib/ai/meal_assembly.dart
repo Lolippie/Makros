@@ -140,6 +140,7 @@ SolverIngredient _fromFood(
     macrosPer100: food.macros,
     unit: unit,
     servingSize: food.servingSize,
+    secondaryPer100: food.secondaryNutrients,
     min: min,
     max: max,
   );

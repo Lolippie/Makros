@@ -1,6 +1,7 @@
 import 'food.dart';
 import 'macros.dart';
 import 'quantity_unit.dart';
+import 'secondary_nutrients.dart';
 
 /// Ingrédient d'un repas ou d'une recette.
 ///
@@ -22,6 +23,11 @@ class MealItem {
   /// [QuantityUnit.serving].
   final double? servingSize;
 
+  /// Sucres, graisses saturées et sel pour 100 g ou 100 ml (copie figée), ou
+  /// null si l'étiquette ne les donne pas. Seuls ces trois champs sont
+  /// gardés.
+  final SecondaryNutrients? secondaryPer100;
+
   const MealItem({
     required this.id,
     required this.foodId,
@@ -31,6 +37,7 @@ class MealItem {
     required this.quantity,
     this.unit = QuantityUnit.gram,
     this.servingSize,
+    this.secondaryPer100,
   });
 
   /// Crée un ingrédient en copiant les valeurs actuelles de [food].
@@ -50,6 +57,7 @@ class MealItem {
     quantity: quantity,
     unit: unit ?? food.nutritionBasis.unit,
     servingSize: food.servingSize,
+    secondaryPer100: food.secondaryNutrients,
   );
 
   /// Vrai si l'unité est utilisable avec la base nutritionnelle :

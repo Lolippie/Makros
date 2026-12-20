@@ -163,4 +163,28 @@ void main() {
       throwsArgumentError,
     );
   });
+
+  test('sucres, graisses saturées et sel figés dans le repas', () async {
+    const bread = Food(
+      id: 'bread',
+      name: 'Pain',
+      macros: Macros(calories: 260, protein: 9, carbohydrates: 50, fat: 2),
+      secondaryNutrients: SecondaryNutrients(
+        sugars: 3,
+        saturatedFat: 0.5,
+        salt: 1.2,
+      ),
+    );
+    await repo.saveMeal(
+      meal([
+        MealItem.fromFood(id: 'b', food: bread, quantity: 50),
+        MealItem.fromFood(id: 'r', food: rice, quantity: 100),
+      ]),
+    );
+    final items = (await repo.mealsOn('u1', day)).single.items;
+    expect(items.first.secondaryPer100!.salt, 1.2);
+    expect(items.first.secondaryPer100!.sugars, 3);
+    expect(items.first.secondaryPer100!.saturatedFat, 0.5);
+    expect(items.last.secondaryPer100, isNull);
+  });
 }
