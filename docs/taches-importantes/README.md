@@ -22,7 +22,7 @@ Légende : **🔴 avant tout partage**, **🟠 avant la première release**, **�
 - [ ] 🟠 **Secrets GitHub** (*Settings → Secrets and variables → Actions → Repository secrets*) : `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
 - [ ] 🟠 **Variable GitHub** (même page, onglet *Variables*) : `GOOGLE_WEB_CLIENT_ID` = ID du client OAuth Web. Ce n'est pas un secret.
 - [ ] 🟠 **Cloudflare Pages** : créer le projet `makros`. Ajouter son URL dans les *Origines JavaScript autorisées* du client Google Web, et dans Supabase *URL Configuration* (Site URL + Redirect URLs).
-- [ ] 🟢 **Protection de la branche `main`** : *Settings → Branches → Add rule* → exiger une PR et la réussite de la CI avant fusion.
+- [x] 🟢 **Protection de la branche `main`** (fait le 20 décembre 2026) : ruleset sur la branche par défaut, suppression et force push interdits, PR obligatoire (0 approbation), CI obligatoire (`secrets-scan`, `supabase-schema`, `check`), aucun contournement.
 
 ## Confidentialité et RGPD (données de santé)
 
