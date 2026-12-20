@@ -99,5 +99,65 @@ begin
 end;
 $$;
 
+-- Suppression du compte (F12).
+-- Utilisateur 2 : une pesée, qui doit survivre à la suppression du compte 1.
+insert into public.weight_entries
+  (id, user_id, weight_kg, measured_at, created_at, updated_at)
+values ('w3', '22222222-2222-2222-2222-222222222222', 60,
+  now(), now(), now());
+
+-- Sans utilisateur authentifié : refusé.
+select set_config('request.jwt.claim.sub', '', false);
+do $$
+begin
+  begin
+    perform public.delete_my_account();
+    raise exception 'delete_my_account accepté sans authentification';
+  exception when insufficient_privilege then
+    null; -- attendu
+  end;
+end;
+$$;
+
+-- Utilisateur 1 supprime son compte.
+select set_config('request.jwt.claim.sub',
+  '11111111-1111-1111-1111-111111111111', false);
+select public.delete_my_account();
+
 reset role;
+
+-- Rôle anon : pas le droit d'exécuter la fonction.
+set role anon;
+do $$
+begin
+  begin
+    perform public.delete_my_account();
+    raise exception 'delete_my_account exécutable par anon';
+  exception when insufficient_privilege then
+    null; -- attendu
+  end;
+end;
+$$;
+reset role;
+
+do $$
+begin
+  if exists (select 1 from auth.users
+             where id = '11111111-1111-1111-1111-111111111111') then
+    raise exception 'Compte 1 non supprimé';
+  end if;
+  if exists (select 1 from public.weight_entries
+             where user_id = '11111111-1111-1111-1111-111111111111')
+     or exists (select 1 from public.daily_target_snapshots
+                where user_id = '11111111-1111-1111-1111-111111111111') then
+    raise exception 'Données du compte 1 non supprimées (cascade)';
+  end if;
+  if not exists (select 1 from auth.users
+                 where id = '22222222-2222-2222-2222-222222222222')
+     or not exists (select 1 from public.weight_entries where id = 'w3') then
+    raise exception 'Suppression du compte 1 : compte 2 touché';
+  end if;
+end;
+$$;
+
 select 'RLS OK' as result;

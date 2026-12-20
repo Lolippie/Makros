@@ -1,5 +1,5 @@
 /// Couche data de Makros : base locale Drift (hors ligne d'abord),
-/// repositories et, plus tard, synchronisation Supabase.
+/// repositories, synchronisation Supabase, Open Food Facts et droits RGPD.
 library;
 
 export 'src/database/converters.dart' show formatCivilDay;
@@ -7,6 +7,7 @@ export 'src/database/makros_database.dart';
 export 'src/open_food_facts/off_product.dart';
 export 'src/open_food_facts/open_food_facts_client.dart';
 export 'src/open_food_facts/open_food_facts_service.dart';
+export 'src/privacy/privacy_service.dart';
 export 'src/repositories/daily_target_repository.dart';
 export 'src/repositories/food_repository.dart';
 export 'src/repositories/meal_repository.dart';
