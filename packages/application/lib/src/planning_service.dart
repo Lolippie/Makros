@@ -29,10 +29,12 @@ class PlanningService {
   final Clock clock;
 
   /// Copie le planning de la semaine de [fromWeek] vers celle de [toWeek]
-  /// (n'importe quel jour de chaque semaine). La destination ne doit pas
-  /// avoir commencé ([today], jour local) : les cibles des jours passés et
-  /// d'aujourd'hui sont figées. Après la copie, les cibles des jours
-  /// concernés sont à recalculer par la planification.
+  /// (n'importe quel jour de chaque semaine). Seuls les jours après [today]
+  /// (jour local) sont copiés : les cibles d'aujourd'hui et des jours passés
+  /// sont figées, et ces journées de la destination restent intactes.
+  /// Des journées déjà planifiées après aujourd'hui sont refusées
+  /// ([WeekNotEmptyException]) sauf avec [replace]. Après la copie, les
+  /// cibles des jours copiés sont à recalculer par la planification.
   Future<WeekPlan> copyWeek(
     String userId, {
     required DateTime fromWeek,
@@ -40,14 +42,20 @@ class PlanningService {
     required DateTime today,
     bool replace = false,
   }) async {
+    final day = civilDay(today);
     final target = _monday(toWeek);
-    if (!target.isAfter(civilDay(today))) {
-      throw ArgumentError('La semaine de destination a déjà commencé.');
+    if (!target.add(const Duration(days: 6)).isAfter(day)) {
+      throw ArgumentError('La semaine de destination est terminée.');
     }
     final source = await weeks.weekOf(userId, fromWeek);
     if (source == null) throw StateError('Aucun planning à copier.');
     final existing = await weeks.weekOf(userId, target);
-    if (existing != null && !replace) throw WeekNotEmptyException(existing);
+    final upcoming = [
+      ...?existing?.days.where((d) => civilDay(d.date).isAfter(day)),
+    ];
+    if (upcoming.isNotEmpty && !replace) {
+      throw WeekNotEmptyException(existing!);
+    }
 
     final copy = copyWeekPlan(
       source,
@@ -55,7 +63,14 @@ class PlanningService {
       weekPlanId: existing?.id ?? newId(),
       newId: newId,
       now: clock(),
+      onlyAfter: day,
+      keptDays: [
+        ...?existing?.days.where((d) => !civilDay(d.date).isAfter(day)),
+      ],
     );
+    if (copy.days.length == (existing?.days.length ?? 0) - upcoming.length) {
+      throw StateError('Aucune séance à copier sur les jours restants.');
+    }
     await weeks.saveWeekPlan(copy);
     // Relu : une journée à une date déjà stockée garde son identifiant.
     return (await weeks.weekOf(userId, target))!;
