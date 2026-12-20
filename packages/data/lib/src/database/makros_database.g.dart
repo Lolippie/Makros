@@ -6542,6 +6542,35 @@ class $MealItemsTable extends MealItems
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _sugarsMeta = const VerificationMeta('sugars');
+  @override
+  late final GeneratedColumn<double> sugars = GeneratedColumn<double>(
+    'sugars',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _saturatedFatMeta = const VerificationMeta(
+    'saturatedFat',
+  );
+  @override
+  late final GeneratedColumn<double> saturatedFat = GeneratedColumn<double>(
+    'saturated_fat',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _saltMeta = const VerificationMeta('salt');
+  @override
+  late final GeneratedColumn<double> salt = GeneratedColumn<double>(
+    'salt',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -6581,6 +6610,9 @@ class $MealItemsTable extends MealItems
     unit,
     servingSize,
     position,
+    sugars,
+    saturatedFat,
+    salt,
     id,
     mealId,
   ];
@@ -6706,6 +6738,27 @@ class $MealItemsTable extends MealItems
     } else if (isInserting) {
       context.missing(_positionMeta);
     }
+    if (data.containsKey('sugars')) {
+      context.handle(
+        _sugarsMeta,
+        sugars.isAcceptableOrUnknown(data['sugars']!, _sugarsMeta),
+      );
+    }
+    if (data.containsKey('saturated_fat')) {
+      context.handle(
+        _saturatedFatMeta,
+        saturatedFat.isAcceptableOrUnknown(
+          data['saturated_fat']!,
+          _saturatedFatMeta,
+        ),
+      );
+    }
+    if (data.containsKey('salt')) {
+      context.handle(
+        _saltMeta,
+        salt.isAcceptableOrUnknown(data['salt']!, _saltMeta),
+      );
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
@@ -6796,6 +6849,18 @@ class $MealItemsTable extends MealItems
         DriftSqlType.int,
         data['${effectivePrefix}position'],
       )!,
+      sugars: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}sugars'],
+      ),
+      saturatedFat: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}saturated_fat'],
+      ),
+      salt: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}salt'],
+      ),
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -6837,6 +6902,9 @@ class MealItemRow extends DataClass implements Insertable<MealItemRow> {
   final QuantityUnit unit;
   final double? servingSize;
   final int position;
+  final double? sugars;
+  final double? saturatedFat;
+  final double? salt;
   final String id;
   final String mealId;
   const MealItemRow({
@@ -6856,6 +6924,9 @@ class MealItemRow extends DataClass implements Insertable<MealItemRow> {
     required this.unit,
     this.servingSize,
     required this.position,
+    this.sugars,
+    this.saturatedFat,
+    this.salt,
     required this.id,
     required this.mealId,
   });
@@ -6892,6 +6963,15 @@ class MealItemRow extends DataClass implements Insertable<MealItemRow> {
       map['serving_size'] = Variable<double>(servingSize);
     }
     map['position'] = Variable<int>(position);
+    if (!nullToAbsent || sugars != null) {
+      map['sugars'] = Variable<double>(sugars);
+    }
+    if (!nullToAbsent || saturatedFat != null) {
+      map['saturated_fat'] = Variable<double>(saturatedFat);
+    }
+    if (!nullToAbsent || salt != null) {
+      map['salt'] = Variable<double>(salt);
+    }
     map['id'] = Variable<String>(id);
     map['meal_id'] = Variable<String>(mealId);
     return map;
@@ -6921,6 +7001,13 @@ class MealItemRow extends DataClass implements Insertable<MealItemRow> {
           ? const Value.absent()
           : Value(servingSize),
       position: Value(position),
+      sugars: sugars == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sugars),
+      saturatedFat: saturatedFat == null && nullToAbsent
+          ? const Value.absent()
+          : Value(saturatedFat),
+      salt: salt == null && nullToAbsent ? const Value.absent() : Value(salt),
       id: Value(id),
       mealId: Value(mealId),
     );
@@ -6952,6 +7039,9 @@ class MealItemRow extends DataClass implements Insertable<MealItemRow> {
       ),
       servingSize: serializer.fromJson<double?>(json['servingSize']),
       position: serializer.fromJson<int>(json['position']),
+      sugars: serializer.fromJson<double?>(json['sugars']),
+      saturatedFat: serializer.fromJson<double?>(json['saturatedFat']),
+      salt: serializer.fromJson<double?>(json['salt']),
       id: serializer.fromJson<String>(json['id']),
       mealId: serializer.fromJson<String>(json['mealId']),
     );
@@ -6980,6 +7070,9 @@ class MealItemRow extends DataClass implements Insertable<MealItemRow> {
       ),
       'servingSize': serializer.toJson<double?>(servingSize),
       'position': serializer.toJson<int>(position),
+      'sugars': serializer.toJson<double?>(sugars),
+      'saturatedFat': serializer.toJson<double?>(saturatedFat),
+      'salt': serializer.toJson<double?>(salt),
       'id': serializer.toJson<String>(id),
       'mealId': serializer.toJson<String>(mealId),
     };
@@ -7002,6 +7095,9 @@ class MealItemRow extends DataClass implements Insertable<MealItemRow> {
     QuantityUnit? unit,
     Value<double?> servingSize = const Value.absent(),
     int? position,
+    Value<double?> sugars = const Value.absent(),
+    Value<double?> saturatedFat = const Value.absent(),
+    Value<double?> salt = const Value.absent(),
     String? id,
     String? mealId,
   }) => MealItemRow(
@@ -7021,6 +7117,9 @@ class MealItemRow extends DataClass implements Insertable<MealItemRow> {
     unit: unit ?? this.unit,
     servingSize: servingSize.present ? servingSize.value : this.servingSize,
     position: position ?? this.position,
+    sugars: sugars.present ? sugars.value : this.sugars,
+    saturatedFat: saturatedFat.present ? saturatedFat.value : this.saturatedFat,
+    salt: salt.present ? salt.value : this.salt,
     id: id ?? this.id,
     mealId: mealId ?? this.mealId,
   );
@@ -7048,6 +7147,11 @@ class MealItemRow extends DataClass implements Insertable<MealItemRow> {
           ? data.servingSize.value
           : this.servingSize,
       position: data.position.present ? data.position.value : this.position,
+      sugars: data.sugars.present ? data.sugars.value : this.sugars,
+      saturatedFat: data.saturatedFat.present
+          ? data.saturatedFat.value
+          : this.saturatedFat,
+      salt: data.salt.present ? data.salt.value : this.salt,
       id: data.id.present ? data.id.value : this.id,
       mealId: data.mealId.present ? data.mealId.value : this.mealId,
     );
@@ -7072,6 +7176,9 @@ class MealItemRow extends DataClass implements Insertable<MealItemRow> {
           ..write('unit: $unit, ')
           ..write('servingSize: $servingSize, ')
           ..write('position: $position, ')
+          ..write('sugars: $sugars, ')
+          ..write('saturatedFat: $saturatedFat, ')
+          ..write('salt: $salt, ')
           ..write('id: $id, ')
           ..write('mealId: $mealId')
           ..write(')'))
@@ -7079,7 +7186,7 @@ class MealItemRow extends DataClass implements Insertable<MealItemRow> {
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     createdAt,
     updatedAt,
     deletedAt,
@@ -7096,9 +7203,12 @@ class MealItemRow extends DataClass implements Insertable<MealItemRow> {
     unit,
     servingSize,
     position,
+    sugars,
+    saturatedFat,
+    salt,
     id,
     mealId,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -7119,6 +7229,9 @@ class MealItemRow extends DataClass implements Insertable<MealItemRow> {
           other.unit == this.unit &&
           other.servingSize == this.servingSize &&
           other.position == this.position &&
+          other.sugars == this.sugars &&
+          other.saturatedFat == this.saturatedFat &&
+          other.salt == this.salt &&
           other.id == this.id &&
           other.mealId == this.mealId);
 }
@@ -7140,6 +7253,9 @@ class MealItemsCompanion extends UpdateCompanion<MealItemRow> {
   final Value<QuantityUnit> unit;
   final Value<double?> servingSize;
   final Value<int> position;
+  final Value<double?> sugars;
+  final Value<double?> saturatedFat;
+  final Value<double?> salt;
   final Value<String> id;
   final Value<String> mealId;
   final Value<int> rowid;
@@ -7160,6 +7276,9 @@ class MealItemsCompanion extends UpdateCompanion<MealItemRow> {
     this.unit = const Value.absent(),
     this.servingSize = const Value.absent(),
     this.position = const Value.absent(),
+    this.sugars = const Value.absent(),
+    this.saturatedFat = const Value.absent(),
+    this.salt = const Value.absent(),
     this.id = const Value.absent(),
     this.mealId = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -7181,6 +7300,9 @@ class MealItemsCompanion extends UpdateCompanion<MealItemRow> {
     required QuantityUnit unit,
     this.servingSize = const Value.absent(),
     required int position,
+    this.sugars = const Value.absent(),
+    this.saturatedFat = const Value.absent(),
+    this.salt = const Value.absent(),
     required String id,
     required String mealId,
     this.rowid = const Value.absent(),
@@ -7215,6 +7337,9 @@ class MealItemsCompanion extends UpdateCompanion<MealItemRow> {
     Expression<String>? unit,
     Expression<double>? servingSize,
     Expression<int>? position,
+    Expression<double>? sugars,
+    Expression<double>? saturatedFat,
+    Expression<double>? salt,
     Expression<String>? id,
     Expression<String>? mealId,
     Expression<int>? rowid,
@@ -7236,6 +7361,9 @@ class MealItemsCompanion extends UpdateCompanion<MealItemRow> {
       if (unit != null) 'unit': unit,
       if (servingSize != null) 'serving_size': servingSize,
       if (position != null) 'position': position,
+      if (sugars != null) 'sugars': sugars,
+      if (saturatedFat != null) 'saturated_fat': saturatedFat,
+      if (salt != null) 'salt': salt,
       if (id != null) 'id': id,
       if (mealId != null) 'meal_id': mealId,
       if (rowid != null) 'rowid': rowid,
@@ -7259,6 +7387,9 @@ class MealItemsCompanion extends UpdateCompanion<MealItemRow> {
     Value<QuantityUnit>? unit,
     Value<double?>? servingSize,
     Value<int>? position,
+    Value<double?>? sugars,
+    Value<double?>? saturatedFat,
+    Value<double?>? salt,
     Value<String>? id,
     Value<String>? mealId,
     Value<int>? rowid,
@@ -7280,6 +7411,9 @@ class MealItemsCompanion extends UpdateCompanion<MealItemRow> {
       unit: unit ?? this.unit,
       servingSize: servingSize ?? this.servingSize,
       position: position ?? this.position,
+      sugars: sugars ?? this.sugars,
+      saturatedFat: saturatedFat ?? this.saturatedFat,
+      salt: salt ?? this.salt,
       id: id ?? this.id,
       mealId: mealId ?? this.mealId,
       rowid: rowid ?? this.rowid,
@@ -7341,6 +7475,15 @@ class MealItemsCompanion extends UpdateCompanion<MealItemRow> {
     if (position.present) {
       map['position'] = Variable<int>(position.value);
     }
+    if (sugars.present) {
+      map['sugars'] = Variable<double>(sugars.value);
+    }
+    if (saturatedFat.present) {
+      map['saturated_fat'] = Variable<double>(saturatedFat.value);
+    }
+    if (salt.present) {
+      map['salt'] = Variable<double>(salt.value);
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
@@ -7372,6 +7515,9 @@ class MealItemsCompanion extends UpdateCompanion<MealItemRow> {
           ..write('unit: $unit, ')
           ..write('servingSize: $servingSize, ')
           ..write('position: $position, ')
+          ..write('sugars: $sugars, ')
+          ..write('saturatedFat: $saturatedFat, ')
+          ..write('salt: $salt, ')
           ..write('id: $id, ')
           ..write('mealId: $mealId, ')
           ..write('rowid: $rowid')
@@ -8114,6 +8260,35 @@ class $RecipeIngredientsTable extends RecipeIngredients
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _sugarsMeta = const VerificationMeta('sugars');
+  @override
+  late final GeneratedColumn<double> sugars = GeneratedColumn<double>(
+    'sugars',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _saturatedFatMeta = const VerificationMeta(
+    'saturatedFat',
+  );
+  @override
+  late final GeneratedColumn<double> saturatedFat = GeneratedColumn<double>(
+    'saturated_fat',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _saltMeta = const VerificationMeta('salt');
+  @override
+  late final GeneratedColumn<double> salt = GeneratedColumn<double>(
+    'salt',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -8155,6 +8330,9 @@ class $RecipeIngredientsTable extends RecipeIngredients
     unit,
     servingSize,
     position,
+    sugars,
+    saturatedFat,
+    salt,
     id,
     recipeId,
   ];
@@ -8280,6 +8458,27 @@ class $RecipeIngredientsTable extends RecipeIngredients
     } else if (isInserting) {
       context.missing(_positionMeta);
     }
+    if (data.containsKey('sugars')) {
+      context.handle(
+        _sugarsMeta,
+        sugars.isAcceptableOrUnknown(data['sugars']!, _sugarsMeta),
+      );
+    }
+    if (data.containsKey('saturated_fat')) {
+      context.handle(
+        _saturatedFatMeta,
+        saturatedFat.isAcceptableOrUnknown(
+          data['saturated_fat']!,
+          _saturatedFatMeta,
+        ),
+      );
+    }
+    if (data.containsKey('salt')) {
+      context.handle(
+        _saltMeta,
+        salt.isAcceptableOrUnknown(data['salt']!, _saltMeta),
+      );
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
@@ -8370,6 +8569,18 @@ class $RecipeIngredientsTable extends RecipeIngredients
         DriftSqlType.int,
         data['${effectivePrefix}position'],
       )!,
+      sugars: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}sugars'],
+      ),
+      saturatedFat: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}saturated_fat'],
+      ),
+      salt: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}salt'],
+      ),
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -8412,6 +8623,9 @@ class RecipeIngredientRow extends DataClass
   final QuantityUnit unit;
   final double? servingSize;
   final int position;
+  final double? sugars;
+  final double? saturatedFat;
+  final double? salt;
   final String id;
   final String recipeId;
   const RecipeIngredientRow({
@@ -8431,6 +8645,9 @@ class RecipeIngredientRow extends DataClass
     required this.unit,
     this.servingSize,
     required this.position,
+    this.sugars,
+    this.saturatedFat,
+    this.salt,
     required this.id,
     required this.recipeId,
   });
@@ -8467,6 +8684,15 @@ class RecipeIngredientRow extends DataClass
       map['serving_size'] = Variable<double>(servingSize);
     }
     map['position'] = Variable<int>(position);
+    if (!nullToAbsent || sugars != null) {
+      map['sugars'] = Variable<double>(sugars);
+    }
+    if (!nullToAbsent || saturatedFat != null) {
+      map['saturated_fat'] = Variable<double>(saturatedFat);
+    }
+    if (!nullToAbsent || salt != null) {
+      map['salt'] = Variable<double>(salt);
+    }
     map['id'] = Variable<String>(id);
     map['recipe_id'] = Variable<String>(recipeId);
     return map;
@@ -8496,6 +8722,13 @@ class RecipeIngredientRow extends DataClass
           ? const Value.absent()
           : Value(servingSize),
       position: Value(position),
+      sugars: sugars == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sugars),
+      saturatedFat: saturatedFat == null && nullToAbsent
+          ? const Value.absent()
+          : Value(saturatedFat),
+      salt: salt == null && nullToAbsent ? const Value.absent() : Value(salt),
       id: Value(id),
       recipeId: Value(recipeId),
     );
@@ -8527,6 +8760,9 @@ class RecipeIngredientRow extends DataClass
       ),
       servingSize: serializer.fromJson<double?>(json['servingSize']),
       position: serializer.fromJson<int>(json['position']),
+      sugars: serializer.fromJson<double?>(json['sugars']),
+      saturatedFat: serializer.fromJson<double?>(json['saturatedFat']),
+      salt: serializer.fromJson<double?>(json['salt']),
       id: serializer.fromJson<String>(json['id']),
       recipeId: serializer.fromJson<String>(json['recipeId']),
     );
@@ -8555,6 +8791,9 @@ class RecipeIngredientRow extends DataClass
       ),
       'servingSize': serializer.toJson<double?>(servingSize),
       'position': serializer.toJson<int>(position),
+      'sugars': serializer.toJson<double?>(sugars),
+      'saturatedFat': serializer.toJson<double?>(saturatedFat),
+      'salt': serializer.toJson<double?>(salt),
       'id': serializer.toJson<String>(id),
       'recipeId': serializer.toJson<String>(recipeId),
     };
@@ -8577,6 +8816,9 @@ class RecipeIngredientRow extends DataClass
     QuantityUnit? unit,
     Value<double?> servingSize = const Value.absent(),
     int? position,
+    Value<double?> sugars = const Value.absent(),
+    Value<double?> saturatedFat = const Value.absent(),
+    Value<double?> salt = const Value.absent(),
     String? id,
     String? recipeId,
   }) => RecipeIngredientRow(
@@ -8596,6 +8838,9 @@ class RecipeIngredientRow extends DataClass
     unit: unit ?? this.unit,
     servingSize: servingSize.present ? servingSize.value : this.servingSize,
     position: position ?? this.position,
+    sugars: sugars.present ? sugars.value : this.sugars,
+    saturatedFat: saturatedFat.present ? saturatedFat.value : this.saturatedFat,
+    salt: salt.present ? salt.value : this.salt,
     id: id ?? this.id,
     recipeId: recipeId ?? this.recipeId,
   );
@@ -8623,6 +8868,11 @@ class RecipeIngredientRow extends DataClass
           ? data.servingSize.value
           : this.servingSize,
       position: data.position.present ? data.position.value : this.position,
+      sugars: data.sugars.present ? data.sugars.value : this.sugars,
+      saturatedFat: data.saturatedFat.present
+          ? data.saturatedFat.value
+          : this.saturatedFat,
+      salt: data.salt.present ? data.salt.value : this.salt,
       id: data.id.present ? data.id.value : this.id,
       recipeId: data.recipeId.present ? data.recipeId.value : this.recipeId,
     );
@@ -8647,6 +8897,9 @@ class RecipeIngredientRow extends DataClass
           ..write('unit: $unit, ')
           ..write('servingSize: $servingSize, ')
           ..write('position: $position, ')
+          ..write('sugars: $sugars, ')
+          ..write('saturatedFat: $saturatedFat, ')
+          ..write('salt: $salt, ')
           ..write('id: $id, ')
           ..write('recipeId: $recipeId')
           ..write(')'))
@@ -8654,7 +8907,7 @@ class RecipeIngredientRow extends DataClass
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     createdAt,
     updatedAt,
     deletedAt,
@@ -8671,9 +8924,12 @@ class RecipeIngredientRow extends DataClass
     unit,
     servingSize,
     position,
+    sugars,
+    saturatedFat,
+    salt,
     id,
     recipeId,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -8694,6 +8950,9 @@ class RecipeIngredientRow extends DataClass
           other.unit == this.unit &&
           other.servingSize == this.servingSize &&
           other.position == this.position &&
+          other.sugars == this.sugars &&
+          other.saturatedFat == this.saturatedFat &&
+          other.salt == this.salt &&
           other.id == this.id &&
           other.recipeId == this.recipeId);
 }
@@ -8715,6 +8974,9 @@ class RecipeIngredientsCompanion extends UpdateCompanion<RecipeIngredientRow> {
   final Value<QuantityUnit> unit;
   final Value<double?> servingSize;
   final Value<int> position;
+  final Value<double?> sugars;
+  final Value<double?> saturatedFat;
+  final Value<double?> salt;
   final Value<String> id;
   final Value<String> recipeId;
   final Value<int> rowid;
@@ -8735,6 +8997,9 @@ class RecipeIngredientsCompanion extends UpdateCompanion<RecipeIngredientRow> {
     this.unit = const Value.absent(),
     this.servingSize = const Value.absent(),
     this.position = const Value.absent(),
+    this.sugars = const Value.absent(),
+    this.saturatedFat = const Value.absent(),
+    this.salt = const Value.absent(),
     this.id = const Value.absent(),
     this.recipeId = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -8756,6 +9021,9 @@ class RecipeIngredientsCompanion extends UpdateCompanion<RecipeIngredientRow> {
     required QuantityUnit unit,
     this.servingSize = const Value.absent(),
     required int position,
+    this.sugars = const Value.absent(),
+    this.saturatedFat = const Value.absent(),
+    this.salt = const Value.absent(),
     required String id,
     required String recipeId,
     this.rowid = const Value.absent(),
@@ -8790,6 +9058,9 @@ class RecipeIngredientsCompanion extends UpdateCompanion<RecipeIngredientRow> {
     Expression<String>? unit,
     Expression<double>? servingSize,
     Expression<int>? position,
+    Expression<double>? sugars,
+    Expression<double>? saturatedFat,
+    Expression<double>? salt,
     Expression<String>? id,
     Expression<String>? recipeId,
     Expression<int>? rowid,
@@ -8811,6 +9082,9 @@ class RecipeIngredientsCompanion extends UpdateCompanion<RecipeIngredientRow> {
       if (unit != null) 'unit': unit,
       if (servingSize != null) 'serving_size': servingSize,
       if (position != null) 'position': position,
+      if (sugars != null) 'sugars': sugars,
+      if (saturatedFat != null) 'saturated_fat': saturatedFat,
+      if (salt != null) 'salt': salt,
       if (id != null) 'id': id,
       if (recipeId != null) 'recipe_id': recipeId,
       if (rowid != null) 'rowid': rowid,
@@ -8834,6 +9108,9 @@ class RecipeIngredientsCompanion extends UpdateCompanion<RecipeIngredientRow> {
     Value<QuantityUnit>? unit,
     Value<double?>? servingSize,
     Value<int>? position,
+    Value<double?>? sugars,
+    Value<double?>? saturatedFat,
+    Value<double?>? salt,
     Value<String>? id,
     Value<String>? recipeId,
     Value<int>? rowid,
@@ -8855,6 +9132,9 @@ class RecipeIngredientsCompanion extends UpdateCompanion<RecipeIngredientRow> {
       unit: unit ?? this.unit,
       servingSize: servingSize ?? this.servingSize,
       position: position ?? this.position,
+      sugars: sugars ?? this.sugars,
+      saturatedFat: saturatedFat ?? this.saturatedFat,
+      salt: salt ?? this.salt,
       id: id ?? this.id,
       recipeId: recipeId ?? this.recipeId,
       rowid: rowid ?? this.rowid,
@@ -8918,6 +9198,15 @@ class RecipeIngredientsCompanion extends UpdateCompanion<RecipeIngredientRow> {
     if (position.present) {
       map['position'] = Variable<int>(position.value);
     }
+    if (sugars.present) {
+      map['sugars'] = Variable<double>(sugars.value);
+    }
+    if (saturatedFat.present) {
+      map['saturated_fat'] = Variable<double>(saturatedFat.value);
+    }
+    if (salt.present) {
+      map['salt'] = Variable<double>(salt.value);
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
@@ -8949,6 +9238,9 @@ class RecipeIngredientsCompanion extends UpdateCompanion<RecipeIngredientRow> {
           ..write('unit: $unit, ')
           ..write('servingSize: $servingSize, ')
           ..write('position: $position, ')
+          ..write('sugars: $sugars, ')
+          ..write('saturatedFat: $saturatedFat, ')
+          ..write('salt: $salt, ')
           ..write('id: $id, ')
           ..write('recipeId: $recipeId, ')
           ..write('rowid: $rowid')
@@ -13720,6 +14012,35 @@ class $PlannedMealItemsTable extends PlannedMealItems
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _sugarsMeta = const VerificationMeta('sugars');
+  @override
+  late final GeneratedColumn<double> sugars = GeneratedColumn<double>(
+    'sugars',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _saturatedFatMeta = const VerificationMeta(
+    'saturatedFat',
+  );
+  @override
+  late final GeneratedColumn<double> saturatedFat = GeneratedColumn<double>(
+    'saturated_fat',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _saltMeta = const VerificationMeta('salt');
+  @override
+  late final GeneratedColumn<double> salt = GeneratedColumn<double>(
+    'salt',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -13761,6 +14082,9 @@ class $PlannedMealItemsTable extends PlannedMealItems
     unit,
     servingSize,
     position,
+    sugars,
+    saturatedFat,
+    salt,
     id,
     plannedMealId,
   ];
@@ -13886,6 +14210,27 @@ class $PlannedMealItemsTable extends PlannedMealItems
     } else if (isInserting) {
       context.missing(_positionMeta);
     }
+    if (data.containsKey('sugars')) {
+      context.handle(
+        _sugarsMeta,
+        sugars.isAcceptableOrUnknown(data['sugars']!, _sugarsMeta),
+      );
+    }
+    if (data.containsKey('saturated_fat')) {
+      context.handle(
+        _saturatedFatMeta,
+        saturatedFat.isAcceptableOrUnknown(
+          data['saturated_fat']!,
+          _saturatedFatMeta,
+        ),
+      );
+    }
+    if (data.containsKey('salt')) {
+      context.handle(
+        _saltMeta,
+        salt.isAcceptableOrUnknown(data['salt']!, _saltMeta),
+      );
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
@@ -13979,6 +14324,18 @@ class $PlannedMealItemsTable extends PlannedMealItems
         DriftSqlType.int,
         data['${effectivePrefix}position'],
       )!,
+      sugars: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}sugars'],
+      ),
+      saturatedFat: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}saturated_fat'],
+      ),
+      salt: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}salt'],
+      ),
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -14021,6 +14378,9 @@ class PlannedMealItemRow extends DataClass
   final QuantityUnit unit;
   final double? servingSize;
   final int position;
+  final double? sugars;
+  final double? saturatedFat;
+  final double? salt;
   final String id;
   final String plannedMealId;
   const PlannedMealItemRow({
@@ -14040,6 +14400,9 @@ class PlannedMealItemRow extends DataClass
     required this.unit,
     this.servingSize,
     required this.position,
+    this.sugars,
+    this.saturatedFat,
+    this.salt,
     required this.id,
     required this.plannedMealId,
   });
@@ -14076,6 +14439,15 @@ class PlannedMealItemRow extends DataClass
       map['serving_size'] = Variable<double>(servingSize);
     }
     map['position'] = Variable<int>(position);
+    if (!nullToAbsent || sugars != null) {
+      map['sugars'] = Variable<double>(sugars);
+    }
+    if (!nullToAbsent || saturatedFat != null) {
+      map['saturated_fat'] = Variable<double>(saturatedFat);
+    }
+    if (!nullToAbsent || salt != null) {
+      map['salt'] = Variable<double>(salt);
+    }
     map['id'] = Variable<String>(id);
     map['planned_meal_id'] = Variable<String>(plannedMealId);
     return map;
@@ -14105,6 +14477,13 @@ class PlannedMealItemRow extends DataClass
           ? const Value.absent()
           : Value(servingSize),
       position: Value(position),
+      sugars: sugars == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sugars),
+      saturatedFat: saturatedFat == null && nullToAbsent
+          ? const Value.absent()
+          : Value(saturatedFat),
+      salt: salt == null && nullToAbsent ? const Value.absent() : Value(salt),
       id: Value(id),
       plannedMealId: Value(plannedMealId),
     );
@@ -14136,6 +14515,9 @@ class PlannedMealItemRow extends DataClass
       ),
       servingSize: serializer.fromJson<double?>(json['servingSize']),
       position: serializer.fromJson<int>(json['position']),
+      sugars: serializer.fromJson<double?>(json['sugars']),
+      saturatedFat: serializer.fromJson<double?>(json['saturatedFat']),
+      salt: serializer.fromJson<double?>(json['salt']),
       id: serializer.fromJson<String>(json['id']),
       plannedMealId: serializer.fromJson<String>(json['plannedMealId']),
     );
@@ -14164,6 +14546,9 @@ class PlannedMealItemRow extends DataClass
       ),
       'servingSize': serializer.toJson<double?>(servingSize),
       'position': serializer.toJson<int>(position),
+      'sugars': serializer.toJson<double?>(sugars),
+      'saturatedFat': serializer.toJson<double?>(saturatedFat),
+      'salt': serializer.toJson<double?>(salt),
       'id': serializer.toJson<String>(id),
       'plannedMealId': serializer.toJson<String>(plannedMealId),
     };
@@ -14186,6 +14571,9 @@ class PlannedMealItemRow extends DataClass
     QuantityUnit? unit,
     Value<double?> servingSize = const Value.absent(),
     int? position,
+    Value<double?> sugars = const Value.absent(),
+    Value<double?> saturatedFat = const Value.absent(),
+    Value<double?> salt = const Value.absent(),
     String? id,
     String? plannedMealId,
   }) => PlannedMealItemRow(
@@ -14205,6 +14593,9 @@ class PlannedMealItemRow extends DataClass
     unit: unit ?? this.unit,
     servingSize: servingSize.present ? servingSize.value : this.servingSize,
     position: position ?? this.position,
+    sugars: sugars.present ? sugars.value : this.sugars,
+    saturatedFat: saturatedFat.present ? saturatedFat.value : this.saturatedFat,
+    salt: salt.present ? salt.value : this.salt,
     id: id ?? this.id,
     plannedMealId: plannedMealId ?? this.plannedMealId,
   );
@@ -14232,6 +14623,11 @@ class PlannedMealItemRow extends DataClass
           ? data.servingSize.value
           : this.servingSize,
       position: data.position.present ? data.position.value : this.position,
+      sugars: data.sugars.present ? data.sugars.value : this.sugars,
+      saturatedFat: data.saturatedFat.present
+          ? data.saturatedFat.value
+          : this.saturatedFat,
+      salt: data.salt.present ? data.salt.value : this.salt,
       id: data.id.present ? data.id.value : this.id,
       plannedMealId: data.plannedMealId.present
           ? data.plannedMealId.value
@@ -14258,6 +14654,9 @@ class PlannedMealItemRow extends DataClass
           ..write('unit: $unit, ')
           ..write('servingSize: $servingSize, ')
           ..write('position: $position, ')
+          ..write('sugars: $sugars, ')
+          ..write('saturatedFat: $saturatedFat, ')
+          ..write('salt: $salt, ')
           ..write('id: $id, ')
           ..write('plannedMealId: $plannedMealId')
           ..write(')'))
@@ -14265,7 +14664,7 @@ class PlannedMealItemRow extends DataClass
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     createdAt,
     updatedAt,
     deletedAt,
@@ -14282,9 +14681,12 @@ class PlannedMealItemRow extends DataClass
     unit,
     servingSize,
     position,
+    sugars,
+    saturatedFat,
+    salt,
     id,
     plannedMealId,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -14305,6 +14707,9 @@ class PlannedMealItemRow extends DataClass
           other.unit == this.unit &&
           other.servingSize == this.servingSize &&
           other.position == this.position &&
+          other.sugars == this.sugars &&
+          other.saturatedFat == this.saturatedFat &&
+          other.salt == this.salt &&
           other.id == this.id &&
           other.plannedMealId == this.plannedMealId);
 }
@@ -14326,6 +14731,9 @@ class PlannedMealItemsCompanion extends UpdateCompanion<PlannedMealItemRow> {
   final Value<QuantityUnit> unit;
   final Value<double?> servingSize;
   final Value<int> position;
+  final Value<double?> sugars;
+  final Value<double?> saturatedFat;
+  final Value<double?> salt;
   final Value<String> id;
   final Value<String> plannedMealId;
   final Value<int> rowid;
@@ -14346,6 +14754,9 @@ class PlannedMealItemsCompanion extends UpdateCompanion<PlannedMealItemRow> {
     this.unit = const Value.absent(),
     this.servingSize = const Value.absent(),
     this.position = const Value.absent(),
+    this.sugars = const Value.absent(),
+    this.saturatedFat = const Value.absent(),
+    this.salt = const Value.absent(),
     this.id = const Value.absent(),
     this.plannedMealId = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -14367,6 +14778,9 @@ class PlannedMealItemsCompanion extends UpdateCompanion<PlannedMealItemRow> {
     required QuantityUnit unit,
     this.servingSize = const Value.absent(),
     required int position,
+    this.sugars = const Value.absent(),
+    this.saturatedFat = const Value.absent(),
+    this.salt = const Value.absent(),
     required String id,
     required String plannedMealId,
     this.rowid = const Value.absent(),
@@ -14401,6 +14815,9 @@ class PlannedMealItemsCompanion extends UpdateCompanion<PlannedMealItemRow> {
     Expression<String>? unit,
     Expression<double>? servingSize,
     Expression<int>? position,
+    Expression<double>? sugars,
+    Expression<double>? saturatedFat,
+    Expression<double>? salt,
     Expression<String>? id,
     Expression<String>? plannedMealId,
     Expression<int>? rowid,
@@ -14422,6 +14839,9 @@ class PlannedMealItemsCompanion extends UpdateCompanion<PlannedMealItemRow> {
       if (unit != null) 'unit': unit,
       if (servingSize != null) 'serving_size': servingSize,
       if (position != null) 'position': position,
+      if (sugars != null) 'sugars': sugars,
+      if (saturatedFat != null) 'saturated_fat': saturatedFat,
+      if (salt != null) 'salt': salt,
       if (id != null) 'id': id,
       if (plannedMealId != null) 'planned_meal_id': plannedMealId,
       if (rowid != null) 'rowid': rowid,
@@ -14445,6 +14865,9 @@ class PlannedMealItemsCompanion extends UpdateCompanion<PlannedMealItemRow> {
     Value<QuantityUnit>? unit,
     Value<double?>? servingSize,
     Value<int>? position,
+    Value<double?>? sugars,
+    Value<double?>? saturatedFat,
+    Value<double?>? salt,
     Value<String>? id,
     Value<String>? plannedMealId,
     Value<int>? rowid,
@@ -14466,6 +14889,9 @@ class PlannedMealItemsCompanion extends UpdateCompanion<PlannedMealItemRow> {
       unit: unit ?? this.unit,
       servingSize: servingSize ?? this.servingSize,
       position: position ?? this.position,
+      sugars: sugars ?? this.sugars,
+      saturatedFat: saturatedFat ?? this.saturatedFat,
+      salt: salt ?? this.salt,
       id: id ?? this.id,
       plannedMealId: plannedMealId ?? this.plannedMealId,
       rowid: rowid ?? this.rowid,
@@ -14529,6 +14955,15 @@ class PlannedMealItemsCompanion extends UpdateCompanion<PlannedMealItemRow> {
     if (position.present) {
       map['position'] = Variable<int>(position.value);
     }
+    if (sugars.present) {
+      map['sugars'] = Variable<double>(sugars.value);
+    }
+    if (saturatedFat.present) {
+      map['saturated_fat'] = Variable<double>(saturatedFat.value);
+    }
+    if (salt.present) {
+      map['salt'] = Variable<double>(salt.value);
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
@@ -14560,6 +14995,9 @@ class PlannedMealItemsCompanion extends UpdateCompanion<PlannedMealItemRow> {
           ..write('unit: $unit, ')
           ..write('servingSize: $servingSize, ')
           ..write('position: $position, ')
+          ..write('sugars: $sugars, ')
+          ..write('saturatedFat: $saturatedFat, ')
+          ..write('salt: $salt, ')
           ..write('id: $id, ')
           ..write('plannedMealId: $plannedMealId, ')
           ..write('rowid: $rowid')
@@ -25501,6 +25939,9 @@ typedef $$MealItemsTableCreateCompanionBuilder =
       required QuantityUnit unit,
       Value<double?> servingSize,
       required int position,
+      Value<double?> sugars,
+      Value<double?> saturatedFat,
+      Value<double?> salt,
       required String id,
       required String mealId,
       Value<int> rowid,
@@ -25523,6 +25964,9 @@ typedef $$MealItemsTableUpdateCompanionBuilder =
       Value<QuantityUnit> unit,
       Value<double?> servingSize,
       Value<int> position,
+      Value<double?> sugars,
+      Value<double?> saturatedFat,
+      Value<double?> salt,
       Value<String> id,
       Value<String> mealId,
       Value<int> rowid,
@@ -25638,6 +26082,21 @@ class $$MealItemsTableFilterComposer
 
   ColumnFilters<int> get position => $composableBuilder(
     column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get sugars => $composableBuilder(
+    column: $table.sugars,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get saturatedFat => $composableBuilder(
+    column: $table.saturatedFat,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get salt => $composableBuilder(
+    column: $table.salt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -25759,6 +26218,21 @@ class $$MealItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<double> get sugars => $composableBuilder(
+    column: $table.sugars,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get saturatedFat => $composableBuilder(
+    column: $table.saturatedFat,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get salt => $composableBuilder(
+    column: $table.salt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
@@ -25852,6 +26326,17 @@ class $$MealItemsTableAnnotationComposer
   GeneratedColumn<int> get position =>
       $composableBuilder(column: $table.position, builder: (column) => column);
 
+  GeneratedColumn<double> get sugars =>
+      $composableBuilder(column: $table.sugars, builder: (column) => column);
+
+  GeneratedColumn<double> get saturatedFat => $composableBuilder(
+    column: $table.saturatedFat,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get salt =>
+      $composableBuilder(column: $table.salt, builder: (column) => column);
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -25923,6 +26408,9 @@ class $$MealItemsTableTableManager
                 Value<QuantityUnit> unit = const Value.absent(),
                 Value<double?> servingSize = const Value.absent(),
                 Value<int> position = const Value.absent(),
+                Value<double?> sugars = const Value.absent(),
+                Value<double?> saturatedFat = const Value.absent(),
+                Value<double?> salt = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String> mealId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -25943,6 +26431,9 @@ class $$MealItemsTableTableManager
                 unit: unit,
                 servingSize: servingSize,
                 position: position,
+                sugars: sugars,
+                saturatedFat: saturatedFat,
+                salt: salt,
                 id: id,
                 mealId: mealId,
                 rowid: rowid,
@@ -25965,6 +26456,9 @@ class $$MealItemsTableTableManager
                 required QuantityUnit unit,
                 Value<double?> servingSize = const Value.absent(),
                 required int position,
+                Value<double?> sugars = const Value.absent(),
+                Value<double?> saturatedFat = const Value.absent(),
+                Value<double?> salt = const Value.absent(),
                 required String id,
                 required String mealId,
                 Value<int> rowid = const Value.absent(),
@@ -25985,6 +26479,9 @@ class $$MealItemsTableTableManager
                 unit: unit,
                 servingSize: servingSize,
                 position: position,
+                sugars: sugars,
+                saturatedFat: saturatedFat,
+                salt: salt,
                 id: id,
                 mealId: mealId,
                 rowid: rowid,
@@ -26553,6 +27050,9 @@ typedef $$RecipeIngredientsTableCreateCompanionBuilder =
       required QuantityUnit unit,
       Value<double?> servingSize,
       required int position,
+      Value<double?> sugars,
+      Value<double?> saturatedFat,
+      Value<double?> salt,
       required String id,
       required String recipeId,
       Value<int> rowid,
@@ -26575,6 +27075,9 @@ typedef $$RecipeIngredientsTableUpdateCompanionBuilder =
       Value<QuantityUnit> unit,
       Value<double?> servingSize,
       Value<int> position,
+      Value<double?> sugars,
+      Value<double?> saturatedFat,
+      Value<double?> salt,
       Value<String> id,
       Value<String> recipeId,
       Value<int> rowid,
@@ -26702,6 +27205,21 @@ class $$RecipeIngredientsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<double> get sugars => $composableBuilder(
+    column: $table.sugars,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get saturatedFat => $composableBuilder(
+    column: $table.saturatedFat,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get salt => $composableBuilder(
+    column: $table.salt,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnFilters(column),
@@ -26820,6 +27338,21 @@ class $$RecipeIngredientsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<double> get sugars => $composableBuilder(
+    column: $table.sugars,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get saturatedFat => $composableBuilder(
+    column: $table.saturatedFat,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get salt => $composableBuilder(
+    column: $table.salt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
@@ -26913,6 +27446,17 @@ class $$RecipeIngredientsTableAnnotationComposer
   GeneratedColumn<int> get position =>
       $composableBuilder(column: $table.position, builder: (column) => column);
 
+  GeneratedColumn<double> get sugars =>
+      $composableBuilder(column: $table.sugars, builder: (column) => column);
+
+  GeneratedColumn<double> get saturatedFat => $composableBuilder(
+    column: $table.saturatedFat,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get salt =>
+      $composableBuilder(column: $table.salt, builder: (column) => column);
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -26989,6 +27533,9 @@ class $$RecipeIngredientsTableTableManager
                 Value<QuantityUnit> unit = const Value.absent(),
                 Value<double?> servingSize = const Value.absent(),
                 Value<int> position = const Value.absent(),
+                Value<double?> sugars = const Value.absent(),
+                Value<double?> saturatedFat = const Value.absent(),
+                Value<double?> salt = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String> recipeId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -27009,6 +27556,9 @@ class $$RecipeIngredientsTableTableManager
                 unit: unit,
                 servingSize: servingSize,
                 position: position,
+                sugars: sugars,
+                saturatedFat: saturatedFat,
+                salt: salt,
                 id: id,
                 recipeId: recipeId,
                 rowid: rowid,
@@ -27031,6 +27581,9 @@ class $$RecipeIngredientsTableTableManager
                 required QuantityUnit unit,
                 Value<double?> servingSize = const Value.absent(),
                 required int position,
+                Value<double?> sugars = const Value.absent(),
+                Value<double?> saturatedFat = const Value.absent(),
+                Value<double?> salt = const Value.absent(),
                 required String id,
                 required String recipeId,
                 Value<int> rowid = const Value.absent(),
@@ -27051,6 +27604,9 @@ class $$RecipeIngredientsTableTableManager
                 unit: unit,
                 servingSize: servingSize,
                 position: position,
+                sugars: sugars,
+                saturatedFat: saturatedFat,
+                salt: salt,
                 id: id,
                 recipeId: recipeId,
                 rowid: rowid,
@@ -30044,6 +30600,9 @@ typedef $$PlannedMealItemsTableCreateCompanionBuilder =
       required QuantityUnit unit,
       Value<double?> servingSize,
       required int position,
+      Value<double?> sugars,
+      Value<double?> saturatedFat,
+      Value<double?> salt,
       required String id,
       required String plannedMealId,
       Value<int> rowid,
@@ -30066,6 +30625,9 @@ typedef $$PlannedMealItemsTableUpdateCompanionBuilder =
       Value<QuantityUnit> unit,
       Value<double?> servingSize,
       Value<int> position,
+      Value<double?> sugars,
+      Value<double?> saturatedFat,
+      Value<double?> salt,
       Value<String> id,
       Value<String> plannedMealId,
       Value<int> rowid,
@@ -30194,6 +30756,21 @@ class $$PlannedMealItemsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<double> get sugars => $composableBuilder(
+    column: $table.sugars,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get saturatedFat => $composableBuilder(
+    column: $table.saturatedFat,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get salt => $composableBuilder(
+    column: $table.salt,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnFilters(column),
@@ -30312,6 +30889,21 @@ class $$PlannedMealItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<double> get sugars => $composableBuilder(
+    column: $table.sugars,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get saturatedFat => $composableBuilder(
+    column: $table.saturatedFat,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get salt => $composableBuilder(
+    column: $table.salt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
@@ -30405,6 +30997,17 @@ class $$PlannedMealItemsTableAnnotationComposer
   GeneratedColumn<int> get position =>
       $composableBuilder(column: $table.position, builder: (column) => column);
 
+  GeneratedColumn<double> get sugars =>
+      $composableBuilder(column: $table.sugars, builder: (column) => column);
+
+  GeneratedColumn<double> get saturatedFat => $composableBuilder(
+    column: $table.saturatedFat,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get salt =>
+      $composableBuilder(column: $table.salt, builder: (column) => column);
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -30478,6 +31081,9 @@ class $$PlannedMealItemsTableTableManager
                 Value<QuantityUnit> unit = const Value.absent(),
                 Value<double?> servingSize = const Value.absent(),
                 Value<int> position = const Value.absent(),
+                Value<double?> sugars = const Value.absent(),
+                Value<double?> saturatedFat = const Value.absent(),
+                Value<double?> salt = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String> plannedMealId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -30498,6 +31104,9 @@ class $$PlannedMealItemsTableTableManager
                 unit: unit,
                 servingSize: servingSize,
                 position: position,
+                sugars: sugars,
+                saturatedFat: saturatedFat,
+                salt: salt,
                 id: id,
                 plannedMealId: plannedMealId,
                 rowid: rowid,
@@ -30520,6 +31129,9 @@ class $$PlannedMealItemsTableTableManager
                 required QuantityUnit unit,
                 Value<double?> servingSize = const Value.absent(),
                 required int position,
+                Value<double?> sugars = const Value.absent(),
+                Value<double?> saturatedFat = const Value.absent(),
+                Value<double?> salt = const Value.absent(),
                 required String id,
                 required String plannedMealId,
                 Value<int> rowid = const Value.absent(),
@@ -30540,6 +31152,9 @@ class $$PlannedMealItemsTableTableManager
                 unit: unit,
                 servingSize: servingSize,
                 position: position,
+                sugars: sugars,
+                saturatedFat: saturatedFat,
+                salt: salt,
                 id: id,
                 plannedMealId: plannedMealId,
                 rowid: rowid,

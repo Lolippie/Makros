@@ -48,6 +48,9 @@ class Versioned<T> {
   double quantity,
   QuantityUnit unit,
   double? servingSize,
+  double? sugars,
+  double? saturatedFat,
+  double? salt,
 })
 snapshotColumns(MealItem item) => (
   foodId: item.foodId,
@@ -61,6 +64,9 @@ snapshotColumns(MealItem item) => (
   quantity: item.quantity,
   unit: item.unit,
   servingSize: item.servingSize,
+  sugars: item.secondaryPer100?.sugars,
+  saturatedFat: item.secondaryPer100?.saturatedFat,
+  salt: item.secondaryPer100?.salt,
 );
 
 MealItem mealItemFromColumns({
@@ -76,6 +82,9 @@ MealItem mealItemFromColumns({
   required double quantity,
   required QuantityUnit unit,
   required double? servingSize,
+  double? sugars,
+  double? saturatedFat,
+  double? salt,
 }) => MealItem(
   id: id,
   foodId: foodId,
@@ -91,4 +100,11 @@ MealItem mealItemFromColumns({
   quantity: quantity,
   unit: unit,
   servingSize: servingSize,
+  secondaryPer100: sugars == null && saturatedFat == null && salt == null
+      ? null
+      : SecondaryNutrients(
+          sugars: sugars,
+          saturatedFat: saturatedFat,
+          salt: salt,
+        ),
 );

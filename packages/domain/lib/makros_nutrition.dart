@@ -2,6 +2,7 @@
 library;
 
 export 'dashboard/dashboard.dart';
+export 'dashboard/secondary_intake.dart';
 export 'favorites/quick_add.dart';
 export 'ai/meal_assembly.dart';
 export 'ai/meal_prompt.dart';

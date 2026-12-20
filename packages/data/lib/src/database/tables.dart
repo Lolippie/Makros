@@ -34,6 +34,11 @@ mixin FoodSnapshotColumns on Table implements NutritionColumns {
   TextColumn get unit => textEnum<QuantityUnit>()();
   RealColumn get servingSize => real().nullable()();
   IntColumn get position => integer()();
+
+  // Nutriments secondaires pour 100 g ou 100 ml (copie figée), v14.
+  RealColumn get sugars => real().nullable()();
+  RealColumn get saturatedFat => real().nullable()();
+  RealColumn get salt => real().nullable()();
 }
 
 @DataClassName('UserProfileRow')
@@ -153,7 +158,7 @@ class Foods extends Table with SyncColumns, NutritionColumns {
   RealColumn get servingSize => real().nullable()();
   TextColumn get foodCategory => textEnum<FoodCategory>().nullable()();
   TextColumn get source => text().withDefault(const Constant('manual'))();
-  // Nutriments secondaires (SecondaryNutritionService, plus tard).
+  // Nutriments secondaires (repères du tableau de bord).
   RealColumn get sugars => real().nullable()();
   RealColumn get saturatedFat => real().nullable()();
   RealColumn get salt => real().nullable()();

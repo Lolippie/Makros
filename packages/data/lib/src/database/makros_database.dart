@@ -53,8 +53,9 @@ class MakrosDatabase extends _$MakrosDatabase {
   /// v10 : poids des cibles. v11 : grossesse ou allaitement, diet break.
   /// v12 : séances de musculation (suivi des charges).
   /// v13 : accords datés et versionnés (avertissement médical).
+  /// v14 : sucres, graisses saturées et sel figés dans les ingrédients.
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   /// Tables synchronisées avec Supabase, dans un ordre compatible avec les
   /// clés étrangères (parents avant enfants).
@@ -109,6 +110,20 @@ class MakrosDatabase extends _$MakrosDatabase {
         await m.createIndex(workoutByUserDate);
       }
       if (from < 13) await m.createTable(userConsents);
+      if (from < 14) {
+        await m.addColumn(mealItems, mealItems.sugars);
+        await m.addColumn(mealItems, mealItems.saturatedFat);
+        await m.addColumn(mealItems, mealItems.salt);
+        await m.addColumn(recipeIngredients, recipeIngredients.sugars);
+        await m.addColumn(recipeIngredients, recipeIngredients.saturatedFat);
+        await m.addColumn(recipeIngredients, recipeIngredients.salt);
+        // Créée en v4 avec toutes ses colonnes si la base était plus ancienne.
+        if (from >= 4) {
+          await m.addColumn(plannedMealItems, plannedMealItems.sugars);
+          await m.addColumn(plannedMealItems, plannedMealItems.saturatedFat);
+          await m.addColumn(plannedMealItems, plannedMealItems.salt);
+        }
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

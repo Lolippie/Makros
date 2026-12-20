@@ -48,6 +48,7 @@ class SolverIngredient {
     this.servingSize,
     this.min = 0,
     required this.max,
+    this.secondaryPer100,
   }) : unit = unit ?? nutritionBasis.unit {
     if (this.unit == QuantityUnit.serving &&
         !(servingSize != null && servingSize! > 0)) {
@@ -87,6 +88,10 @@ class SolverIngredient {
   final Macros macrosPer100;
   final QuantityUnit unit;
   final double? servingSize;
+
+  /// Sucres, graisses saturées et sel pour 100 (copie figée), recopiés dans
+  /// le repas prévu.
+  final SecondaryNutrients? secondaryPer100;
 
   /// Bornes dans [unit] (g, ml ou portions).
   final double min;
@@ -152,6 +157,7 @@ class QuantitySolverResult {
           quantity: q.quantity,
           unit: q.ingredient.unit,
           servingSize: q.ingredient.servingSize,
+          secondaryPer100: q.ingredient.secondaryPer100,
         ),
   ];
 }

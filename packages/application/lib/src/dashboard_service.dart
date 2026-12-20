@@ -9,6 +9,7 @@ class Dashboard {
     required this.to,
     required this.nutrition,
     required this.body,
+    required this.secondary,
   });
 
   /// Période résumée, jours civils inclus (jusqu'à hier).
@@ -16,6 +17,10 @@ class Dashboard {
   final DateTime to;
   final NutritionDashboard nutrition;
   final BodyDashboard body;
+
+  /// Sel, sucres, graisses saturées et fibres en moyenne (U15), sans
+  /// jugement, avec la part des calories couverte.
+  final SecondaryIntakeSummary secondary;
 }
 
 /// Tableau de bord (BODY-07) : nutrition et corps sur les [days] derniers
@@ -50,8 +55,9 @@ class DashboardService {
     final snapshots = {
       for (final s in await targets.targetsBetween(userId, from, to)) s.date: s,
     };
+    final periodMeals = await meals.mealsBetween(userId, from, to);
     final byDay = <DateTime, List<Meal>>{};
-    for (final m in await meals.mealsBetween(userId, from, to)) {
+    for (final m in periodMeals) {
       (byDay[civilDay(m.date)] ??= []).add(m);
     }
     final results = <DailyNutritionResult>[];
@@ -83,6 +89,7 @@ class DashboardService {
         ),
         period: period,
       ),
+      secondary: secondaryIntake(meals: periodMeals),
     );
   }
 }

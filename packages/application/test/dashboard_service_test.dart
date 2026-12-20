@@ -87,4 +87,48 @@ void main() {
     expect(nutrition.currentStreak, 2);
     expect(dashboard.body.weightKg!.latest, 68);
   });
+
+  test('repères secondaires sur la période (U15)', () async {
+    final date = DateTime.utc(2026, 12, 19);
+    await MealRepository(db, clock: () => date).saveMeal(
+      Meal(
+        id: 'ms',
+        userId: user,
+        date: date,
+        type: MealType.lunch,
+        items: [
+          MealItem(
+            id: 'is',
+            foodId: 'f',
+            foodName: 'f',
+            macrosPer100: const Macros(
+              calories: 2000,
+              protein: 100,
+              carbohydrates: 250,
+              fat: 60,
+              fiber: 25,
+            ),
+            quantity: 100,
+            secondaryPer100: const SecondaryNutrients(
+              sugars: 40,
+              saturatedFat: 15,
+              salt: 6,
+            ),
+          ),
+        ],
+        createdAt: date,
+        updatedAt: date,
+      ),
+    );
+    await eat(today, goal); // hors période
+
+    final secondary = (await service.build(user, today: today)).secondary;
+    expect(secondary.loggedDays, 1);
+    expect(secondary.salt.gramsPerDay, 6);
+    expect(secondary.salt.comparison, NutritionComparison.exceeded);
+    expect(secondary.sugars.gramsPerDay, 40);
+    expect(secondary.saturatedFat.comparison, NutritionComparison.below);
+    expect(secondary.fiber.gramsPerDay, 25);
+    expect(secondary.fiber.comparison, NutritionComparison.below);
+  });
 }
