@@ -29,6 +29,7 @@ void main() {
     computedAt: DateTime.utc(2026, 12, 3, 8),
     goalId: 'g1',
     weekPlanId: 'w49',
+    weightKg: 72.4,
   );
 
   group('Règle de gel en base', () {
@@ -94,6 +95,7 @@ void main() {
       expect(read.caloriesKcal, 2000);
       expect(read.calculationVersion, 'makros-strength-v1/recommended');
       expect(read.weekPlanId, 'w49');
+      expect(read.weightKg, 72.4);
     });
 
     test('période, ordre et isolation par utilisateur', () async {

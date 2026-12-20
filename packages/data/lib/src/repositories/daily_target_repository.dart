@@ -71,6 +71,7 @@ class DailyTargetRepository {
               computedAt: s.computedAt.toUtc(),
               goalId: Value(s.goalId),
               weekPlanId: Value(s.weekPlanId),
+              weightKg: Value(s.weightKg),
               createdAt: existing?.createdAt ?? now,
               updatedAt: now,
               deletedAt: const Value(null),
@@ -135,5 +136,6 @@ class DailyTargetRepository {
         computedAt: row.computedAt,
         goalId: row.goalId,
         weekPlanId: row.weekPlanId,
+        weightKg: row.weightKg,
       );
 }

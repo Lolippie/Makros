@@ -9,3 +9,4 @@ export 'src/profile_service.dart';
 export 'src/progress_service.dart';
 export 'src/quick_add_service.dart';
 export 'src/shopping_service.dart';
+export 'src/target_service.dart';

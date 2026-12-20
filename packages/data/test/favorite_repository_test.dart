@@ -80,6 +80,9 @@ void main() {
       final file = File('${dir.path}/makros.sqlite');
       final v8 = MakrosDatabase(NativeDatabase(file));
       await FavoriteRepository(v8).foods(user); // ouvre la base
+      await v8.customStatement(
+        'ALTER TABLE daily_target_snapshots DROP COLUMN weight_kg',
+      ); // v10
       await v8.customStatement('DROP TABLE body_measurements'); // v9
       await v8.customStatement(
         'ALTER TABLE muscle_mass_entries RENAME COLUMN value TO percentage',
