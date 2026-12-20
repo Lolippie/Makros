@@ -17,7 +17,8 @@ Légende : **🔴 avant tout partage**, **🟠 avant la première release**, **�
 - [x] 🔴 **Appliquer `supabase/migrations/20261220000000_delete_my_account.sql`** (fait le 20 décembre 2026, vérifié depuis l'extérieur : la fonction existe et refuse `anon`).
 - [x] 🟠 **Appliquer `supabase/migrations/20261221000000_planned_meals.sql`** (fait le 20 décembre 2026, table vérifiée depuis l'extérieur).
 - [x] 🟠 **Appliquer `supabase/migrations/20261222000000_pantry_items.sql`** (fait le 20 décembre 2026, table vérifiée depuis l'extérieur).
-- [ ] 🟠 **Appliquer `supabase/migrations/20261223000000_meal_preferences.sql`** après la fusion de la PR de la semaine IA. Sans elle, la synchronisation échoue sur la table `meal_preferences`.
+- [x] 🟠 **Appliquer `supabase/migrations/20261223000000_meal_preferences.sql`** (fait le 20 décembre 2026, table vérifiée depuis l'extérieur).
+- [ ] 🟠 **Appliquer `supabase/migrations/20261224000000_shopping_lists.sql`** après la fusion de la PR des courses. Sans elle, la synchronisation échoue sur les tables `shopping_lists` et `shopping_items`.
 
 ## Mise en production
 

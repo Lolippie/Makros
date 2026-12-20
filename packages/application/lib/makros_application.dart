@@ -3,3 +3,4 @@
 library;
 
 export 'src/meal_generation_service.dart';
+export 'src/shopping_service.dart';

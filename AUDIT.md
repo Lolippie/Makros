@@ -123,9 +123,9 @@ Remarque : « Fait » signifie que la logique métier existe. Aucune fonctionnal
 
 | ID | Fonctionnalité | État | Fichiers |
 |---|---|---|---|
-| SHOP-01 / 02 | Liste, statuts | Partiel (modèles) | `shopping/*.dart` |
-| SHOP-03 / 05 | Enseignes, SIREN | Partiel (enum non exporté, SIREN partagés entre enseignes) | `other/buying_place_brand.dart` |
-| SHOP-04 / 06 | Génération depuis repas, alternatives | Absent | — |
+| SHOP-01 / 02 | Liste, statuts | Fait côté back (section 17) | `shopping/*.dart`, `ShoppingRepository` |
+| SHOP-03 / 05 | Enseignes, SIREN | Remplacé par un magasin en libellé libre (enum et SIREN retirés le 20 décembre 2026) | `ShoppingItem.store` |
+| SHOP-04 / 06 | Génération depuis repas, alternatives | Génération faite (section 17) ; alternatives absentes | `shopping_needs.dart`, `ShoppingService` |
 
 ### Transverse
 
@@ -531,3 +531,18 @@ Back seul, en « apporte ta propre clé » : l'appel part du téléphone vers le
 Reste : écrans, coffre sécurisé pour la clé, information RGPD avant le premier appel (voir `docs/taches-importantes`).
 
 Tests : domain 442, data 112, application 4.
+
+## 17. Courses (branche `feat/shopping`)
+
+Back seul. Décisions du 20 décembre 2026 :
+
+- **Génération (SHOP-04)** depuis les repas prévus non mangés d'une période : recettes mises à l'échelle des portions, plus les aliments libres, moins le garde-manger (`shoppingNeeds`, `ShoppingService.generate`).
+- **Unités** : cumul par aliment en g ou ml, portions converties si leur taille est connue, sinon ligne en portions à part ; jamais de conversion g ↔ ml. Arrondi au-dessus : 5 g / 5 ml, portion entière. Aliment en stock sans quantité : supposé suffisant et signalé.
+- **Garde-manger « sur demande »** : « ranger les courses » ajoute les articles achetés au stock (quantité inconnue ⇒ stock inconnu), une seule fois (`addedToPantryAt`). Le statut d'un article rangé ne change plus.
+- **Magasin** : libellé libre par article. L'enum `BuyingPlaceBrand` (SIREN faux, inutilisé) et `Food.buyingPlaceBrandId` (jamais enregistré) sont supprimés, avec accord.
+- Articles libres (sans aliment) possibles ; les articles reliés gardent une copie figée des valeurs, pour ranger depuis n'importe quel appareil.
+- Tables `shopping_lists` et `shopping_items` synchronisées (schéma v7, migration `20261224000000_shopping_lists.sql`), export RGPD compris. Progression des courses calculée hors articles annulés.
+
+Reste : écrans ; alternatives (SHOP-06).
+
+Tests : domain 450, data 118, application 5.

@@ -167,6 +167,8 @@ void main() {
       await v3.customStatement('DROP TABLE daily_target_snapshots');
       // Tables apparues après la v2 (v4 : repas prévus, v5 : garde-manger,
       // v6 : préférences).
+      await v3.customStatement('DROP TABLE shopping_items'); // v7
+      await v3.customStatement('DROP TABLE shopping_lists');
       await v3.customStatement('DROP TABLE meal_preferences');
       await v3.customStatement('DROP TABLE pantry_items');
       await v3.customStatement('DROP TABLE planned_meal_items');
