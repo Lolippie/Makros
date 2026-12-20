@@ -68,6 +68,7 @@ class PrivacyService {
     'planned_sessions': ('planned_day_id', 'planned_days'),
     'planned_meal_items': ('planned_meal_id', 'planned_meals'),
     'shopping_items': ('shopping_list_id', 'shopping_lists'),
+    'workout_sets': ('workout_id', 'workouts'),
   };
 
   /// Données actives de [userId], par table. Synchroniser avant l'export

@@ -169,6 +169,8 @@ void main() {
       await v3.customStatement('DROP TABLE daily_target_snapshots');
       // Tables apparues après la v2 (v4 : repas prévus, v5 : garde-manger,
       // v6 : préférences).
+      await v3.customStatement('DROP TABLE workout_sets'); // v12
+      await v3.customStatement('DROP TABLE workouts'); // v12
       await v3.customStatement(
         'ALTER TABLE user_profiles DROP COLUMN pregnant_or_breastfeeding',
       ); // v11

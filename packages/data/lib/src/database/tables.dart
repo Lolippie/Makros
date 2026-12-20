@@ -465,3 +465,35 @@ class BodyMeasurements extends Table with SyncColumns {
   @override
   Set<Column> get primaryKey => {id};
 }
+
+/// Séances de musculation réalisées (suivi des charges, décisions du
+/// 20 décembre 2026). [plannedSessionId] : simple référence facultative à
+/// la séance prévue, sans clé étrangère (le planning peut être remplacé).
+@DataClassName('WorkoutRow')
+@TableIndex(name: 'workout_by_user_date', columns: {#userId, #date})
+class Workouts extends Table with SyncColumns {
+  TextColumn get id => text()();
+  TextColumn get userId => text()();
+  TextColumn get date => text().map(const CivilDayConverter())();
+  TextColumn get plannedSessionId => text().nullable()();
+  TextColumn get name => text().nullable()();
+  TextColumn get notes => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Séries d'une séance : exercice, répétitions, charge (kg), ressenti.
+@DataClassName('WorkoutSetRow')
+class WorkoutSets extends Table with SyncColumns {
+  TextColumn get id => text()();
+  TextColumn get workoutId => text().references(Workouts, #id)();
+  IntColumn get position => integer()();
+  TextColumn get exercise => text()();
+  IntColumn get reps => integer()();
+  RealColumn get weightKg => real()();
+  RealColumn get rpe => real().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}

@@ -34,6 +34,8 @@ part 'makros_database.g.dart';
     FavoriteFoods,
     FavoriteRecipes,
     BodyMeasurements,
+    Workouts,
+    WorkoutSets,
     SyncCursors,
   ],
 )
@@ -47,8 +49,10 @@ class MakrosDatabase extends _$MakrosDatabase {
   /// v3 : cibles du jour figées. v4 : repas prévus. v5 : garde-manger.
   /// v6 : préférences alimentaires. v7 : listes de courses.
   /// v8 : favoris. v9 : masse musculaire en % ou kg, mensurations.
+  /// v10 : poids des cibles. v11 : grossesse ou allaitement, diet break.
+  /// v12 : séances de musculation (suivi des charges).
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   /// Tables synchronisées avec Supabase, dans un ordre compatible avec les
   /// clés étrangères (parents avant enfants).
@@ -96,6 +100,11 @@ class MakrosDatabase extends _$MakrosDatabase {
       if (from < 11) {
         await m.addColumn(userProfiles, userProfiles.pregnantOrBreastfeeding);
         await m.addColumn(userGoals, userGoals.dietBreakStartDate);
+      }
+      if (from < 12) {
+        await m.createTable(workouts);
+        await m.createTable(workoutSets);
+        await m.createIndex(workoutByUserDate);
       }
     },
     beforeOpen: (details) async {

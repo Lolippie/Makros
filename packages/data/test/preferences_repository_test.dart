@@ -104,6 +104,8 @@ void main() {
       await v6.customStatement(
         'ALTER TABLE daily_target_snapshots DROP COLUMN weight_kg',
       ); // v10
+      await v6.customStatement('DROP TABLE workout_sets'); // v12
+      await v6.customStatement('DROP TABLE workouts'); // v12
       await v6.customStatement(
         'ALTER TABLE user_profiles DROP COLUMN pregnant_or_breastfeeding',
       ); // v11

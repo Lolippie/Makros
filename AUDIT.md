@@ -684,6 +684,16 @@ Corrections demandées le 20 décembre 2026 après la relecture critique des rè
 **Alternatives de courses**
 - Catégorie différente exclue quand les deux sont connues ; écart de macros maximal de 150 kcal pour 100 (un saumon ne peut plus devenir de l'huile) ; écart de calories des repas modifiés signalé (`caloriesDeltaKcal`).
 
-**Non traité, assumé** : la projection du poids reste linéaire, présentée comme une estimation (la dépense mesurée corrige les cibles, pas encore la projection) ; pas de suivi des charges en musculation (Makros reste une app de nutrition).
+**Gardé tel quel** (décision du 20 décembre 2026) : la projection du poids suit la sèche ou la prise de masse ; le front rappelle qu'elle est indicative, jamais un objectif ni une source de culpabilité. Suivi des charges : ajouté ensuite (§ 27).
 
 Reste : écrans (voir `docs/front/a-faire.md`).
+
+## 27. Suivi des charges en musculation (branche `feat/strength-log`)
+
+Demandé le 20 décembre 2026, après la relecture coach (§ 26). Back seul.
+
+- **Saisie** : une séance réalisée (`Workout`) contient des séries (`WorkoutSet`) : exercice en nom libre (regroupé sans tenir compte de la casse ni des espaces), répétitions (1 à 1 000), charge en kg (0 au poids du corps), ressenti RPE facultatif (1 à 10).
+- **Lien avec le planning** facultatif : `plannedSessionId` doit désigner une séance prévue le même jour (vérifié par `StrengthService.logWorkout`). Simple référence, sans clé étrangère : remplacer le planning n'efface pas l'historique.
+- **Progression** (`strengthProgress`) : meilleure charge par exercice, puis plus de répétitions à charge égale (un exercice au poids du corps progresse en répétitions) ; meilleure série de chaque séance pour la courbe.
+- **Constat neutre** (`strengthStalls`) : aucun record depuis 21 jours alors que l'exercice a été travaillé au moins 3 fois sur cette période. Pistes : semaine allégée, autre plage de répétitions, récupération (sommeil, protéines). En sèche (`duringCut`), le constat rappelle que garder ses charges est déjà un bon résultat. Un exercice arrêté ne donne pas de constat.
+- **Données** : Drift v12 (`workouts`, `workout_sets`), migration `20261230000000_workouts.sql` (RLS, série liée au compte de sa séance, contraintes de bornes), export RGPD (`workout_sets` rattachées par leur séance), suppression du compte en cascade.

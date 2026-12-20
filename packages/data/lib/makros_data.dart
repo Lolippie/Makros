@@ -24,6 +24,7 @@ export 'src/repositories/profile_repository.dart';
 export 'src/repositories/recipe_repository.dart';
 export 'src/repositories/shopping_repository.dart';
 export 'src/repositories/transition_repository.dart';
+export 'src/repositories/workout_repository.dart';
 export 'src/sync/in_memory_remote_store.dart';
 export 'src/sync/remote_store.dart';
 export 'src/sync/supabase_remote_store.dart';
