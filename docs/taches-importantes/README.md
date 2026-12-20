@@ -7,6 +7,7 @@ Légende : **🔴 avant tout partage**, **🟠 avant la première release**, **�
 ## Authentification et e-mails
 
 - [ ] 🔴 **SMTP personnalisé dans Supabase.** L'envoi intégré est limité à quelques e-mails par heure (confirmation d'inscription, mot de passe oublié). Créer un compte gratuit Brevo ou Resend, puis le brancher dans *Supabase → Authentication → Emails → SMTP Settings*. Ensuite, remonter la limite dans *Authentication → Rate Limits*.
+  - En cours (20 décembre 2026) : domaine `makros.eu.org` demandé (requête nic.eu.org `20261220231408-arf-49810`, validation manuelle, plusieurs semaines), DNS chez Hurricane Electric (`ns2` à `ns5.he.net`). Après validation : *Check Delegation* chez HE, puis Brevo ou Resend (SPF, DKIM, DMARC). Pack étudiant GitHub demandé en parallèle (`.me` gratuit 1 an).
 - [ ] 🔴 **Google en production.** *Google Auth Platform → Audience → Publier l'application*. Jusque-là, seuls les « utilisateurs de test » peuvent se connecter avec Google. Google demandera l'URL de la politique de confidentialité.
 - [ ] 🟠 **Client OAuth Android « release ».** Après la création de la clé de signature release (voir plus bas), créer un second client Android (package `io.github.lolippie.makros`, SHA-1 de la clé release) et ajouter son ID au champ *Client IDs* de Supabase. Sans lui, la connexion Google échoue sur l'APK publié.
 - [ ] 🟢 Supabase *Authentication → Policies* : longueur minimale de mot de passe à 10, exiger lettres et chiffres.
