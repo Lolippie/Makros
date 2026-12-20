@@ -14,6 +14,7 @@ export 'src/repositories/meal_repository.dart';
 export 'src/repositories/measurement_repository.dart';
 export 'src/repositories/pantry_repository.dart';
 export 'src/repositories/planned_meal_repository.dart';
+export 'src/repositories/preferences_repository.dart';
 export 'src/repositories/profile_repository.dart';
 export 'src/repositories/recipe_repository.dart';
 export 'src/repositories/transition_repository.dart';

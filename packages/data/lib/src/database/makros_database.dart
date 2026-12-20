@@ -28,6 +28,7 @@ part 'makros_database.g.dart';
     PlannedMeals,
     PlannedMealItems,
     PantryItems,
+    MealPreferencesTable,
     SyncCursors,
   ],
 )
@@ -39,8 +40,9 @@ class MakrosDatabase extends _$MakrosDatabase {
   @override
   /// v1 : schéma initial (F3). v2 : curseurs de synchronisation (F11).
   /// v3 : cibles du jour figées. v4 : repas prévus. v5 : garde-manger.
+  /// v6 : préférences alimentaires.
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   /// Tables synchronisées avec Supabase, dans un ordre compatible avec les
   /// clés étrangères (parents avant enfants).
@@ -60,6 +62,9 @@ class MakrosDatabase extends _$MakrosDatabase {
       }
       if (from < 5) {
         await m.createTable(pantryItems);
+      }
+      if (from < 6) {
+        await m.createTable(mealPreferencesTable);
       }
     },
     beforeOpen: (details) async {

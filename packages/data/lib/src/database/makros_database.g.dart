@@ -15272,6 +15272,795 @@ class PantryItemsCompanion extends UpdateCompanion<PantryItemRow> {
   }
 }
 
+class $MealPreferencesTableTable extends MealPreferencesTable
+    with TableInfo<$MealPreferencesTableTable, MealPreferencesRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MealPreferencesTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Diet, String> diet =
+      GeneratedColumn<String>(
+        'diet',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<Diet>($MealPreferencesTableTable.$converterdiet);
+  @override
+  late final GeneratedColumnWithTypeConverter<List<String>, String> allergies =
+      GeneratedColumn<String>(
+        'allergies',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<List<String>>(
+        $MealPreferencesTableTable.$converterallergies,
+      );
+  @override
+  late final GeneratedColumnWithTypeConverter<List<String>, String> exclusions =
+      GeneratedColumn<String>(
+        'exclusions',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<List<String>>(
+        $MealPreferencesTableTable.$converterexclusions,
+      );
+  @override
+  late final GeneratedColumnWithTypeConverter<List<String>, String> likes =
+      GeneratedColumn<String>(
+        'likes',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<List<String>>($MealPreferencesTableTable.$converterlikes);
+  static const VerificationMeta _maxPrepMinutesMeta = const VerificationMeta(
+    'maxPrepMinutes',
+  );
+  @override
+  late final GeneratedColumn<int> maxPrepMinutes = GeneratedColumn<int>(
+    'max_prep_minutes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<List<String>, String> equipment =
+      GeneratedColumn<String>(
+        'equipment',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<List<String>>(
+        $MealPreferencesTableTable.$converterequipment,
+      );
+  static const VerificationMeta _servingsPerMealMeta = const VerificationMeta(
+    'servingsPerMeal',
+  );
+  @override
+  late final GeneratedColumn<int> servingsPerMeal = GeneratedColumn<int>(
+    'servings_per_meal',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<FoodBudget?, String> budget =
+      GeneratedColumn<String>(
+        'budget',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<FoodBudget?>(
+        $MealPreferencesTableTable.$converterbudgetn,
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    createdAt,
+    updatedAt,
+    deletedAt,
+    version,
+    userId,
+    diet,
+    allergies,
+    exclusions,
+    likes,
+    maxPrepMinutes,
+    equipment,
+    servingsPerMeal,
+    budget,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'meal_preferences';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MealPreferencesRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('max_prep_minutes')) {
+      context.handle(
+        _maxPrepMinutesMeta,
+        maxPrepMinutes.isAcceptableOrUnknown(
+          data['max_prep_minutes']!,
+          _maxPrepMinutesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('servings_per_meal')) {
+      context.handle(
+        _servingsPerMealMeta,
+        servingsPerMeal.isAcceptableOrUnknown(
+          data['servings_per_meal']!,
+          _servingsPerMealMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {userId};
+  @override
+  MealPreferencesRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MealPreferencesRow(
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+      diet: $MealPreferencesTableTable.$converterdiet.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}diet'],
+        )!,
+      ),
+      allergies: $MealPreferencesTableTable.$converterallergies.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}allergies'],
+        )!,
+      ),
+      exclusions: $MealPreferencesTableTable.$converterexclusions.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}exclusions'],
+        )!,
+      ),
+      likes: $MealPreferencesTableTable.$converterlikes.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}likes'],
+        )!,
+      ),
+      maxPrepMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}max_prep_minutes'],
+      ),
+      equipment: $MealPreferencesTableTable.$converterequipment.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}equipment'],
+        )!,
+      ),
+      servingsPerMeal: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}servings_per_meal'],
+      )!,
+      budget: $MealPreferencesTableTable.$converterbudgetn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}budget'],
+        ),
+      ),
+    );
+  }
+
+  @override
+  $MealPreferencesTableTable createAlias(String alias) {
+    return $MealPreferencesTableTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<Diet, String, String> $converterdiet =
+      const EnumNameConverter<Diet>(Diet.values);
+  static TypeConverter<List<String>, String> $converterallergies =
+      const StringListConverter();
+  static TypeConverter<List<String>, String> $converterexclusions =
+      const StringListConverter();
+  static TypeConverter<List<String>, String> $converterlikes =
+      const StringListConverter();
+  static TypeConverter<List<String>, String> $converterequipment =
+      const StringListConverter();
+  static JsonTypeConverter2<FoodBudget, String, String> $converterbudget =
+      const EnumNameConverter<FoodBudget>(FoodBudget.values);
+  static JsonTypeConverter2<FoodBudget?, String?, String?> $converterbudgetn =
+      JsonTypeConverter2.asNullable($converterbudget);
+}
+
+class MealPreferencesRow extends DataClass
+    implements Insertable<MealPreferencesRow> {
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final int version;
+  final String userId;
+  final Diet diet;
+  final List<String> allergies;
+  final List<String> exclusions;
+  final List<String> likes;
+  final int? maxPrepMinutes;
+  final List<String> equipment;
+  final int servingsPerMeal;
+  final FoodBudget? budget;
+  const MealPreferencesRow({
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.version,
+    required this.userId,
+    required this.diet,
+    required this.allergies,
+    required this.exclusions,
+    required this.likes,
+    this.maxPrepMinutes,
+    required this.equipment,
+    required this.servingsPerMeal,
+    this.budget,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['version'] = Variable<int>(version);
+    map['user_id'] = Variable<String>(userId);
+    {
+      map['diet'] = Variable<String>(
+        $MealPreferencesTableTable.$converterdiet.toSql(diet),
+      );
+    }
+    {
+      map['allergies'] = Variable<String>(
+        $MealPreferencesTableTable.$converterallergies.toSql(allergies),
+      );
+    }
+    {
+      map['exclusions'] = Variable<String>(
+        $MealPreferencesTableTable.$converterexclusions.toSql(exclusions),
+      );
+    }
+    {
+      map['likes'] = Variable<String>(
+        $MealPreferencesTableTable.$converterlikes.toSql(likes),
+      );
+    }
+    if (!nullToAbsent || maxPrepMinutes != null) {
+      map['max_prep_minutes'] = Variable<int>(maxPrepMinutes);
+    }
+    {
+      map['equipment'] = Variable<String>(
+        $MealPreferencesTableTable.$converterequipment.toSql(equipment),
+      );
+    }
+    map['servings_per_meal'] = Variable<int>(servingsPerMeal);
+    if (!nullToAbsent || budget != null) {
+      map['budget'] = Variable<String>(
+        $MealPreferencesTableTable.$converterbudgetn.toSql(budget),
+      );
+    }
+    return map;
+  }
+
+  MealPreferencesTableCompanion toCompanion(bool nullToAbsent) {
+    return MealPreferencesTableCompanion(
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      version: Value(version),
+      userId: Value(userId),
+      diet: Value(diet),
+      allergies: Value(allergies),
+      exclusions: Value(exclusions),
+      likes: Value(likes),
+      maxPrepMinutes: maxPrepMinutes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(maxPrepMinutes),
+      equipment: Value(equipment),
+      servingsPerMeal: Value(servingsPerMeal),
+      budget: budget == null && nullToAbsent
+          ? const Value.absent()
+          : Value(budget),
+    );
+  }
+
+  factory MealPreferencesRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MealPreferencesRow(
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      version: serializer.fromJson<int>(json['version']),
+      userId: serializer.fromJson<String>(json['userId']),
+      diet: $MealPreferencesTableTable.$converterdiet.fromJson(
+        serializer.fromJson<String>(json['diet']),
+      ),
+      allergies: serializer.fromJson<List<String>>(json['allergies']),
+      exclusions: serializer.fromJson<List<String>>(json['exclusions']),
+      likes: serializer.fromJson<List<String>>(json['likes']),
+      maxPrepMinutes: serializer.fromJson<int?>(json['maxPrepMinutes']),
+      equipment: serializer.fromJson<List<String>>(json['equipment']),
+      servingsPerMeal: serializer.fromJson<int>(json['servingsPerMeal']),
+      budget: $MealPreferencesTableTable.$converterbudgetn.fromJson(
+        serializer.fromJson<String?>(json['budget']),
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'version': serializer.toJson<int>(version),
+      'userId': serializer.toJson<String>(userId),
+      'diet': serializer.toJson<String>(
+        $MealPreferencesTableTable.$converterdiet.toJson(diet),
+      ),
+      'allergies': serializer.toJson<List<String>>(allergies),
+      'exclusions': serializer.toJson<List<String>>(exclusions),
+      'likes': serializer.toJson<List<String>>(likes),
+      'maxPrepMinutes': serializer.toJson<int?>(maxPrepMinutes),
+      'equipment': serializer.toJson<List<String>>(equipment),
+      'servingsPerMeal': serializer.toJson<int>(servingsPerMeal),
+      'budget': serializer.toJson<String?>(
+        $MealPreferencesTableTable.$converterbudgetn.toJson(budget),
+      ),
+    };
+  }
+
+  MealPreferencesRow copyWith({
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    int? version,
+    String? userId,
+    Diet? diet,
+    List<String>? allergies,
+    List<String>? exclusions,
+    List<String>? likes,
+    Value<int?> maxPrepMinutes = const Value.absent(),
+    List<String>? equipment,
+    int? servingsPerMeal,
+    Value<FoodBudget?> budget = const Value.absent(),
+  }) => MealPreferencesRow(
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    version: version ?? this.version,
+    userId: userId ?? this.userId,
+    diet: diet ?? this.diet,
+    allergies: allergies ?? this.allergies,
+    exclusions: exclusions ?? this.exclusions,
+    likes: likes ?? this.likes,
+    maxPrepMinutes: maxPrepMinutes.present
+        ? maxPrepMinutes.value
+        : this.maxPrepMinutes,
+    equipment: equipment ?? this.equipment,
+    servingsPerMeal: servingsPerMeal ?? this.servingsPerMeal,
+    budget: budget.present ? budget.value : this.budget,
+  );
+  MealPreferencesRow copyWithCompanion(MealPreferencesTableCompanion data) {
+    return MealPreferencesRow(
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      version: data.version.present ? data.version.value : this.version,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      diet: data.diet.present ? data.diet.value : this.diet,
+      allergies: data.allergies.present ? data.allergies.value : this.allergies,
+      exclusions: data.exclusions.present
+          ? data.exclusions.value
+          : this.exclusions,
+      likes: data.likes.present ? data.likes.value : this.likes,
+      maxPrepMinutes: data.maxPrepMinutes.present
+          ? data.maxPrepMinutes.value
+          : this.maxPrepMinutes,
+      equipment: data.equipment.present ? data.equipment.value : this.equipment,
+      servingsPerMeal: data.servingsPerMeal.present
+          ? data.servingsPerMeal.value
+          : this.servingsPerMeal,
+      budget: data.budget.present ? data.budget.value : this.budget,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MealPreferencesRow(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('userId: $userId, ')
+          ..write('diet: $diet, ')
+          ..write('allergies: $allergies, ')
+          ..write('exclusions: $exclusions, ')
+          ..write('likes: $likes, ')
+          ..write('maxPrepMinutes: $maxPrepMinutes, ')
+          ..write('equipment: $equipment, ')
+          ..write('servingsPerMeal: $servingsPerMeal, ')
+          ..write('budget: $budget')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    createdAt,
+    updatedAt,
+    deletedAt,
+    version,
+    userId,
+    diet,
+    allergies,
+    exclusions,
+    likes,
+    maxPrepMinutes,
+    equipment,
+    servingsPerMeal,
+    budget,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MealPreferencesRow &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.version == this.version &&
+          other.userId == this.userId &&
+          other.diet == this.diet &&
+          other.allergies == this.allergies &&
+          other.exclusions == this.exclusions &&
+          other.likes == this.likes &&
+          other.maxPrepMinutes == this.maxPrepMinutes &&
+          other.equipment == this.equipment &&
+          other.servingsPerMeal == this.servingsPerMeal &&
+          other.budget == this.budget);
+}
+
+class MealPreferencesTableCompanion
+    extends UpdateCompanion<MealPreferencesRow> {
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> version;
+  final Value<String> userId;
+  final Value<Diet> diet;
+  final Value<List<String>> allergies;
+  final Value<List<String>> exclusions;
+  final Value<List<String>> likes;
+  final Value<int?> maxPrepMinutes;
+  final Value<List<String>> equipment;
+  final Value<int> servingsPerMeal;
+  final Value<FoodBudget?> budget;
+  final Value<int> rowid;
+  const MealPreferencesTableCompanion({
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.diet = const Value.absent(),
+    this.allergies = const Value.absent(),
+    this.exclusions = const Value.absent(),
+    this.likes = const Value.absent(),
+    this.maxPrepMinutes = const Value.absent(),
+    this.equipment = const Value.absent(),
+    this.servingsPerMeal = const Value.absent(),
+    this.budget = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MealPreferencesTableCompanion.insert({
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    required String userId,
+    required Diet diet,
+    required List<String> allergies,
+    required List<String> exclusions,
+    required List<String> likes,
+    this.maxPrepMinutes = const Value.absent(),
+    required List<String> equipment,
+    this.servingsPerMeal = const Value.absent(),
+    this.budget = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       userId = Value(userId),
+       diet = Value(diet),
+       allergies = Value(allergies),
+       exclusions = Value(exclusions),
+       likes = Value(likes),
+       equipment = Value(equipment);
+  static Insertable<MealPreferencesRow> custom({
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? version,
+    Expression<String>? userId,
+    Expression<String>? diet,
+    Expression<String>? allergies,
+    Expression<String>? exclusions,
+    Expression<String>? likes,
+    Expression<int>? maxPrepMinutes,
+    Expression<String>? equipment,
+    Expression<int>? servingsPerMeal,
+    Expression<String>? budget,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (version != null) 'version': version,
+      if (userId != null) 'user_id': userId,
+      if (diet != null) 'diet': diet,
+      if (allergies != null) 'allergies': allergies,
+      if (exclusions != null) 'exclusions': exclusions,
+      if (likes != null) 'likes': likes,
+      if (maxPrepMinutes != null) 'max_prep_minutes': maxPrepMinutes,
+      if (equipment != null) 'equipment': equipment,
+      if (servingsPerMeal != null) 'servings_per_meal': servingsPerMeal,
+      if (budget != null) 'budget': budget,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MealPreferencesTableCompanion copyWith({
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? version,
+    Value<String>? userId,
+    Value<Diet>? diet,
+    Value<List<String>>? allergies,
+    Value<List<String>>? exclusions,
+    Value<List<String>>? likes,
+    Value<int?>? maxPrepMinutes,
+    Value<List<String>>? equipment,
+    Value<int>? servingsPerMeal,
+    Value<FoodBudget?>? budget,
+    Value<int>? rowid,
+  }) {
+    return MealPreferencesTableCompanion(
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      version: version ?? this.version,
+      userId: userId ?? this.userId,
+      diet: diet ?? this.diet,
+      allergies: allergies ?? this.allergies,
+      exclusions: exclusions ?? this.exclusions,
+      likes: likes ?? this.likes,
+      maxPrepMinutes: maxPrepMinutes ?? this.maxPrepMinutes,
+      equipment: equipment ?? this.equipment,
+      servingsPerMeal: servingsPerMeal ?? this.servingsPerMeal,
+      budget: budget ?? this.budget,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (diet.present) {
+      map['diet'] = Variable<String>(
+        $MealPreferencesTableTable.$converterdiet.toSql(diet.value),
+      );
+    }
+    if (allergies.present) {
+      map['allergies'] = Variable<String>(
+        $MealPreferencesTableTable.$converterallergies.toSql(allergies.value),
+      );
+    }
+    if (exclusions.present) {
+      map['exclusions'] = Variable<String>(
+        $MealPreferencesTableTable.$converterexclusions.toSql(exclusions.value),
+      );
+    }
+    if (likes.present) {
+      map['likes'] = Variable<String>(
+        $MealPreferencesTableTable.$converterlikes.toSql(likes.value),
+      );
+    }
+    if (maxPrepMinutes.present) {
+      map['max_prep_minutes'] = Variable<int>(maxPrepMinutes.value);
+    }
+    if (equipment.present) {
+      map['equipment'] = Variable<String>(
+        $MealPreferencesTableTable.$converterequipment.toSql(equipment.value),
+      );
+    }
+    if (servingsPerMeal.present) {
+      map['servings_per_meal'] = Variable<int>(servingsPerMeal.value);
+    }
+    if (budget.present) {
+      map['budget'] = Variable<String>(
+        $MealPreferencesTableTable.$converterbudgetn.toSql(budget.value),
+      );
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MealPreferencesTableCompanion(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('userId: $userId, ')
+          ..write('diet: $diet, ')
+          ..write('allergies: $allergies, ')
+          ..write('exclusions: $exclusions, ')
+          ..write('likes: $likes, ')
+          ..write('maxPrepMinutes: $maxPrepMinutes, ')
+          ..write('equipment: $equipment, ')
+          ..write('servingsPerMeal: $servingsPerMeal, ')
+          ..write('budget: $budget, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $SyncCursorsTable extends SyncCursors
     with TableInfo<$SyncCursorsTable, SyncCursorRow> {
   @override
@@ -15588,6 +16377,8 @@ abstract class _$MakrosDatabase extends GeneratedDatabase {
     this,
   );
   late final $PantryItemsTable pantryItems = $PantryItemsTable(this);
+  late final $MealPreferencesTableTable mealPreferencesTable =
+      $MealPreferencesTableTable(this);
   late final $SyncCursorsTable syncCursors = $SyncCursorsTable(this);
   late final Index weightByUserDate = Index(
     'weight_by_user_date',
@@ -15634,6 +16425,7 @@ abstract class _$MakrosDatabase extends GeneratedDatabase {
     plannedMeals,
     plannedMealItems,
     pantryItems,
+    mealPreferencesTable,
     syncCursors,
     weightByUserDate,
     bodyFatByUserDate,
@@ -24485,6 +25277,398 @@ typedef $$PantryItemsTableProcessedTableManager =
       PantryItemRow,
       PrefetchHooks Function()
     >;
+typedef $$MealPreferencesTableTableCreateCompanionBuilder =
+    MealPreferencesTableCompanion Function({
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> version,
+      required String userId,
+      required Diet diet,
+      required List<String> allergies,
+      required List<String> exclusions,
+      required List<String> likes,
+      Value<int?> maxPrepMinutes,
+      required List<String> equipment,
+      Value<int> servingsPerMeal,
+      Value<FoodBudget?> budget,
+      Value<int> rowid,
+    });
+typedef $$MealPreferencesTableTableUpdateCompanionBuilder =
+    MealPreferencesTableCompanion Function({
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<String> userId,
+      Value<Diet> diet,
+      Value<List<String>> allergies,
+      Value<List<String>> exclusions,
+      Value<List<String>> likes,
+      Value<int?> maxPrepMinutes,
+      Value<List<String>> equipment,
+      Value<int> servingsPerMeal,
+      Value<FoodBudget?> budget,
+      Value<int> rowid,
+    });
+
+class $$MealPreferencesTableTableFilterComposer
+    extends Composer<_$MakrosDatabase, $MealPreferencesTableTable> {
+  $$MealPreferencesTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<Diet, Diet, String> get diet =>
+      $composableBuilder(
+        column: $table.diet,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<List<String>, List<String>, String>
+  get allergies => $composableBuilder(
+    column: $table.allergies,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<String>, List<String>, String>
+  get exclusions => $composableBuilder(
+    column: $table.exclusions,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<String>, List<String>, String>
+  get likes => $composableBuilder(
+    column: $table.likes,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<int> get maxPrepMinutes => $composableBuilder(
+    column: $table.maxPrepMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<List<String>, List<String>, String>
+  get equipment => $composableBuilder(
+    column: $table.equipment,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<int> get servingsPerMeal => $composableBuilder(
+    column: $table.servingsPerMeal,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<FoodBudget?, FoodBudget, String> get budget =>
+      $composableBuilder(
+        column: $table.budget,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+}
+
+class $$MealPreferencesTableTableOrderingComposer
+    extends Composer<_$MakrosDatabase, $MealPreferencesTableTable> {
+  $$MealPreferencesTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get diet => $composableBuilder(
+    column: $table.diet,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get allergies => $composableBuilder(
+    column: $table.allergies,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get exclusions => $composableBuilder(
+    column: $table.exclusions,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get likes => $composableBuilder(
+    column: $table.likes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get maxPrepMinutes => $composableBuilder(
+    column: $table.maxPrepMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get equipment => $composableBuilder(
+    column: $table.equipment,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get servingsPerMeal => $composableBuilder(
+    column: $table.servingsPerMeal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get budget => $composableBuilder(
+    column: $table.budget,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$MealPreferencesTableTableAnnotationComposer
+    extends Composer<_$MakrosDatabase, $MealPreferencesTableTable> {
+  $$MealPreferencesTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Diet, String> get diet =>
+      $composableBuilder(column: $table.diet, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<String>, String> get allergies =>
+      $composableBuilder(column: $table.allergies, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<String>, String> get exclusions =>
+      $composableBuilder(
+        column: $table.exclusions,
+        builder: (column) => column,
+      );
+
+  GeneratedColumnWithTypeConverter<List<String>, String> get likes =>
+      $composableBuilder(column: $table.likes, builder: (column) => column);
+
+  GeneratedColumn<int> get maxPrepMinutes => $composableBuilder(
+    column: $table.maxPrepMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<List<String>, String> get equipment =>
+      $composableBuilder(column: $table.equipment, builder: (column) => column);
+
+  GeneratedColumn<int> get servingsPerMeal => $composableBuilder(
+    column: $table.servingsPerMeal,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<FoodBudget?, String> get budget =>
+      $composableBuilder(column: $table.budget, builder: (column) => column);
+}
+
+class $$MealPreferencesTableTableTableManager
+    extends
+        RootTableManager<
+          _$MakrosDatabase,
+          $MealPreferencesTableTable,
+          MealPreferencesRow,
+          $$MealPreferencesTableTableFilterComposer,
+          $$MealPreferencesTableTableOrderingComposer,
+          $$MealPreferencesTableTableAnnotationComposer,
+          $$MealPreferencesTableTableCreateCompanionBuilder,
+          $$MealPreferencesTableTableUpdateCompanionBuilder,
+          (
+            MealPreferencesRow,
+            BaseReferences<
+              _$MakrosDatabase,
+              $MealPreferencesTableTable,
+              MealPreferencesRow
+            >,
+          ),
+          MealPreferencesRow,
+          PrefetchHooks Function()
+        > {
+  $$MealPreferencesTableTableTableManager(
+    _$MakrosDatabase db,
+    $MealPreferencesTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MealPreferencesTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MealPreferencesTableTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$MealPreferencesTableTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<String> userId = const Value.absent(),
+                Value<Diet> diet = const Value.absent(),
+                Value<List<String>> allergies = const Value.absent(),
+                Value<List<String>> exclusions = const Value.absent(),
+                Value<List<String>> likes = const Value.absent(),
+                Value<int?> maxPrepMinutes = const Value.absent(),
+                Value<List<String>> equipment = const Value.absent(),
+                Value<int> servingsPerMeal = const Value.absent(),
+                Value<FoodBudget?> budget = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MealPreferencesTableCompanion(
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                version: version,
+                userId: userId,
+                diet: diet,
+                allergies: allergies,
+                exclusions: exclusions,
+                likes: likes,
+                maxPrepMinutes: maxPrepMinutes,
+                equipment: equipment,
+                servingsPerMeal: servingsPerMeal,
+                budget: budget,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                required String userId,
+                required Diet diet,
+                required List<String> allergies,
+                required List<String> exclusions,
+                required List<String> likes,
+                Value<int?> maxPrepMinutes = const Value.absent(),
+                required List<String> equipment,
+                Value<int> servingsPerMeal = const Value.absent(),
+                Value<FoodBudget?> budget = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MealPreferencesTableCompanion.insert(
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                version: version,
+                userId: userId,
+                diet: diet,
+                allergies: allergies,
+                exclusions: exclusions,
+                likes: likes,
+                maxPrepMinutes: maxPrepMinutes,
+                equipment: equipment,
+                servingsPerMeal: servingsPerMeal,
+                budget: budget,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MealPreferencesTableTable, MealPreferencesRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$MakrosDatabase,
+                    $MealPreferencesTableTable,
+                    MealPreferencesRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$MealPreferencesTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$MakrosDatabase,
+      $MealPreferencesTableTable,
+      MealPreferencesRow,
+      $$MealPreferencesTableTableFilterComposer,
+      $$MealPreferencesTableTableOrderingComposer,
+      $$MealPreferencesTableTableAnnotationComposer,
+      $$MealPreferencesTableTableCreateCompanionBuilder,
+      $$MealPreferencesTableTableUpdateCompanionBuilder,
+      (
+        MealPreferencesRow,
+        BaseReferences<
+          _$MakrosDatabase,
+          $MealPreferencesTableTable,
+          MealPreferencesRow
+        >,
+      ),
+      MealPreferencesRow,
+      PrefetchHooks Function()
+    >;
 typedef $$SyncCursorsTableCreateCompanionBuilder =
     SyncCursorsCompanion Function({
       required String tableName_,
@@ -24704,6 +25888,8 @@ class $MakrosDatabaseManager {
       $$PlannedMealItemsTableTableManager(_db, _db.plannedMealItems);
   $$PantryItemsTableTableManager get pantryItems =>
       $$PantryItemsTableTableManager(_db, _db.pantryItems);
+  $$MealPreferencesTableTableTableManager get mealPreferencesTable =>
+      $$MealPreferencesTableTableTableManager(_db, _db.mealPreferencesTable);
   $$SyncCursorsTableTableManager get syncCursors =>
       $$SyncCursorsTableTableManager(_db, _db.syncCursors);
 }

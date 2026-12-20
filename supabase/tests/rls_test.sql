@@ -165,6 +165,24 @@ begin
 end;
 $$;
 
+-- Préférences : isolation.
+select set_config('request.jwt.claim.sub',
+  '11111111-1111-1111-1111-111111111111', false);
+insert into public.meal_preferences
+  (user_id, diet, allergies, created_at, updated_at)
+values ('11111111-1111-1111-1111-111111111111', 'vegetarian',
+  '["arachide"]', now(), now());
+
+select set_config('request.jwt.claim.sub',
+  '22222222-2222-2222-2222-222222222222', false);
+do $$
+begin
+  if (select count(*) from public.meal_preferences) <> 0 then
+    raise exception 'RLS : préférences d''un autre utilisateur visibles';
+  end if;
+end;
+$$;
+
 -- Suppression du compte (F12).
 -- Utilisateur 2 : une pesée, qui doit survivre à la suppression du compte 1.
 insert into public.weight_entries
@@ -219,6 +237,8 @@ begin
      or exists (select 1 from public.planned_meals
                 where user_id = '11111111-1111-1111-1111-111111111111')
      or exists (select 1 from public.pantry_items
+                where user_id = '11111111-1111-1111-1111-111111111111')
+     or exists (select 1 from public.meal_preferences
                 where user_id = '11111111-1111-1111-1111-111111111111') then
     raise exception 'Données du compte 1 non supprimées (cascade)';
   end if;
