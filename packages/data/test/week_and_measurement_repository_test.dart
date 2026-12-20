@@ -57,6 +57,35 @@ void main() {
       expect(await repo.weekOf('u2', monday), isNull);
     });
 
+    test('nouvelle journée sur une date occupée ou supprimée : '
+        'identifiant stocké réutilisé', () async {
+      final repo = WeekPlanRepository(db, clock: () => now);
+      await repo.saveWeekPlan(
+        plan([
+          day(0, [session('a')]),
+          day(3, [session('c')]),
+        ]),
+      );
+      await repo.saveWeekPlan(
+        plan([
+          day(0, [session('a')]),
+        ]),
+      );
+      PlannedActiveDay renamed(int offset, String id, String s) =>
+          PlannedActiveDay(
+            id: id,
+            weekPlanId: 'w1',
+            date: monday.add(Duration(days: offset)),
+            sessions: [session(s)],
+          );
+      await repo.saveWeekPlan(
+        plan([renamed(0, 'x0', 'e'), renamed(3, 'x3', 'f')]),
+      );
+      final read = (await repo.weekOf('u1', monday))!;
+      expect(read.days.map((d) => d.id), ['d0', 'd3']);
+      expect(read.days.map((d) => d.sessions.single.id), ['e', 'f']);
+    });
+
     test('journée et séance retirées : suppression logique', () async {
       final repo = WeekPlanRepository(db, clock: () => now);
       await repo.saveWeekPlan(

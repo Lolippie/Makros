@@ -14,22 +14,36 @@ class WeekPlanRepository {
 
   /// Crée ou remplace une semaine. Journées et séances retirées sont
   /// supprimées logiquement.
+  ///
+  /// Les dates restent uniques même supprimées (synchronisation) : une
+  /// semaine supprimée au même lundi, ou une journée déjà stockée à la même
+  /// date, est réutilisée avec son identifiant stocké.
   Future<void> saveWeekPlan(WeekPlan plan) => _db.transaction(() async {
     plan.validate();
     final now = _clock();
-    final existing = await (_db.select(
-      _db.weekPlans,
-    )..where((w) => w.id.equals(plan.id))).getSingleOrNull();
+    final weekStart = civilDay(plan.weekStart);
+    final existing =
+        await (_db.select(
+          _db.weekPlans,
+        )..where((w) => w.id.equals(plan.id))).getSingleOrNull() ??
+        await (_db.select(_db.weekPlans)..where(
+              (w) =>
+                  w.userId.equals(plan.userId) &
+                  w.weekStart.equalsValue(weekStart) &
+                  w.deletedAt.isNotNull(),
+            ))
+            .getSingleOrNull();
     if (existing != null && existing.userId != plan.userId) {
       throw ArgumentError('Semaine ${plan.id} d’un autre utilisateur.');
     }
+    final planId = existing?.id ?? plan.id;
     await _db
         .into(_db.weekPlans)
         .insertOnConflictUpdate(
           WeekPlansCompanion.insert(
-            id: plan.id,
+            id: planId,
             userId: plan.userId,
-            weekStart: civilDay(plan.weekStart),
+            weekStart: weekStart,
             createdAt: existing?.createdAt ?? now,
             updatedAt: now,
             deletedAt: const Value(null),
@@ -37,22 +51,30 @@ class WeekPlanRepository {
           ),
         );
 
-    final dayIds = plan.days.map((d) => d.id).toSet();
     final oldDays = await (_db.select(
       _db.plannedDays,
-    )..where((d) => d.weekPlanId.equals(plan.id))).get();
-    for (final old in oldDays.where((d) => !dayIds.contains(d.id))) {
+    )..where((d) => d.weekPlanId.equals(planId))).get();
+    // Ligne stockée de chaque journée : la sienne, sinon celle de sa date.
+    final stored = {
+      for (final day in plan.days)
+        day.id:
+            oldDays.where((d) => d.id == day.id).firstOrNull ??
+            oldDays.where((d) => d.date == civilDay(day.date)).firstOrNull,
+    };
+    final kept = {for (final row in stored.values) ?row?.id};
+    for (final old in oldDays.where((d) => !kept.contains(d.id))) {
       await _softDeleteDay(old.id, now);
     }
 
     for (final day in plan.days) {
-      final previous = oldDays.where((d) => d.id == day.id).firstOrNull;
+      final previous = stored[day.id];
+      final dayId = previous?.id ?? day.id;
       await _db
           .into(_db.plannedDays)
           .insertOnConflictUpdate(
             PlannedDaysCompanion.insert(
-              id: day.id,
-              weekPlanId: plan.id,
+              id: dayId,
+              weekPlanId: planId,
               date: civilDay(day.date),
               notes: Value(day.notes),
               createdAt: previous?.createdAt ?? now,
@@ -61,11 +83,15 @@ class WeekPlanRepository {
               version: Value((previous?.version ?? 0) + 1),
             ),
           );
-      await _saveSessions(day, now);
+      await _saveSessions(day, dayId, now);
     }
   });
 
-  Future<void> _saveSessions(PlannedActiveDay day, DateTime now) async {
+  Future<void> _saveSessions(
+    PlannedActiveDay day,
+    String dayId,
+    DateTime now,
+  ) async {
     final ids = <String>{};
     for (final session in day.sessions) {
       if (!ids.add(session.id)) {
@@ -74,7 +100,7 @@ class WeekPlanRepository {
     }
     await (_db.update(_db.plannedSessions)..where(
           (s) =>
-              s.plannedDayId.equals(day.id) &
+              s.plannedDayId.equals(dayId) &
               s.id.isNotIn(ids) &
               s.deletedAt.isNull(),
         ))
@@ -88,7 +114,7 @@ class WeekPlanRepository {
           .insertOnConflictUpdate(
             PlannedSessionsCompanion.insert(
               id: session.id,
-              plannedDayId: day.id,
+              plannedDayId: dayId,
               position: position,
               sportType: session.sportType,
               intensity: session.intensity,

@@ -38,12 +38,14 @@ export 'nutrition/results/nutrition_target_distribution_result.dart';
 export 'nutrition/results/nutrition_transition_result.dart';
 export 'nutrition/results/weekly_nutrition_result.dart';
 export 'nutrition/secondary_nutrition_service.dart';
+export 'nutrition/week_plan_copy.dart';
 export 'nutrition/weekly_nutrition_service.dart';
 
 // Progression corporelle
 export 'progress/body_fat_goal_progress_service.dart';
 export 'progress/body_fat_progress_service.dart';
 export 'progress/body_trend.dart';
+export 'progress/weight_projection.dart';
 export 'progress/config/body_fat_progress_config.dart';
 export 'progress/config/weight_progress_config.dart';
 export 'progress/exceptions/body_fat_progress_exception.dart';
