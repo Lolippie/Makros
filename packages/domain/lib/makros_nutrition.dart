@@ -8,6 +8,7 @@ export 'ai/meal_prompt.dart';
 export 'ai/meal_response.dart';
 
 // Nutrition
+export 'shopping/food_alternatives.dart';
 export 'shopping/shopping_needs.dart';
 export 'nutrition/config/daily_nutrition_config.dart';
 export 'nutrition/config/macro_calculation_config.dart';
