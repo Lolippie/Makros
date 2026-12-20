@@ -5,7 +5,15 @@ import 'package:makros_nutrition/makros_nutrition.dart';
 
 /// Raison pour laquelle aucune cible n'a été recalculée.
 /// [underage] : calculs réservés aux adultes (18 ans et plus).
-enum TargetRecalculationSkip { noProfile, underage, noGoal, noWeight }
+/// [dietBreak] : transition non proposée pendant un diet break (la sèche
+/// reprend à sa fin).
+enum TargetRecalculationSkip {
+  noProfile,
+  underage,
+  noGoal,
+  noWeight,
+  dietBreak,
+}
 
 /// Cibles recalculées d'une semaine.
 class WeekTargets {
@@ -210,6 +218,12 @@ class TargetService {
     final (skip, inputs) = await _load(userId, day);
     if (skip != null) return TransitionProposal.skipped(skip);
     final (:profile, :goal, :weightKg) = inputs!;
+    if (goal.isDietBreakDay(day) ||
+        goal.isDietBreakDay(day.add(const Duration(days: 1)))) {
+      return const TransitionProposal.skipped(
+        TargetRecalculationSkip.dietBreak,
+      );
+    }
     final plan = await weeks.weekOf(userId, day);
     final (_, correction) = await _correction(userId, day, inputs);
     final calculation = planner.calculator.calculate(
@@ -307,11 +321,15 @@ class TargetService {
     );
     if (finding == null) return null;
     final start = day.add(const Duration(days: 1));
-    return DietBreakProposal(
-      finding: finding,
-      startDate: start,
-      endDate: start.add(const Duration(days: dietBreakDurationDays)),
-    );
+    final end = start.add(const Duration(days: dietBreakDurationDays));
+    // Pas de diet break qui dépasserait la fin de la sèche (dernier jour
+    // du diet break : la veille de [end]).
+    final goalEnd = goal.endDate;
+    if (goalEnd != null &&
+        civilDay(goalEnd).isBefore(end.subtract(const Duration(days: 1)))) {
+      return null;
+    }
+    return DietBreakProposal(finding: finding, startDate: start, endDate: end);
   }
 
   /// Démarre le diet break proposé (après confirmation) : 10 jours au
@@ -407,6 +425,9 @@ class TargetService {
   ) async {
     final (:profile, :goal, :weightKg) = inputs;
     final from = day.subtract(const Duration(days: expenditureWindowDays));
+    // Diet break dans la période : la pente des pesées reflète surtout de
+    // l'eau, le maintien reste estimé.
+    if (dietBreakDistortsWeights(goal, from, day)) return (null, 0.0);
     // Maintien estimé, pondéré par les jours de chaque semaine de la
     // fenêtre.
     var estimated = 0.0;

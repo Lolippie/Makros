@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
-import 'package:makros_core/makros_core.dart';
 import 'package:makros_models/models.dart';
 
+import '../database/converters.dart';
 import '../database/makros_database.dart';
 import 'repository_support.dart';
 
@@ -83,23 +83,41 @@ class WorkoutRepository {
     DateTime? from,
     DateTime? to,
   }) async {
+    // Jours civils au format AAAA-MM-JJ : l'ordre du texte est celui des
+    // dates, le filtre passe par l'index (user_id, date).
     final query = _db.select(_db.workouts)
-      ..where((w) => w.userId.equals(userId) & w.deletedAt.isNull())
+      ..where((w) {
+        var filter = w.userId.equals(userId) & w.deletedAt.isNull();
+        if (from != null) {
+          filter = filter & w.date.isBiggerOrEqualValue(formatCivilDay(from));
+        }
+        if (to != null) {
+          filter = filter & w.date.isSmallerOrEqualValue(formatCivilDay(to));
+        }
+        return filter;
+      })
       ..orderBy([
         (w) => OrderingTerm(expression: w.date, mode: OrderingMode.desc),
         (w) => OrderingTerm(expression: w.createdAt, mode: OrderingMode.desc),
       ]);
-    var rows = await query.get();
-    if (from != null || to != null) {
-      final start = from == null ? null : civilDay(from);
-      final end = to == null ? null : civilDay(to);
-      rows = [
-        for (final r in rows)
-          if ((start == null || !r.date.isBefore(start)) &&
-              (end == null || !r.date.isAfter(end)))
-            r,
-      ];
-    }
+    return _withSets(await query.get());
+  }
+
+  /// Séance active [workoutId] de [userId], ou null.
+  Future<Workout?> workout(String userId, String workoutId) async {
+    final row =
+        await (_db.select(_db.workouts)..where(
+              (w) =>
+                  w.id.equals(workoutId) &
+                  w.userId.equals(userId) &
+                  w.deletedAt.isNull(),
+            ))
+            .getSingleOrNull();
+    if (row == null) return null;
+    return (await _withSets([row])).single;
+  }
+
+  Future<List<Workout>> _withSets(List<WorkoutRow> rows) async {
     if (rows.isEmpty) return const [];
     final sets =
         await (_db.select(_db.workoutSets)

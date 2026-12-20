@@ -697,3 +697,17 @@ Demandé le 20 décembre 2026, après la relecture coach (§ 26). Back seul.
 - **Progression** (`strengthProgress`) : meilleure charge par exercice, puis plus de répétitions à charge égale (un exercice au poids du corps progresse en répétitions) ; meilleure série de chaque séance pour la courbe.
 - **Constat neutre** (`strengthStalls`) : aucun record depuis 21 jours alors que l'exercice a été travaillé au moins 3 fois sur cette période. Pistes : semaine allégée, autre plage de répétitions, récupération (sommeil, protéines). En sèche (`duringCut`), le constat rappelle que garder ses charges est déjà un bon résultat. Un exercice arrêté ne donne pas de constat.
 - **Données** : Drift v12 (`workouts`, `workout_sets`), migration `20261230000000_workouts.sql` (RLS, série liée au compte de sa séance, contraintes de bornes), export RGPD (`workout_sets` rattachées par leur séance), suppression du compte en cascade.
+
+## 28. Relecture expert-back (branche `fix/back-review-2`)
+
+Relecture du 20 décembre 2026 des lots § 20 à 27 (cibles, transitions, dépense mesurée, diet break, alternatives, suivi des charges). Aucun 🔴.
+
+| # | Gravité | Problème | Correctif |
+|---|---|---|---|
+| 1 | 🟠 | Pendant un diet break, le poids remonte (eau, glycogène) : la dépense mesurée baissait à tort le maintien, jusqu'à −15 % | Dépense non mesurée si la période de 28 jours touche un diet break ou les 7 jours qui suivent (`dietBreakDistortsWeights`) ; le maintien reste estimé |
+| 2 | 🟠 | Une ancienne séance devenait impossible à modifier si sa séance prévue avait disparu du planning | Rattachement vérifié seulement s'il change (séance prévue ou jour) |
+| 3 | 🟠 | `WorkoutRepository.workouts` chargeait tout l'historique puis filtrait en mémoire | Filtre par date en SQL (index `user_id, date`) ; ajout de `workout(userId, id)` |
+| 4 | 🟢 | Une transition pouvait être proposée en plein diet break | Raison `TargetRecalculationSkip.dietBreak` |
+| 5 | 🟢 | Diet break proposé alors que la sèche finit avant ses 10 jours | Non proposé |
+| 6 | 🟢 | Règle de record écrite deux fois | Une seule fonction |
+| 7 | 🟢 | Une requête par série à l'enregistrement | Gardé : même schéma que les courses, négligeable à cette taille |

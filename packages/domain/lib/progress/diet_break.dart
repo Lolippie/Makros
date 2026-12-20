@@ -72,3 +72,21 @@ StallFinding? detectCutStall({
     weighIns: trend.weighIns,
   );
 }
+
+/// Après un diet break, le poids met environ une semaine à se stabiliser
+/// (eau et glycogène).
+const dietBreakSettlingDays = 7;
+
+/// Vrai si la période de [from] (inclus) à [to] (exclu) touche un diet
+/// break de [goal] ou les [dietBreakSettlingDays] jours qui le suivent :
+/// la pente des pesées y reflète surtout de l'eau, la dépense mesurée
+/// serait faussée (décision du 20 décembre 2026).
+bool dietBreakDistortsWeights(UserGoal goal, DateTime from, DateTime to) {
+  final start = goal.dietBreakStartDate;
+  if (goal.type != GoalType.cut || start == null) return false;
+  final settled = goal.dietBreakEndDate!.add(
+    const Duration(days: dietBreakSettlingDays),
+  );
+  return civilDay(start).isBefore(civilDay(to)) &&
+      settled.isAfter(civilDay(from));
+}

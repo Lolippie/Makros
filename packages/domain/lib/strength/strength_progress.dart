@@ -17,10 +17,12 @@ const minimumStallSessions = 3;
 /// Meilleure série d'un jour ou d'une période.
 typedef BestSet = ({DateTime date, double weightKg, int reps});
 
-bool _beats(WorkoutSet a, BestSet? b) =>
+/// Vrai si ([weightKg], [reps]) bat [b] : plus lourd, ou aussi lourd avec
+/// plus de répétitions.
+bool _beats(double weightKg, int reps, BestSet? b) =>
     b == null ||
-    a.weightKg > b.weightKg ||
-    (a.weightKg == b.weightKg && a.reps > b.reps);
+    weightKg > b.weightKg ||
+    (weightKg == b.weightKg && reps > b.reps);
 
 class ExerciseProgress {
   const ExerciseProgress({
@@ -62,7 +64,7 @@ List<ExerciseProgress> strengthProgress({
     for (final set in workout.sets) {
       final key = set.exerciseKey;
       names[key] = set.exercise;
-      if (_beats(set, bestOfWorkout[key])) {
+      if (_beats(set.weightKg, set.reps, bestOfWorkout[key])) {
         bestOfWorkout[key] = (
           date: workout.date,
           weightKg: set.weightKg,
@@ -78,13 +80,7 @@ List<ExerciseProgress> strengthProgress({
     for (final MapEntry(:key, value: history) in byExercise.entries)
       ExerciseProgress(
         exercise: names[key]!,
-        best: history.reduce(
-          (a, b) =>
-              b.weightKg > a.weightKg ||
-                  (b.weightKg == a.weightKg && b.reps > a.reps)
-              ? b
-              : a,
-        ),
+        best: history.reduce((a, b) => _beats(b.weightKg, b.reps, a) ? b : a),
         last: history.last,
         history: List.unmodifiable(history),
         sessions: history.length,

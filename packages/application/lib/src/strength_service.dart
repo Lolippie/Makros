@@ -19,9 +19,16 @@ class StrengthService {
 
   /// Enregistre une séance. Si elle est rattachée à une séance prévue,
   /// celle-ci doit exister le même jour dans le planning de l'utilisateur.
+  /// Vérifié seulement quand le rattachement ou le jour change : une
+  /// ancienne séance reste modifiable après un changement de planning.
   Future<void> logWorkout(Workout workout) async {
     final sessionId = workout.plannedSessionId;
-    if (sessionId != null) {
+    final stored = await workouts.workout(workout.userId, workout.id);
+    final unchanged =
+        stored != null &&
+        stored.plannedSessionId == sessionId &&
+        stored.date == workout.date;
+    if (sessionId != null && !unchanged) {
       final plan = await weeks.weekOf(workout.userId, workout.date);
       final planned = plan?.days
           .where((d) => civilDay(d.date) == workout.date)

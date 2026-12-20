@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:makros_application/makros_application.dart';
 import 'package:makros_data/makros_data.dart';
@@ -305,4 +306,50 @@ void main() {
     );
     expect(await service.proposeDietBreak(user, today: today), isNull);
   });
+
+  Future<void> updateGoal(UserGoal Function(UserGoal) change) async {
+    final active = (await profiles.activeGoal(user, today))!;
+    await profiles.updateGoal(
+      change(active.value),
+      expectedVersion: active.version,
+    );
+  }
+
+  test('diet break dans la période : dépense non mesurée', () async {
+    await setUpUser();
+    for (var d = 1; d <= 28; d++) {
+      await eat(d, 2300);
+    }
+    await updateGoal(
+      (g) => g.copyWith(
+        dietBreakStartDate: SetField<DateTime?>(DateTime.utc(2026, 12, 1)),
+      ),
+    );
+    final r = await service.recalculate(user, today: today);
+    expect(r.measured, isNull);
+    expect(r.maintenanceCorrectionKcal, 0);
+  });
+
+  test('pendant un diet break : aucune transition proposée', () async {
+    await setUpUser();
+    await service.startDietBreak(user, today: today);
+    expect(
+      (await service.proposeTransition(user, today: today)).skipped,
+      TargetRecalculationSkip.dietBreak,
+    );
+  });
+
+  test(
+    'sèche qui finit avant la fin du diet break : rien de proposé',
+    () async {
+      await setUpUser();
+      await updateGoal((g) => g.close(endDate: DateTime.utc(2027, 1, 1)));
+      expect(await service.proposeDietBreak(user, today: today), isNull);
+      // Fin le dernier jour du diet break : proposé.
+      await db
+          .update(db.userGoals)
+          .write(UserGoalsCompanion(endDate: Value(DateTime.utc(2027, 1, 2))));
+      expect(await service.proposeDietBreak(user, today: today), isNotNull);
+    },
+  );
 }

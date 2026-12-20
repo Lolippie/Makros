@@ -108,4 +108,46 @@ void main() {
     expect(stall.exercise, 'Squat');
     expect(stall.duringCut, isTrue);
   });
+
+  test('ancienne séance modifiable après un changement de planning', () async {
+    final w = workout(DateTime.utc(2026, 12, 16), 100, planned: 'gym');
+    await service.logWorkout(w);
+    // Planning remplacé : la séance prévue « gym » disparaît.
+    await weeks.saveWeekPlan(
+      WeekPlan(
+        id: 'wp',
+        userId: user,
+        weekStart: DateTime.utc(2026, 12, 14),
+        createdAt: today,
+        updatedAt: today,
+      ),
+    );
+    await service.logWorkout(
+      Workout(
+        id: w.id,
+        userId: user,
+        date: w.date,
+        plannedSessionId: 'gym',
+        notes: 'Bonne séance',
+        sets: w.sets,
+        createdAt: today,
+        updatedAt: today,
+      ),
+    );
+    // Changer de jour revérifie le rattachement.
+    await expectLater(
+      service.logWorkout(
+        Workout(
+          id: w.id,
+          userId: user,
+          date: DateTime.utc(2026, 12, 17),
+          plannedSessionId: 'gym',
+          sets: const [],
+          createdAt: today,
+          updatedAt: today,
+        ),
+      ),
+      throwsArgumentError,
+    );
+  });
 }
