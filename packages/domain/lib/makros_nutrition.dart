@@ -21,6 +21,7 @@ export 'nutrition/nutrition_recommendation_service.dart';
 export 'nutrition/nutrition_target_distribution_service.dart';
 export 'nutrition/nutrition_transition_service.dart';
 export 'nutrition/planned_meals.dart';
+export 'nutrition/quantity_solver.dart';
 export 'nutrition/results/daily_nutrition_result.dart';
 export 'nutrition/results/macro_calculation_result.dart';
 export 'nutrition/results/nutrition_calculation_result.dart';

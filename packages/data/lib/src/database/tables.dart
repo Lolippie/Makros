@@ -339,3 +339,21 @@ class PlannedMealItems extends Table
   @override
   Set<Column> get primaryKey => {id};
 }
+
+/// Garde-manger : aliments disponibles, quantité facultative (jamais
+/// décomptée), valeurs nutritionnelles figées.
+@DataClassName('PantryItemRow')
+class PantryItems extends Table with SyncColumns, NutritionColumns {
+  TextColumn get userId => text()();
+  TextColumn get foodId => text()();
+  TextColumn get foodName => text()();
+  TextColumn get nutritionBasis => textEnum<NutritionBasis>()();
+  RealColumn get servingSize => real().nullable()();
+  TextColumn get unit => textEnum<QuantityUnit>()();
+  RealColumn get availableQuantity => real().nullable()();
+
+  /// Même aliment ajouté sur deux appareils : une seule ligne, départagée
+  /// par la synchronisation (dernière écriture gagnante).
+  @override
+  Set<Column> get primaryKey => {userId, foodId};
+}

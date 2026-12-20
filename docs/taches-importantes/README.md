@@ -15,7 +15,8 @@ Légende : **🔴 avant tout partage**, **🟠 avant la première release**, **�
 
 - [x] 🟠 **Appliquer `supabase/migrations/20261203000000_daily_target_snapshots.sql`** (fait le 3 décembre 2026, table et RLS vérifiées depuis l'extérieur) sur le projet Supabase (*SQL Editor → New query*, coller le fichier, *Run*), après la fusion de la PR des cibles figées. Sans elle, la synchronisation échoue sur la table `daily_target_snapshots`. Règle générale : **chaque nouveau fichier de `supabase/migrations/` doit être appliqué une fois**, dans l'ordre des noms.
 - [x] 🔴 **Appliquer `supabase/migrations/20261220000000_delete_my_account.sql`** (fait le 20 décembre 2026, vérifié depuis l'extérieur : la fonction existe et refuse `anon`).
-- [ ] 🟠 **Appliquer `supabase/migrations/20261221000000_planned_meals.sql`** après la fusion de la PR des repas prévus. Sans elle, la synchronisation échoue sur les tables `planned_meals` et `planned_meal_items`.
+- [x] 🟠 **Appliquer `supabase/migrations/20261221000000_planned_meals.sql`** (fait le 20 décembre 2026, table vérifiée depuis l'extérieur).
+- [ ] 🟠 **Appliquer `supabase/migrations/20261222000000_pantry_items.sql`** après la fusion de la PR du garde-manger. Sans elle, la synchronisation échoue sur la table `pantry_items`.
 
 ## Mise en production
 

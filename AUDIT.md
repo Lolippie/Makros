@@ -490,3 +490,18 @@ Décisions du 20 décembre 2026 : un repas prévu contient **une recette (portio
 | supabase | Migration `20261221000000_planned_meals.sql` (RLS, contrainte recette / portions), testée en CI ; **à appliquer sur le projet** |
 
 Tests : models 17, domain 406, data 88.
+
+## 14. Garde-manger et solveur de quantités (branche `feat/pantry-solver`)
+
+Décisions du 20 décembre 2026 : quantité **facultative**, jamais décomptée ; le solveur vise le **reste du jour** (cible figée − journal − autres repas prévus, ou une part de ce reste) ; priorité **protéines puis calories**, glucides et lipides s'ajustent ; arrondi à **5 g / 5 ml**, demi-portion pour les aliments en portions.
+
+| Couche | Contenu |
+|---|---|
+| models | `PantryItem` (copie figée de l'aliment, unité g / ml / portion, clé `(userId, foodId)`) |
+| domain | `solveQuantities` : moindres carrés bornés pondérés (descente par coordonnées), arrondi puis recherche locale, déterministe ; plafond de 400 g par aliment sans quantité connue ; statut `onTarget` (protéines et calories à ±10 %), `approximate` ou `nothingLeft` ; `toMealItems` pour remplir un repas prévu. `remainingForDay` : reste du jour, plans déjà mangés comptés une seule fois, macros jamais négatives, null pour un jour invalide (A2) |
+| data | Table `pantry_items` (schéma v5, migration testée sur une base v4), `PantryRepository` (un aliment par utilisateur, retiré puis rajouté = même ligne), synchronisation entre appareils, export RGPD |
+| supabase | Migration `20261222000000_pantry_items.sql` (RLS, quantité ≥ 0), testée en CI ; **à appliquer sur le projet** |
+
+Choix de conception : la clé `(userId, foodId)` évite deux lignes concurrentes quand le même aliment est ajouté sur deux appareils. Les fibres ne sont pas visées par le solveur.
+
+Tests : models 20, domain 420, data 94.

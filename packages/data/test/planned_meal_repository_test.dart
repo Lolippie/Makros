@@ -232,6 +232,7 @@ void main() {
           updatedAt: now,
         ),
       );
+      await v4.customStatement('DROP TABLE pantry_items'); // v5
       await v4.customStatement('DROP TABLE planned_meal_items');
       await v4.customStatement('DROP TABLE planned_meals');
       await v4.customStatement('PRAGMA user_version = 3');
