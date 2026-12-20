@@ -151,6 +151,8 @@ void main() {
       final file = File('${dir.path}/makros.sqlite');
       final v7 = MakrosDatabase(NativeDatabase(file));
       await ShoppingRepository(v7).lists(user); // ouvre la base
+      await v7.customStatement('DROP TABLE favorite_foods'); // v8
+      await v7.customStatement('DROP TABLE favorite_recipes');
       await v7.customStatement('DROP TABLE shopping_items');
       await v7.customStatement('DROP TABLE shopping_lists');
       await v7.customStatement('PRAGMA user_version = 6');

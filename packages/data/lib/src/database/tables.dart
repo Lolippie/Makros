@@ -418,3 +418,26 @@ class ShoppingItems extends Table with SyncColumns {
   @override
   Set<Column> get primaryKey => {id};
 }
+
+/// Aliments favoris (FOOD-04), copie figée de la fiche.
+@DataClassName('FavoriteFoodRow')
+class FavoriteFoods extends Table with SyncColumns, NutritionColumns {
+  TextColumn get userId => text()();
+  TextColumn get foodId => text()();
+  TextColumn get foodName => text()();
+  TextColumn get nutritionBasis => textEnum<NutritionBasis>()();
+  RealColumn get servingSize => real().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {userId, foodId};
+}
+
+/// Recettes favorites (MEAL-04).
+@DataClassName('FavoriteRecipeRow')
+class FavoriteRecipes extends Table with SyncColumns {
+  TextColumn get userId => text()();
+  TextColumn get recipeId => text()();
+
+  @override
+  Set<Column> get primaryKey => {userId, recipeId};
+}

@@ -18,7 +18,8 @@ Légende : **🔴 avant tout partage**, **🟠 avant la première release**, **�
 - [x] 🟠 **Appliquer `supabase/migrations/20261221000000_planned_meals.sql`** (fait le 20 décembre 2026, table vérifiée depuis l'extérieur).
 - [x] 🟠 **Appliquer `supabase/migrations/20261222000000_pantry_items.sql`** (fait le 20 décembre 2026, table vérifiée depuis l'extérieur).
 - [x] 🟠 **Appliquer `supabase/migrations/20261223000000_meal_preferences.sql`** (fait le 20 décembre 2026, table vérifiée depuis l'extérieur).
-- [ ] 🟠 **Appliquer `supabase/migrations/20261224000000_shopping_lists.sql`** après la fusion de la PR des courses. Sans elle, la synchronisation échoue sur les tables `shopping_lists` et `shopping_items`.
+- [x] 🟠 **Appliquer `supabase/migrations/20261224000000_shopping_lists.sql`** (fait le 20 décembre 2026, tables vérifiées depuis l'extérieur).
+- [ ] 🟠 **Appliquer `supabase/migrations/20261225000000_favorites.sql`** après la fusion de la PR des favoris. Sans elle, la synchronisation échoue sur les tables `favorite_foods` et `favorite_recipes`.
 
 ## Mise en production
 

@@ -36,6 +36,9 @@ export 'sport/week_plan.dart';
 export 'recipe/recipe.dart';
 export 'recipe/recipe_step.dart';
 
+//favorites
+export 'favorites/favorite.dart';
+
 //shopping
 export 'shopping/shopping_item.dart';
 export 'shopping/shopping_list.dart';

@@ -101,6 +101,8 @@ void main() {
       final file = File('${dir.path}/makros.sqlite');
       final v6 = MakrosDatabase(NativeDatabase(file));
       await PreferencesRepository(v6).load(user); // ouvre la base
+      await v6.customStatement('DROP TABLE favorite_foods'); // v8
+      await v6.customStatement('DROP TABLE favorite_recipes');
       await v6.customStatement('DROP TABLE shopping_items'); // v7
       await v6.customStatement('DROP TABLE shopping_lists');
       await v6.customStatement('DROP TABLE meal_preferences');

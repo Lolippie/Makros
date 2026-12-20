@@ -232,6 +232,8 @@ void main() {
           updatedAt: now,
         ),
       );
+      await v4.customStatement('DROP TABLE favorite_foods'); // v8
+      await v4.customStatement('DROP TABLE favorite_recipes');
       await v4.customStatement('DROP TABLE shopping_items'); // v7
       await v4.customStatement('DROP TABLE shopping_lists');
       await v4.customStatement('DROP TABLE meal_preferences'); // v6

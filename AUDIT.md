@@ -89,7 +89,7 @@ Remarque : « Fait » signifie que la logique métier existe. Aucune fonctionnal
 | LOG-04 | Comparer aux cibles | Fait | `daily_nutrition_service.dart`, `daily_nutrition_goal_evaluator.dart` |
 | LOG-05 | Bilan hebdomadaire | Fait | `weekly_nutrition_service.dart` |
 | LOG-06 | Validation manuelle | Fait (côté domaine ; la révocation en base reste à faire) | `daily_nutrition_validation.dart`, `daily_nutrition_service.dart` |
-| LOG-07 | Réutilisation des repas | Absent | — |
+| LOG-07 | Réutilisation des repas | Fait côté back (section 18) : récents, copie d'un repas | `quick_add.dart`, `QuickAddService` |
 | LOG-08 | Historique / calendrier | Absent (UI) | — |
 
 ### Catalogue, repas, recettes
@@ -99,7 +99,7 @@ Remarque : « Fait » signifie que la logique métier existe. Aucune fonctionnal
 | FOOD-01 | Rechercher un aliment | Absent | — |
 | FOOD-02 | Scan Open Food Facts | Absent | — |
 | FOOD-03 | Aliment personnalisé | Partiel (modèle) | `food.dart`, `macros.dart` |
-| FOOD-04 | Favoris | Absent | — |
+| FOOD-04 | Favoris | Fait côté back (section 18) | `favorite.dart`, `FavoriteRepository` |
 | FOOD-05 | Catégories | Partiel (enums) | `food_category.dart`, `nutritional_category.dart` |
 | FOOD-06 | Lieux d'achat | Partiel : `BuyingPlaceBrand` existe mais n'est pas exporté ; `Food.buyingPlaceBrandId` est une `String` | `other/buying_place_brand.dart` |
 | FOOD-07 | Provenance et qualité des données | Absent | — |
@@ -546,3 +546,17 @@ Back seul. Décisions du 20 décembre 2026 :
 Reste : écrans ; alternatives (SHOP-06).
 
 Tests : domain 450, data 118, application 5.
+
+## 18. Favoris et saisie rapide (branche `feat/favorites`)
+
+Back seul. Décisions du 20 décembre 2026 :
+
+- **Favoris (FOOD-04, MEAL-04)** : aliments et recettes. Un aliment favori garde une copie figée de sa fiche, utilisable sur un autre appareil même si elle vient du cache Open Food Facts (non synchronisé). Une recette favorite est une simple marque, dans sa propre table : une étoile ne crée jamais de conflit avec une modification de la recette.
+- **Récents (LOG-07)** : calculés à la volée depuis le journal des 30 derniers jours (fréquence, puis récence), avec la dernière quantité pour préremplir. Rien de stocké.
+- **Réutiliser un repas (LOG-07)** : copie vers une date et un type de repas, avec les aliments, quantités et valeurs figées d'origine.
+- **Recherche** : favoris en tête ; un favori absent de la base locale est proposé depuis sa copie.
+- Tables `favorite_foods` et `favorite_recipes` synchronisées (schéma v8, migration `20261225000000_favorites.sql`), export RGPD compris.
+
+Reste : écrans ; repas types épinglés (non retenus pour l'instant).
+
+Tests : domain 453, data 122, application 8.
