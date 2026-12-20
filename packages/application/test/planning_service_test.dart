@@ -50,6 +50,7 @@ void main() {
         targets: DailyTargetRepository(db),
         transitions: TransitionRepository(db),
         meals: MealRepository(db),
+        consents: ConsentRepository(db),
         newId: () => 'n${n++}',
       ),
       newId: () => 'n${n++}',
@@ -67,7 +68,10 @@ void main() {
       today: today,
     );
     // Recalcul lancé dans la foulée (ici sans profil : rien à calculer).
-    expect(result.targets.skipped, TargetRecalculationSkip.noProfile);
+    expect(
+      result.targets.skipped,
+      TargetRecalculationSkip.disclaimerNotAccepted,
+    );
     final copy = await weeks.weekOf(user, nextMonday);
     expect(copy, isNotNull);
     expect(copy!.days.single.date, DateTime.utc(2026, 12, 22));

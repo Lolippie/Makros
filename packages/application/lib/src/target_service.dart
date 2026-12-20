@@ -3,11 +3,16 @@ import 'package:makros_data/makros_data.dart';
 import 'package:makros_models/models.dart';
 import 'package:makros_nutrition/makros_nutrition.dart';
 
+import 'consent_service.dart';
+
 /// Raison pour laquelle aucune cible n'a été recalculée.
 /// [underage] : calculs réservés aux adultes (18 ans et plus).
 /// [dietBreak] : transition non proposée pendant un diet break (la sèche
 /// reprend à sa fin).
+/// [disclaimerNotAccepted] : avertissement médical (version actuelle) pas
+/// encore accepté.
 enum TargetRecalculationSkip {
+  disclaimerNotAccepted,
   noProfile,
   underage,
   noGoal,
@@ -134,6 +139,7 @@ class TargetService {
     required this.targets,
     required this.transitions,
     required this.meals,
+    required this.consents,
     required this.newId,
     this.clock = systemClock,
     this.planner = const NutritionPlanningService(),
@@ -147,6 +153,7 @@ class TargetService {
   final DailyTargetRepository targets;
   final TransitionRepository transitions;
   final MealRepository meals;
+  final ConsentRepository consents;
   final String Function() newId;
   final Clock clock;
   final NutritionPlanningService planner;
@@ -477,6 +484,13 @@ class TargetService {
     String userId,
     DateTime day,
   ) async {
+    final consent = await consents.consent(
+      userId,
+      ConsentKind.medicalDisclaimer,
+    );
+    if (consent == null || !consent.covers(medicalDisclaimerVersion)) {
+      return (TargetRecalculationSkip.disclaimerNotAccepted, null);
+    }
     final profile = await profiles.profile(userId);
     if (profile == null) return (TargetRecalculationSkip.noProfile, null);
     final b = profile.birthDate;

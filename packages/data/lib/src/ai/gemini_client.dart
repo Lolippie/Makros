@@ -30,6 +30,9 @@ class GeminiClient implements MealAiClient {
   String get label => 'Gemini · $model';
 
   @override
+  AiProvider get provider => AiProvider.gemini;
+
+  @override
   Future<String> complete({
     required String system,
     required String user,

@@ -7,7 +7,14 @@ import 'package:http/http.dart' as http;
 /// directement du téléphone vers le fournisseur : aucun serveur Makros.
 ///
 /// La clé n'est jamais journalisée ni incluse dans les messages d'erreur.
+/// Fournisseur d'IA : l'accord sur l'envoi des données est demandé pour
+/// chacun.
+enum AiProvider { gemini, openRouter }
+
 abstract interface class MealAiClient {
+  /// Fournisseur appelé.
+  AiProvider get provider;
+
   /// Nom du fournisseur et du modèle, pour l'affichage.
   String get label;
 

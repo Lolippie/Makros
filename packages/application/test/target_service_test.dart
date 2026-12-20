@@ -33,8 +33,17 @@ void main() {
       targets: targets,
       transitions: TransitionRepository(db),
       meals: MealRepository(db),
+      consents: ConsentRepository(db),
       newId: () => 't${n++}',
       clock: () => today,
+    );
+    await ConsentRepository(db).record(
+      Consent(
+        userId: user,
+        kind: ConsentKind.medicalDisclaimer,
+        textVersion: medicalDisclaimerVersion,
+        acceptedAt: today,
+      ),
     );
   });
   tearDown(() => db.close());
@@ -352,4 +361,11 @@ void main() {
       expect(await service.proposeDietBreak(user, today: today), isNotNull);
     },
   );
+
+  test('avertissement médical non accepté : aucune cible', () async {
+    expect(
+      (await service.recalculate('u2', today: today)).skipped,
+      TargetRecalculationSkip.disclaimerNotAccepted,
+    );
+  });
 }

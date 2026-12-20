@@ -3,6 +3,8 @@ import 'package:makros_data/makros_data.dart';
 import 'package:makros_models/models.dart';
 import 'package:makros_nutrition/makros_nutrition.dart';
 
+import 'consent_service.dart';
+
 /// Créneau demandé par l'utilisateur.
 class SlotRequest {
   SlotRequest(DateTime date, this.type) : date = civilDay(date);
@@ -102,6 +104,7 @@ class MealGenerationService {
     required this.recipes,
     required this.foods,
     this.openFoodFacts,
+    required this.aiConsents,
     required this.newId,
     this.clock = systemClock,
   });
@@ -114,6 +117,10 @@ class MealGenerationService {
   final RecipeRepository recipes;
   final FoodRepository foods;
   final OpenFoodFactsService? openFoodFacts;
+
+  /// Accords sur l'envoi des données, par fournisseur : exigés avant tout
+  /// appel ([AiConsentRequiredException]).
+  final AiConsentStore aiConsents;
   final String Function() newId;
   final Clock clock;
 
@@ -265,6 +272,10 @@ class MealGenerationService {
         notes: const [],
         pantry: stock,
       );
+    }
+    final consent = await aiConsents.consent(client.provider);
+    if (consent == null || consent.version < aiDataNoticeVersion) {
+      throw AiConsentRequiredException(client.provider);
     }
     final prefs = await preferences.load(userId);
     final prompt = buildMealPrompt(

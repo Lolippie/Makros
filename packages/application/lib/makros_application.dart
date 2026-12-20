@@ -2,6 +2,7 @@
 /// métier (domain). Aucune interface ici.
 library;
 
+export 'src/consent_service.dart';
 export 'src/dashboard_service.dart';
 export 'src/meal_generation_service.dart';
 export 'src/planning_service.dart';

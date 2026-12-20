@@ -27,6 +27,9 @@ class OpenRouterClient implements MealAiClient {
   @override
   String get label => 'OpenRouter · $model';
 
+  @override
+  AiProvider get provider => AiProvider.openRouter;
+
   Map<String, String> get _auth => {
     'Authorization': 'Bearer $_apiKey',
     'X-OpenRouter-Title': 'Makros',
