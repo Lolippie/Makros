@@ -38,6 +38,30 @@ Vérification : dans *Table Editor*, chaque table affiche « RLS enabled ».
   2. Dans Supabase, activer Google et coller le *Client ID* et le *Client secret* du client Web.
   3. Ajouter dans *Authentication → URL Configuration* l'URL du site Web (Cloudflare Pages) et le schéma de redirection Android `io.github.lolippie.makros://login-callback`.
 
+### E-mails
+
+*Authentication → Emails → SMTP Settings* : hôte `smtp-relay.brevo.com`, port `587`, expéditeur `no-reply@makros.me` (nom `Makros`), identifiant et clé SMTP pris dans Brevo (*SMTP & API → SMTP*). La clé ne va jamais dans le dépôt.
+
+Dans Cloudflare, les enregistrements DNS de Brevo doivent rester en **DNS only** : avec le proxy, le domaine n'est plus authentifié. `support@makros.me` est redirigée par Cloudflare Email Routing.
+
+Les modèles sont dans `supabase/templates/`. Ils ne sont pas déployés automatiquement : après une modification, recoller le fichier dans *Authentication → Emails*.
+
+| Modèle Supabase | Fichier | Objet |
+|---|---|---|
+| Confirm signup | `confirm_signup.html` | Confirme ton adresse e-mail |
+| Invite user | `invite.html` | Ton invitation à rejoindre Makros |
+| Magic link | `magic_link.html` | Ton lien de connexion à Makros |
+| Change email address | `email_change.html` | Confirme ta nouvelle adresse e-mail |
+| Reset password | `reset_password.html` | Réinitialise ton mot de passe Makros |
+| Reauthentication | `reauthentication.html` | Ton code de vérification Makros |
+| Password changed | `password_changed.html` | Ton mot de passe Makros a été modifié |
+| Email address changed | `email_changed.html` | Ton adresse e-mail Makros a été modifiée |
+| Sign-in method linked | `identity_linked.html` | Nouvelle méthode de connexion à ton compte Makros |
+| Sign-in method removed | `identity_unlinked.html` | Méthode de connexion retirée de ton compte Makros |
+
+- `email_change.html` demande la confirmation aux deux adresses : garder *Secure email change* activé.
+- Le lien en clair sous le bouton n'est volontairement pas cliquable, pour que Brevo ne le réécrive pas.
+
 ## 4. Configurer l'app
 
 L'app lit sa configuration au build. Aucune clé n'est écrite dans le code. En local, copier `apps/makros_app/config/supabase.example.json` en `config/supabase.json` (ignoré par Git), le remplir, puis lancer `flutter run --dart-define-from-file=config/supabase.json`. Équivalent explicite :

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Makros : propositions de charte</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&family=Young+Serif&display=swap">
+<style>
+:root{--lilas:#E8D9F7;--lavande:#BDA7E3;--sauge:#8FAF8A;--foret:#3F5C4A;--creme:#F4F0E8;--encre:#24382C;--blanc:#FFFDF9}
+*{box-sizing:border-box;margin:0}
+body{font-family:Figtree,"Segoe UI",sans-serif;color:var(--encre);background:#fff;line-height:1.5}
+.intro{max-width:1240px;margin:auto;padding:48px 24px 32px}
+.intro h1{font-size:32px;line-height:1.2;margin-bottom:8px}
+.intro p{max-width:65ch}
+.nuancier{display:flex;flex-wrap:wrap;margin-top:24px;border-radius:12px;overflow:hidden}
+.nuancier span{flex:1 1 110px;padding:44px 12px 10px;font-size:13px;font-weight:600}
+.dir{padding:56px 24px}
+.dir>div{max-width:1240px;margin:auto}
+.dir h2{font-size:30px;line-height:1.2}
+.dir .note{max-width:65ch;margin:8px 0 32px}
+.planche{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}
+figure{min-width:0}
+figcaption{font-size:14px;font-weight:600;margin-bottom:10px}
+.mail{width:440px;max-width:100%}
+.mail .boite{background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 2px 14px #24382c22}
+.mail .de{padding:12px 18px;font:13px/1.45 "Segoe UI",Arial,sans-serif;border-bottom:1px solid #e4e2dc;color:#333}
+.mail .corps{font-family:"Segoe UI",Arial,sans-serif;font-size:15px}
+.tel{width:300px;height:620px;border-radius:38px;border:8px solid #1b2820;overflow:hidden;display:flex;flex-direction:column;padding:26px 20px 18px}
+.btn{display:block;text-align:center;text-decoration:none;font-weight:600;padding:13px 18px;font-size:15px}
+.champ{font-size:14px;margin-bottom:12px}
+.champ b{display:block;font-weight:600;margin-bottom:4px}
+.champ i{display:block;font-style:normal;padding:11px 14px}
+.lien{font-size:14px;text-align:center;text-decoration:underline}
+.pousse{margin-top:auto}
+.nav{margin-top:auto;display:flex;justify-content:space-between;font-size:12px;font-weight:600;padding-top:12px}
+.lig{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+
+/* A : Potager */
+.a{background:var(--creme)} .a h2,.a .t{font-family:"Young Serif",Georgia,serif;font-weight:400}
+.a .corps{background:var(--creme);padding:28px 24px}
+.a .carte{background:var(--blanc);border-radius:14px;padding:28px 24px}
+.a .corps .t{font-family:Georgia,serif}
+.a .btn{background:var(--foret);color:var(--creme);border-radius:10px}
+.a .btn.g{background:transparent;color:var(--encre);border:1.5px solid var(--foret)}
+.a .tel{background:var(--creme)}
+.a .champ i{background:var(--blanc);border:1px solid #74866f;border-radius:10px;color:#55665b}
+.a .barre{height:10px;border-radius:5px;background:#e2dfd2;overflow:hidden;margin:6px 0 15px}
+.a .barre i{display:block;height:100%}
+.a .repas{border-top:1px solid #d6d2c4;padding:11px 0}
+
+/* B : Lavande */
+.b{background:var(--lilas)} .b h2,.b .t{font-family:"Bricolage Grotesque","Trebuchet MS",sans-serif;font-weight:800;letter-spacing:-.02em}
+.b .tete{background:var(--lavande);padding:30px 26px}
+.b .corps .t{font-family:"Trebuchet MS",Arial,sans-serif}
+.b .btn{background:var(--encre);color:var(--lilas);border-radius:99px}
+.b .btn.g{background:#fff;color:var(--encre)}
+.b .tel{background:var(--blanc)}
+.b .champ i{background:var(--lilas);border:1px solid #8a76ae;border-radius:16px;color:#4d4560}
+.b .bocaux{display:flex;gap:8px;height:250px;margin:16px 0}
+.b .bocal{flex:1;border-radius:20px;position:relative;overflow:hidden;background:var(--creme)}
+.b .bocal i{position:absolute;inset:auto 0 0 0}
+.b .bocal p{position:absolute;left:10px;right:6px;bottom:12px;font-size:13px;line-height:1.3;font-weight:600}
+.b .bocal p b{display:block;font-size:22px}
+.b .repas{background:var(--creme);border-radius:16px;padding:11px 14px;margin-bottom:8px}
+
+/* C : Sous-bois */
+.c{background:var(--foret);color:var(--creme)} .c h2,.c .t{font-family:Outfit,"Segoe UI",sans-serif;font-weight:300}
+.c .corps{background:var(--foret);color:var(--creme);padding:36px 28px}
+.c .corps .t{font-family:"Segoe UI Light","Segoe UI",Arial,sans-serif}
+.c .btn{background:var(--lavande);color:var(--encre);border-radius:14px}
+.c .btn.g{background:var(--creme)}
+.c .tel{background:var(--encre);font-family:Outfit,"Segoe UI",sans-serif}
+.c .champ i{background:var(--foret);border:1px solid var(--sauge);border-radius:14px;color:#dfe6da}
+.c .repas{border-radius:14px;background:var(--foret);padding:11px 14px;margin-bottom:8px}
+@media(max-width:520px){.dir{padding:40px 16px}.tel{width:100%;max-width:300px}}
+</style>
+</head>
+<body>
+<header class="intro">
+<h1>Makros : trois directions pour la même palette</h1>
+<p>Chaque direction montre l'e-mail de confirmation, l'écran de connexion et l'accueil de l'app. Les chiffres et les repas sont des exemples.</p>
+<div class="nuancier">
+<span style="background:#E8D9F7">Lilas #E8D9F7</span><span style="background:#BDA7E3">Lavande #BDA7E3</span><span style="background:#8FAF8A">Sauge #8FAF8A</span><span style="background:#3F5C4A;color:#F4F0E8">Forêt #3F5C4A</span><span style="background:#F4F0E8">Crème #F4F0E8</span><span style="background:#24382C;color:#F4F0E8">Encre #24382C (ajoutée pour les textes)</span>
+</div>
+</header>
+
+<section class="dir a"><div>
+<h2>A. Potager</h2>
+<p class="note">Fond crème, actions en vert forêt, lavande par petites touches. Titres à empattements, esprit carnet de cuisine : calme et très lisible.</p>
+<div class="planche">
+<figure class="mail"><figcaption>E-mail de confirmation</figcaption><div class="boite">
+<div class="de"><b>Makros</b> &lt;no-reply@makros.me&gt;<br>Confirme ton adresse e-mail</div>
+<div class="corps"><p class="t" style="font-size:24px;margin-bottom:18px">Makros</p>
+<div class="carte"><p class="t" style="font-size:25px;line-height:1.25;margin-bottom:12px">Confirme ton adresse e-mail</p>
+<p style="margin-bottom:22px">Bienvenue ! Il ne reste qu'une étape pour activer ton compte Makros.</p>
+<a class="btn">Confirmer mon adresse</a></div>
+<p style="font-size:13px;margin-top:18px">Tu n'as pas créé de compte ? Ignore simplement cet e-mail.</p></div></div></figure>
+<figure><figcaption>Connexion</figcaption><div class="tel">
+<p class="t" style="font-size:34px;margin-top:36px">Makros</p><p style="margin:4px 0 28px">Tes repas, tes objectifs, à ton rythme.</p>
+<a class="btn g">Continuer avec Google</a><p style="text-align:center;font-size:14px;margin:14px 0 8px">ou par e-mail</p>
+<div class="champ"><b>E-mail</b><i>prenom@exemple.fr</i></div><div class="champ"><b>Mot de passe</b><i>••••••••••</i></div>
+<a class="btn">Se connecter</a><p class="lien" style="margin-top:14px">Mot de passe oublié ?</p><p class="lien pousse">Créer un compte</p></div></figure>
+<figure><figcaption>Accueil</figcaption><div class="tel">
+<p style="font-size:14px">Mercredi 30 décembre</p><p class="t" style="font-size:46px;line-height:1.1;margin-top:8px">772 kcal</p><p style="margin-bottom:20px;font-size:14px">restantes sur 2 110</p>
+<div class="lig"><b>Protéines</b><span>92 / 130 g</span></div><div class="barre"><i style="width:71%;background:var(--foret)"></i></div>
+<div class="lig"><b>Glucides</b><span>148 / 240 g</span></div><div class="barre"><i style="width:62%;background:var(--sauge)"></i></div>
+<div class="lig"><b>Lipides</b><span>42 / 70 g</span></div><div class="barre"><i style="width:60%;background:var(--lavande)"></i></div>
+<div class="repas lig"><span>Porridge, banane</span><b>412</b></div><div class="repas lig"><span>Poulet, riz, brocoli</span><b>684</b></div><div class="repas lig"><span>Skyr, noix</span><b>242</b></div>
+<a class="btn pousse">Ajouter un repas</a><div class="nav" style="margin-top:0"><span style="text-decoration:underline">Jour</span><span>Recettes</span><span>Stock</span><span>Suivi</span></div></div></figure>
+</div></div></section>
+
+<section class="dir b"><div>
+<h2>B. Lavande</h2>
+<p class="note">La lavande prend la tête, avec des formes rondes et des titres épais. Les macros deviennent des bocaux qui se remplissent : la plus joueuse et la plus reconnaissable.</p>
+<div class="planche">
+<figure class="mail"><figcaption>E-mail de confirmation</figcaption><div class="boite">
+<div class="de"><b>Makros</b> &lt;no-reply@makros.me&gt;<br>Confirme ton adresse e-mail</div>
+<div class="corps"><div class="tete"><p class="t" style="font-size:18px;margin-bottom:34px">Makros</p><p class="t" style="font-size:32px;line-height:1.1">Plus qu'un clic et c'est parti</p></div>
+<div style="padding:26px"><p style="margin-bottom:22px">Confirme ton adresse e-mail pour activer ton compte Makros.</p>
+<a class="btn">Confirmer mon adresse</a>
+<p style="font-size:13px;margin-top:22px">Tu n'as pas créé de compte ? Ignore simplement cet e-mail.</p></div></div></div></figure>
+<figure><figcaption>Connexion</figcaption><div class="tel" style="background:var(--lavande);padding:0">
+<p class="t" style="font-size:42px;line-height:1;padding:56px 22px 26px">Salut,<br>on mange quoi ?</p>
+<div style="background:var(--blanc);border-radius:28px 28px 0 0;padding:22px 20px 18px;flex:1;display:flex;flex-direction:column">
+<a class="btn g" style="background:var(--creme);margin-bottom:16px">Continuer avec Google</a>
+<div class="champ"><b>E-mail</b><i>prenom@exemple.fr</i></div><div class="champ"><b>Mot de passe</b><i>••••••••••</i></div>
+<a class="btn">Se connecter</a><p class="lien pousse">Mot de passe oublié ?</p><p class="lien" style="margin-top:6px">Créer un compte</p></div></div></figure>
+<figure><figcaption>Accueil</figcaption><div class="tel">
+<p class="t" style="font-size:28px;line-height:1.1">Encore 772 kcal aujourd'hui</p>
+<div class="bocaux"><div class="bocal"><i style="height:71%;background:var(--lavande)"></i><p><b>92 g</b>sur 130<br>Protéines</p></div><div class="bocal"><i style="height:62%;background:var(--sauge)"></i><p><b>148 g</b>sur 240<br>Glucides</p></div><div class="bocal"><i style="height:60%;background:var(--lilas)"></i><p><b>42 g</b>sur 70<br>Lipides</p></div></div>
+<div class="repas lig"><span>Porridge, banane</span><b>412</b></div><div class="repas lig"><span>Poulet, riz, brocoli</span><b>684</b></div>
+<a class="btn pousse">Ajouter un repas</a><div class="nav" style="margin-top:0"><span style="text-decoration:underline">Jour</span><span>Recettes</span><span>Stock</span><span>Suivi</span></div></div></figure>
+</div></div></section>
+
+<section class="dir c"><div>
+<h2>C. Sous-bois</h2>
+<p class="note">Fond vert profond, textes crème et boutons lavande. Traits fins et anneau de progression : la plus sobre le soir, mais aussi la plus sombre.</p>
+<div class="planche">
+<figure class="mail"><figcaption>E-mail de confirmation</figcaption><div class="boite">
+<div class="de"><b>Makros</b> &lt;no-reply@makros.me&gt;<br>Confirme ton adresse e-mail</div>
+<div class="corps"><p style="font-weight:600;margin-bottom:40px">Makros</p><p class="t" style="font-size:32px;line-height:1.2;margin-bottom:14px">Confirme ton adresse e-mail</p>
+<p style="margin-bottom:26px">Ton compte Makros est presque prêt. Il ne reste qu'à valider ton adresse.</p>
+<a class="btn">Confirmer mon adresse</a>
+<p style="font-size:13px;margin-top:36px">Tu n'as pas créé de compte ? Ignore simplement cet e-mail.</p></div></div></figure>
+<figure><figcaption>Connexion</figcaption><div class="tel">
+<p class="t" style="font-size:40px;line-height:1.15;margin:44px 0 28px">Bon retour<br>sur Makros</p>
+<div class="champ"><b>E-mail</b><i>prenom@exemple.fr</i></div><div class="champ"><b>Mot de passe</b><i>••••••••••</i></div>
+<a class="btn" style="margin-top:6px">Se connecter</a><p class="lien" style="margin:14px 0">Mot de passe oublié ?</p>
+<a class="btn g">Continuer avec Google</a><p class="lien pousse">Créer un compte</p></div></figure>
+<figure><figcaption>Accueil</figcaption><div class="tel">
+<svg viewBox="0 0 240 240" width="216" style="margin:0 auto 14px" role="img" aria-label="772 kcal restantes, 63 % de l'objectif atteint"><circle cx="120" cy="120" r="104" fill="none" stroke="#3F5C4A" stroke-width="12"/><circle cx="120" cy="120" r="104" fill="none" stroke="#BDA7E3" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="63 100" transform="rotate(-90 120 120)"/><text x="120" y="130" text-anchor="middle" fill="#F4F0E8" font-size="58" font-weight="300">772</text><text x="120" y="157" text-anchor="middle" fill="#F4F0E8" font-size="16">kcal restantes</text></svg>
+<div class="lig" style="text-align:center;margin-bottom:18px"><span><b style="font-size:19px">92 g</b><br>Protéines</span><span><b style="font-size:19px">148 g</b><br>Glucides</span><span><b style="font-size:19px">42 g</b><br>Lipides</span></div>
+<div class="repas lig"><span>Porridge, banane</span><b>412</b></div><div class="repas lig"><span>Poulet, riz, brocoli</span><b>684</b></div>
+<a class="btn pousse">Ajouter un repas</a><div class="nav" style="margin-top:0"><span style="text-decoration:underline">Jour</span><span>Recettes</span><span>Stock</span><span>Suivi</span></div></div></figure>
+</div></div></section>
+</body>
+</html>
