@@ -11,11 +11,13 @@ class StrengthService {
     required this.workouts,
     required this.weeks,
     required this.profiles,
+    required this.settings,
   });
 
   final WorkoutRepository workouts;
   final WeekPlanRepository weeks;
   final ProfileRepository profiles;
+  final ExerciseSettingsRepository settings;
 
   /// Enregistre une séance. Si elle est rattachée à une séance prévue,
   /// celle-ci doit exister le même jour dans le planning de l'utilisateur.
@@ -42,6 +44,100 @@ class StrengthService {
     }
     await workouts.saveWorkout(workout);
   }
+
+  /// Ajoute (ou corrige, même [WorkoutSet.id]) une série de la séance
+  /// [WorkoutSet.workoutId], créée au besoin au jour [date], et démarre le
+  /// repos réglé pour l'exercice. Chaque série est enregistrée aussitôt :
+  /// rien n'est perdu si l'app se ferme.
+  Future<({Workout workout, RestTimer rest})> logSet(
+    String userId,
+    WorkoutSet set, {
+    required DateTime date,
+    required DateTime now,
+    String? plannedSessionId,
+    String? name,
+  }) async {
+    final stored = await workouts.workout(userId, set.workoutId);
+    final sets = [...?stored?.sets];
+    final index = sets.indexWhere((s) => s.id == set.id);
+    index < 0 ? sets.add(set) : sets[index] = set;
+    final workout = Workout(
+      id: set.workoutId,
+      userId: userId,
+      date: stored?.date ?? date,
+      plannedSessionId: stored?.plannedSessionId ?? plannedSessionId,
+      name: stored?.name ?? name,
+      notes: stored?.notes,
+      sets: sets,
+      createdAt: stored?.createdAt ?? now,
+      updatedAt: now,
+    );
+    await logWorkout(workout);
+    final chosen = await settings.effective(userId, set.exercise);
+    final seconds = chosen.restSeconds ?? ExerciseSettings.defaultRestSeconds;
+    return (
+      workout: workout,
+      rest: RestTimer.start(Duration(seconds: seconds), now: now),
+    );
+  }
+
+  /// Retire une série ; une séance sans série est supprimée.
+  Future<void> removeSet(String userId, String workoutId, String setId) async {
+    final stored = await workouts.workout(userId, workoutId);
+    if (stored == null) return;
+    final sets = [
+      for (final s in stored.sets)
+        if (s.id != setId) s,
+    ];
+    if (sets.isEmpty) return deleteWorkout(workoutId);
+    await workouts.saveWorkout(
+      Workout(
+        id: stored.id,
+        userId: userId,
+        date: stored.date,
+        plannedSessionId: stored.plannedSessionId,
+        name: stored.name,
+        notes: stored.notes,
+        sets: sets,
+        createdAt: stored.createdAt,
+        updatedAt: stored.updatedAt,
+      ),
+    );
+  }
+
+  /// Repères de [exercise] : dernière séance, série par série, et plus lourd
+  /// de la période réglée (30 jours par défaut). Null sans historique.
+  Future<ExerciseOverview?> overview(
+    String userId,
+    String exercise, {
+    required DateTime today,
+    String? currentWorkoutId,
+  }) async {
+    final chosen = await settings.effective(userId, exercise);
+    return exerciseOverview(
+      workouts: await workouts.workouts(userId, to: today),
+      exercise: exercise,
+      today: today,
+      periodDays:
+          chosen.bestPeriodDays ?? ExerciseSettings.defaultBestPeriodDays,
+      currentWorkoutId: currentWorkoutId,
+    );
+  }
+
+  /// Courbe de progrès de [exercise] : [metric], sinon celle des réglages.
+  Future<StrengthCurve> curve(
+    String userId,
+    String exercise, {
+    required DateTime today,
+    DateTime? from,
+    StrengthMetric? metric,
+  }) async => strengthCurve(
+    workouts: await workouts.workouts(userId, from: from, to: today),
+    exercise: exercise,
+    today: today,
+    from: from,
+    metric: metric ?? (await settings.effective(userId, exercise)).metric,
+  );
 
   Future<void> deleteWorkout(String workoutId) =>
       workouts.deleteWorkout(workoutId);

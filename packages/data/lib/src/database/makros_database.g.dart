@@ -22160,6 +22160,648 @@ class UserConsentsCompanion extends UpdateCompanion<UserConsentRow> {
   }
 }
 
+class $ExerciseSettingsTableTable extends ExerciseSettingsTable
+    with TableInfo<$ExerciseSettingsTableTable, ExerciseSettingsRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ExerciseSettingsTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _exerciseKeyMeta = const VerificationMeta(
+    'exerciseKey',
+  );
+  @override
+  late final GeneratedColumn<String> exerciseKey = GeneratedColumn<String>(
+    'exercise_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _exerciseMeta = const VerificationMeta(
+    'exercise',
+  );
+  @override
+  late final GeneratedColumn<String> exercise = GeneratedColumn<String>(
+    'exercise',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _restSecondsMeta = const VerificationMeta(
+    'restSeconds',
+  );
+  @override
+  late final GeneratedColumn<int> restSeconds = GeneratedColumn<int>(
+    'rest_seconds',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _bestPeriodDaysMeta = const VerificationMeta(
+    'bestPeriodDays',
+  );
+  @override
+  late final GeneratedColumn<int> bestPeriodDays = GeneratedColumn<int>(
+    'best_period_days',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<StrengthMetric?, String> metric =
+      GeneratedColumn<String>(
+        'metric',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<StrengthMetric?>(
+        $ExerciseSettingsTableTable.$convertermetricn,
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    createdAt,
+    updatedAt,
+    deletedAt,
+    version,
+    userId,
+    exerciseKey,
+    exercise,
+    restSeconds,
+    bestPeriodDays,
+    metric,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'exercise_settings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ExerciseSettingsRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('exercise_key')) {
+      context.handle(
+        _exerciseKeyMeta,
+        exerciseKey.isAcceptableOrUnknown(
+          data['exercise_key']!,
+          _exerciseKeyMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_exerciseKeyMeta);
+    }
+    if (data.containsKey('exercise')) {
+      context.handle(
+        _exerciseMeta,
+        exercise.isAcceptableOrUnknown(data['exercise']!, _exerciseMeta),
+      );
+    }
+    if (data.containsKey('rest_seconds')) {
+      context.handle(
+        _restSecondsMeta,
+        restSeconds.isAcceptableOrUnknown(
+          data['rest_seconds']!,
+          _restSecondsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('best_period_days')) {
+      context.handle(
+        _bestPeriodDaysMeta,
+        bestPeriodDays.isAcceptableOrUnknown(
+          data['best_period_days']!,
+          _bestPeriodDaysMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {userId, exerciseKey};
+  @override
+  ExerciseSettingsRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ExerciseSettingsRow(
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+      exerciseKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}exercise_key'],
+      )!,
+      exercise: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}exercise'],
+      ),
+      restSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rest_seconds'],
+      ),
+      bestPeriodDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}best_period_days'],
+      ),
+      metric: $ExerciseSettingsTableTable.$convertermetricn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}metric'],
+        ),
+      ),
+    );
+  }
+
+  @override
+  $ExerciseSettingsTableTable createAlias(String alias) {
+    return $ExerciseSettingsTableTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<StrengthMetric, String, String> $convertermetric =
+      const EnumNameConverter<StrengthMetric>(StrengthMetric.values);
+  static JsonTypeConverter2<StrengthMetric?, String?, String?>
+  $convertermetricn = JsonTypeConverter2.asNullable($convertermetric);
+}
+
+class ExerciseSettingsRow extends DataClass
+    implements Insertable<ExerciseSettingsRow> {
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final int version;
+  final String userId;
+  final String exerciseKey;
+  final String? exercise;
+  final int? restSeconds;
+  final int? bestPeriodDays;
+  final StrengthMetric? metric;
+  const ExerciseSettingsRow({
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.version,
+    required this.userId,
+    required this.exerciseKey,
+    this.exercise,
+    this.restSeconds,
+    this.bestPeriodDays,
+    this.metric,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['version'] = Variable<int>(version);
+    map['user_id'] = Variable<String>(userId);
+    map['exercise_key'] = Variable<String>(exerciseKey);
+    if (!nullToAbsent || exercise != null) {
+      map['exercise'] = Variable<String>(exercise);
+    }
+    if (!nullToAbsent || restSeconds != null) {
+      map['rest_seconds'] = Variable<int>(restSeconds);
+    }
+    if (!nullToAbsent || bestPeriodDays != null) {
+      map['best_period_days'] = Variable<int>(bestPeriodDays);
+    }
+    if (!nullToAbsent || metric != null) {
+      map['metric'] = Variable<String>(
+        $ExerciseSettingsTableTable.$convertermetricn.toSql(metric),
+      );
+    }
+    return map;
+  }
+
+  ExerciseSettingsTableCompanion toCompanion(bool nullToAbsent) {
+    return ExerciseSettingsTableCompanion(
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      version: Value(version),
+      userId: Value(userId),
+      exerciseKey: Value(exerciseKey),
+      exercise: exercise == null && nullToAbsent
+          ? const Value.absent()
+          : Value(exercise),
+      restSeconds: restSeconds == null && nullToAbsent
+          ? const Value.absent()
+          : Value(restSeconds),
+      bestPeriodDays: bestPeriodDays == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bestPeriodDays),
+      metric: metric == null && nullToAbsent
+          ? const Value.absent()
+          : Value(metric),
+    );
+  }
+
+  factory ExerciseSettingsRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ExerciseSettingsRow(
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      version: serializer.fromJson<int>(json['version']),
+      userId: serializer.fromJson<String>(json['userId']),
+      exerciseKey: serializer.fromJson<String>(json['exerciseKey']),
+      exercise: serializer.fromJson<String?>(json['exercise']),
+      restSeconds: serializer.fromJson<int?>(json['restSeconds']),
+      bestPeriodDays: serializer.fromJson<int?>(json['bestPeriodDays']),
+      metric: $ExerciseSettingsTableTable.$convertermetricn.fromJson(
+        serializer.fromJson<String?>(json['metric']),
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'version': serializer.toJson<int>(version),
+      'userId': serializer.toJson<String>(userId),
+      'exerciseKey': serializer.toJson<String>(exerciseKey),
+      'exercise': serializer.toJson<String?>(exercise),
+      'restSeconds': serializer.toJson<int?>(restSeconds),
+      'bestPeriodDays': serializer.toJson<int?>(bestPeriodDays),
+      'metric': serializer.toJson<String?>(
+        $ExerciseSettingsTableTable.$convertermetricn.toJson(metric),
+      ),
+    };
+  }
+
+  ExerciseSettingsRow copyWith({
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    int? version,
+    String? userId,
+    String? exerciseKey,
+    Value<String?> exercise = const Value.absent(),
+    Value<int?> restSeconds = const Value.absent(),
+    Value<int?> bestPeriodDays = const Value.absent(),
+    Value<StrengthMetric?> metric = const Value.absent(),
+  }) => ExerciseSettingsRow(
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    version: version ?? this.version,
+    userId: userId ?? this.userId,
+    exerciseKey: exerciseKey ?? this.exerciseKey,
+    exercise: exercise.present ? exercise.value : this.exercise,
+    restSeconds: restSeconds.present ? restSeconds.value : this.restSeconds,
+    bestPeriodDays: bestPeriodDays.present
+        ? bestPeriodDays.value
+        : this.bestPeriodDays,
+    metric: metric.present ? metric.value : this.metric,
+  );
+  ExerciseSettingsRow copyWithCompanion(ExerciseSettingsTableCompanion data) {
+    return ExerciseSettingsRow(
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      version: data.version.present ? data.version.value : this.version,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      exerciseKey: data.exerciseKey.present
+          ? data.exerciseKey.value
+          : this.exerciseKey,
+      exercise: data.exercise.present ? data.exercise.value : this.exercise,
+      restSeconds: data.restSeconds.present
+          ? data.restSeconds.value
+          : this.restSeconds,
+      bestPeriodDays: data.bestPeriodDays.present
+          ? data.bestPeriodDays.value
+          : this.bestPeriodDays,
+      metric: data.metric.present ? data.metric.value : this.metric,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExerciseSettingsRow(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('userId: $userId, ')
+          ..write('exerciseKey: $exerciseKey, ')
+          ..write('exercise: $exercise, ')
+          ..write('restSeconds: $restSeconds, ')
+          ..write('bestPeriodDays: $bestPeriodDays, ')
+          ..write('metric: $metric')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    createdAt,
+    updatedAt,
+    deletedAt,
+    version,
+    userId,
+    exerciseKey,
+    exercise,
+    restSeconds,
+    bestPeriodDays,
+    metric,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ExerciseSettingsRow &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.version == this.version &&
+          other.userId == this.userId &&
+          other.exerciseKey == this.exerciseKey &&
+          other.exercise == this.exercise &&
+          other.restSeconds == this.restSeconds &&
+          other.bestPeriodDays == this.bestPeriodDays &&
+          other.metric == this.metric);
+}
+
+class ExerciseSettingsTableCompanion
+    extends UpdateCompanion<ExerciseSettingsRow> {
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> version;
+  final Value<String> userId;
+  final Value<String> exerciseKey;
+  final Value<String?> exercise;
+  final Value<int?> restSeconds;
+  final Value<int?> bestPeriodDays;
+  final Value<StrengthMetric?> metric;
+  final Value<int> rowid;
+  const ExerciseSettingsTableCompanion({
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.exerciseKey = const Value.absent(),
+    this.exercise = const Value.absent(),
+    this.restSeconds = const Value.absent(),
+    this.bestPeriodDays = const Value.absent(),
+    this.metric = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ExerciseSettingsTableCompanion.insert({
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    required String userId,
+    required String exerciseKey,
+    this.exercise = const Value.absent(),
+    this.restSeconds = const Value.absent(),
+    this.bestPeriodDays = const Value.absent(),
+    this.metric = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       userId = Value(userId),
+       exerciseKey = Value(exerciseKey);
+  static Insertable<ExerciseSettingsRow> custom({
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? version,
+    Expression<String>? userId,
+    Expression<String>? exerciseKey,
+    Expression<String>? exercise,
+    Expression<int>? restSeconds,
+    Expression<int>? bestPeriodDays,
+    Expression<String>? metric,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (version != null) 'version': version,
+      if (userId != null) 'user_id': userId,
+      if (exerciseKey != null) 'exercise_key': exerciseKey,
+      if (exercise != null) 'exercise': exercise,
+      if (restSeconds != null) 'rest_seconds': restSeconds,
+      if (bestPeriodDays != null) 'best_period_days': bestPeriodDays,
+      if (metric != null) 'metric': metric,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ExerciseSettingsTableCompanion copyWith({
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? version,
+    Value<String>? userId,
+    Value<String>? exerciseKey,
+    Value<String?>? exercise,
+    Value<int?>? restSeconds,
+    Value<int?>? bestPeriodDays,
+    Value<StrengthMetric?>? metric,
+    Value<int>? rowid,
+  }) {
+    return ExerciseSettingsTableCompanion(
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      version: version ?? this.version,
+      userId: userId ?? this.userId,
+      exerciseKey: exerciseKey ?? this.exerciseKey,
+      exercise: exercise ?? this.exercise,
+      restSeconds: restSeconds ?? this.restSeconds,
+      bestPeriodDays: bestPeriodDays ?? this.bestPeriodDays,
+      metric: metric ?? this.metric,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (exerciseKey.present) {
+      map['exercise_key'] = Variable<String>(exerciseKey.value);
+    }
+    if (exercise.present) {
+      map['exercise'] = Variable<String>(exercise.value);
+    }
+    if (restSeconds.present) {
+      map['rest_seconds'] = Variable<int>(restSeconds.value);
+    }
+    if (bestPeriodDays.present) {
+      map['best_period_days'] = Variable<int>(bestPeriodDays.value);
+    }
+    if (metric.present) {
+      map['metric'] = Variable<String>(
+        $ExerciseSettingsTableTable.$convertermetricn.toSql(metric.value),
+      );
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExerciseSettingsTableCompanion(')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('userId: $userId, ')
+          ..write('exerciseKey: $exerciseKey, ')
+          ..write('exercise: $exercise, ')
+          ..write('restSeconds: $restSeconds, ')
+          ..write('bestPeriodDays: $bestPeriodDays, ')
+          ..write('metric: $metric, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $SyncCursorsTable extends SyncCursors
     with TableInfo<$SyncCursorsTable, SyncCursorRow> {
   @override
@@ -22490,6 +23132,8 @@ abstract class _$MakrosDatabase extends GeneratedDatabase {
   late final $WorkoutsTable workouts = $WorkoutsTable(this);
   late final $WorkoutSetsTable workoutSets = $WorkoutSetsTable(this);
   late final $UserConsentsTable userConsents = $UserConsentsTable(this);
+  late final $ExerciseSettingsTableTable exerciseSettingsTable =
+      $ExerciseSettingsTableTable(this);
   late final $SyncCursorsTable syncCursors = $SyncCursorsTable(this);
   late final Index weightByUserDate = Index(
     'weight_by_user_date',
@@ -22549,6 +23193,7 @@ abstract class _$MakrosDatabase extends GeneratedDatabase {
     workouts,
     workoutSets,
     userConsents,
+    exerciseSettingsTable,
     syncCursors,
     weightByUserDate,
     bodyFatByUserDate,
@@ -35164,6 +35809,338 @@ typedef $$UserConsentsTableProcessedTableManager =
       UserConsentRow,
       PrefetchHooks Function()
     >;
+typedef $$ExerciseSettingsTableTableCreateCompanionBuilder =
+    ExerciseSettingsTableCompanion Function({
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> version,
+      required String userId,
+      required String exerciseKey,
+      Value<String?> exercise,
+      Value<int?> restSeconds,
+      Value<int?> bestPeriodDays,
+      Value<StrengthMetric?> metric,
+      Value<int> rowid,
+    });
+typedef $$ExerciseSettingsTableTableUpdateCompanionBuilder =
+    ExerciseSettingsTableCompanion Function({
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<String> userId,
+      Value<String> exerciseKey,
+      Value<String?> exercise,
+      Value<int?> restSeconds,
+      Value<int?> bestPeriodDays,
+      Value<StrengthMetric?> metric,
+      Value<int> rowid,
+    });
+
+class $$ExerciseSettingsTableTableFilterComposer
+    extends Composer<_$MakrosDatabase, $ExerciseSettingsTableTable> {
+  $$ExerciseSettingsTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get exerciseKey => $composableBuilder(
+    column: $table.exerciseKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get exercise => $composableBuilder(
+    column: $table.exercise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get restSeconds => $composableBuilder(
+    column: $table.restSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get bestPeriodDays => $composableBuilder(
+    column: $table.bestPeriodDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<StrengthMetric?, StrengthMetric, String>
+  get metric => $composableBuilder(
+    column: $table.metric,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+}
+
+class $$ExerciseSettingsTableTableOrderingComposer
+    extends Composer<_$MakrosDatabase, $ExerciseSettingsTableTable> {
+  $$ExerciseSettingsTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get exerciseKey => $composableBuilder(
+    column: $table.exerciseKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get exercise => $composableBuilder(
+    column: $table.exercise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get restSeconds => $composableBuilder(
+    column: $table.restSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get bestPeriodDays => $composableBuilder(
+    column: $table.bestPeriodDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get metric => $composableBuilder(
+    column: $table.metric,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ExerciseSettingsTableTableAnnotationComposer
+    extends Composer<_$MakrosDatabase, $ExerciseSettingsTableTable> {
+  $$ExerciseSettingsTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get exerciseKey => $composableBuilder(
+    column: $table.exerciseKey,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get exercise =>
+      $composableBuilder(column: $table.exercise, builder: (column) => column);
+
+  GeneratedColumn<int> get restSeconds => $composableBuilder(
+    column: $table.restSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get bestPeriodDays => $composableBuilder(
+    column: $table.bestPeriodDays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<StrengthMetric?, String> get metric =>
+      $composableBuilder(column: $table.metric, builder: (column) => column);
+}
+
+class $$ExerciseSettingsTableTableTableManager
+    extends
+        RootTableManager<
+          _$MakrosDatabase,
+          $ExerciseSettingsTableTable,
+          ExerciseSettingsRow,
+          $$ExerciseSettingsTableTableFilterComposer,
+          $$ExerciseSettingsTableTableOrderingComposer,
+          $$ExerciseSettingsTableTableAnnotationComposer,
+          $$ExerciseSettingsTableTableCreateCompanionBuilder,
+          $$ExerciseSettingsTableTableUpdateCompanionBuilder,
+          (
+            ExerciseSettingsRow,
+            BaseReferences<
+              _$MakrosDatabase,
+              $ExerciseSettingsTableTable,
+              ExerciseSettingsRow
+            >,
+          ),
+          ExerciseSettingsRow,
+          PrefetchHooks Function()
+        > {
+  $$ExerciseSettingsTableTableTableManager(
+    _$MakrosDatabase db,
+    $ExerciseSettingsTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ExerciseSettingsTableTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$ExerciseSettingsTableTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$ExerciseSettingsTableTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<String> userId = const Value.absent(),
+                Value<String> exerciseKey = const Value.absent(),
+                Value<String?> exercise = const Value.absent(),
+                Value<int?> restSeconds = const Value.absent(),
+                Value<int?> bestPeriodDays = const Value.absent(),
+                Value<StrengthMetric?> metric = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ExerciseSettingsTableCompanion(
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                version: version,
+                userId: userId,
+                exerciseKey: exerciseKey,
+                exercise: exercise,
+                restSeconds: restSeconds,
+                bestPeriodDays: bestPeriodDays,
+                metric: metric,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                required String userId,
+                required String exerciseKey,
+                Value<String?> exercise = const Value.absent(),
+                Value<int?> restSeconds = const Value.absent(),
+                Value<int?> bestPeriodDays = const Value.absent(),
+                Value<StrengthMetric?> metric = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ExerciseSettingsTableCompanion.insert(
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                version: version,
+                userId: userId,
+                exerciseKey: exerciseKey,
+                exercise: exercise,
+                restSeconds: restSeconds,
+                bestPeriodDays: bestPeriodDays,
+                metric: metric,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ExerciseSettingsTableTable, ExerciseSettingsRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$MakrosDatabase,
+                    $ExerciseSettingsTableTable,
+                    ExerciseSettingsRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ExerciseSettingsTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$MakrosDatabase,
+      $ExerciseSettingsTableTable,
+      ExerciseSettingsRow,
+      $$ExerciseSettingsTableTableFilterComposer,
+      $$ExerciseSettingsTableTableOrderingComposer,
+      $$ExerciseSettingsTableTableAnnotationComposer,
+      $$ExerciseSettingsTableTableCreateCompanionBuilder,
+      $$ExerciseSettingsTableTableUpdateCompanionBuilder,
+      (
+        ExerciseSettingsRow,
+        BaseReferences<
+          _$MakrosDatabase,
+          $ExerciseSettingsTableTable,
+          ExerciseSettingsRow
+        >,
+      ),
+      ExerciseSettingsRow,
+      PrefetchHooks Function()
+    >;
 typedef $$SyncCursorsTableCreateCompanionBuilder =
     SyncCursorsCompanion Function({
       required String tableName_,
@@ -35401,6 +36378,8 @@ class $MakrosDatabaseManager {
       $$WorkoutSetsTableTableManager(_db, _db.workoutSets);
   $$UserConsentsTableTableManager get userConsents =>
       $$UserConsentsTableTableManager(_db, _db.userConsents);
+  $$ExerciseSettingsTableTableTableManager get exerciseSettingsTable =>
+      $$ExerciseSettingsTableTableTableManager(_db, _db.exerciseSettingsTable);
   $$SyncCursorsTableTableManager get syncCursors =>
       $$SyncCursorsTableTableManager(_db, _db.syncCursors);
 }

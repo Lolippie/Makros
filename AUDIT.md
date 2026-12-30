@@ -775,3 +775,16 @@ Décisions du 30 décembre 2026. Back seul.
 - **Garmin automatique** (clé API personnelle) : réservé à la version personnelle du projet, conditions de Garmin (données de son propre compte, usage personnel). Les autres utilisateurs importent leur fichier ; pas et activités par Health Connect. À faire.
 
 Reste : écrans, export `.zip` de Garmin à décompresser côté app, connexion par clé, Health Connect.
+
+## 35. Repères par exercice, saisie manuelle et chrono de repos (branche `feat/fit-import`)
+
+Décisions du 30 décembre 2026. Back seul.
+
+- **Pas d'objectif de séance** : jugé inutile et pesant. L'app montre des repères, elle ne prescrit rien.
+- **Repères** (`exerciseOverview`, `StrengthService.overview`) : la dernière séance série par série (charge et répétitions, séance en cours exclue) et la charge la plus lourde de la période avec ses répétitions. Période glissante, 30 jours par défaut.
+- **Courbe par exercice** (`strengthCurve`, `StrengthService.curve`) : un point par séance ; charge par défaut, avec les répétitions de la meilleure série, ou répétitions au poids du corps. Au choix : répétitions, volume, maximum estimé (Epley, séries de 12 répétitions au plus).
+- **Réglages** (`ExerciseSettings`, table `exercise_settings`, Drift v15, migration `20270104000000_exercise_settings.sql`) : repos (2 min), période, courbe ; généraux, puis par exercice. Synchronisés et exportés.
+- **Saisie manuelle** (`logSet`, `removeSet`) : ajoute, corrige ou retire une série ; séance créée au besoin, chaque série enregistrée aussitôt, repos à lancer renvoyé.
+- **Chrono** (`RestTimer`) : calculé depuis l'heure de fin, donc juste en arrière-plan ; pause, reprise, ajout ou retrait de temps. L'affichage, le son et la notification sont à faire côté app.
+
+Reste : écrans, notification de fin de repos, migration à appliquer sur le projet Supabase.

@@ -11,6 +11,8 @@ export 'ai/meal_response.dart';
 // Nutrition
 export 'shopping/food_alternatives.dart';
 export 'shopping/shopping_needs.dart';
+export 'strength/rest_timer.dart';
+export 'strength/exercise_overview.dart';
 export 'strength/strength_progress.dart';
 export 'nutrition/config/daily_nutrition_config.dart';
 export 'nutrition/config/macro_calculation_config.dart';

@@ -516,3 +516,22 @@ class UserConsents extends Table with SyncColumns {
   @override
   Set<Column> get primaryKey => {userId, kind};
 }
+
+/// Réglages du suivi des charges : une ligne par utilisateur et exercice
+/// (`exercise_key` : nom en minuscules, vide pour les réglages généraux).
+/// Un champ null hérite du niveau au-dessus.
+@DataClassName('ExerciseSettingsRow')
+class ExerciseSettingsTable extends Table with SyncColumns {
+  @override
+  String get tableName => 'exercise_settings';
+
+  TextColumn get userId => text()();
+  TextColumn get exerciseKey => text()();
+  TextColumn get exercise => text().nullable()();
+  IntColumn get restSeconds => integer().nullable()();
+  IntColumn get bestPeriodDays => integer().nullable()();
+  TextColumn get metric => textEnum<StrengthMetric>().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {userId, exerciseKey};
+}

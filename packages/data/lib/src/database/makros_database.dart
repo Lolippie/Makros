@@ -37,6 +37,7 @@ part 'makros_database.g.dart';
     Workouts,
     WorkoutSets,
     UserConsents,
+    ExerciseSettingsTable,
     SyncCursors,
   ],
 )
@@ -55,7 +56,7 @@ class MakrosDatabase extends _$MakrosDatabase {
   /// v13 : accords datés et versionnés (avertissement médical).
   /// v14 : sucres, graisses saturées et sel figés dans les ingrédients.
   @override
-  int get schemaVersion => 14;
+  int get schemaVersion => 15;
 
   /// Tables synchronisées avec Supabase, dans un ordre compatible avec les
   /// clés étrangères (parents avant enfants).
@@ -124,6 +125,7 @@ class MakrosDatabase extends _$MakrosDatabase {
           await m.addColumn(plannedMealItems, plannedMealItems.salt);
         }
       }
+      if (from < 15) await m.createTable(exerciseSettingsTable);
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

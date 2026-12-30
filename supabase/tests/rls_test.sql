@@ -391,6 +391,39 @@ begin
 end;
 $$;
 
+-- Réglages d'exercice : isolés par utilisateur, courbe connue.
+select set_config('request.jwt.claim.sub',
+  '11111111-1111-1111-1111-111111111111', false);
+insert into public.exercise_settings
+  (user_id, exercise_key, exercise, rest_seconds, created_at, updated_at)
+values
+  ('11111111-1111-1111-1111-111111111111', '', null, 90, now(), now()),
+  ('11111111-1111-1111-1111-111111111111', 'squat', 'Squat', 180, now(), now());
+
+do $$
+begin
+  begin
+    insert into public.exercise_settings
+      (user_id, exercise_key, exercise, metric, created_at, updated_at)
+    values ('11111111-1111-1111-1111-111111111111', 'dips', 'Dips',
+      'autre', now(), now());
+    raise exception 'Contrainte : courbe inconnue acceptée';
+  exception when check_violation then
+    null; -- attendu
+  end;
+end;
+$$;
+
+select set_config('request.jwt.claim.sub',
+  '22222222-2222-2222-2222-222222222222', false);
+do $$
+begin
+  if (select count(*) from public.exercise_settings) <> 0 then
+    raise exception 'RLS : réglages d''un autre utilisateur visibles';
+  end if;
+end;
+$$;
+
 -- Fonctions avec un chemin de recherche figé (relecture sécurité).
 do $$
 begin
@@ -475,6 +508,8 @@ begin
      or exists (select 1 from public.workouts
                 where user_id = '11111111-1111-1111-1111-111111111111')
      or exists (select 1 from public.workout_sets
+                where user_id = '11111111-1111-1111-1111-111111111111')
+     or exists (select 1 from public.exercise_settings
                 where user_id = '11111111-1111-1111-1111-111111111111')
      or exists (select 1 from public.user_consents
                 where user_id = '11111111-1111-1111-1111-111111111111') then
