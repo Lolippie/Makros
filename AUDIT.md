@@ -4,6 +4,8 @@
 **Phase :** 1 — lecture et compréhension (aucune modification de code dans cette phase)
 **Références :** `Makros_Cahier_fonctionnalites.md` et `Makros_Rapport_technique.md` (versions du 28 novembre 2026), décisions prises le 2 décembre 2026, dépôt Git branche `main` (commit `14dd228` + travail non commité).
 
+> **Lecture :** journal daté. Les sections 1 à 7 décrivent le projet au 2 décembre 2026 ; les suivantes, chaque lot livré ensuite. État actuel (30 décembre 2026) : `docs/Makros_Rapport_technique.md`. Reste à faire : `docs/front/a-faire.md` et `docs/taches-importantes/README.md`.
+
 ---
 
 ## 1. Ce que fait le projet aujourd'hui
@@ -403,7 +405,7 @@ Décisions du 2 décembre 2026 : compte **facultatif** (l'app fonctionne en loca
 | `1fc6838` | `SyncEngine` : tirer puis pousser, dernière écriture gagnante, marqueurs « atteint » monotones, cache Open Food Facts jamais poussé, rattachement des données hors compte ; schéma local v2 (curseurs) |
 | `e0207e5` | `SupabaseRemoteStore` (PostgREST, lecture paginée), `docs/SUPABASE.md`, configuration des builds par `--dart-define` |
 
-Tests data : 44 (dont 8 de synchronisation à deux appareils et 4 sur les requêtes PostgREST). Non vérifié : un aller-retour contre un vrai projet Supabase (projet pas encore créé).
+Tests data : 44 (dont 8 de synchronisation à deux appareils et 4 sur les requêtes PostgREST). Non vérifié : un aller-retour contre un vrai projet Supabase (projet pas encore créé). *Vérifié depuis sur un Supabase local, § 36.*
 
 ### Reste à faire
 
@@ -788,3 +790,15 @@ Décisions du 30 décembre 2026. Back seul.
 - **Chrono** (`RestTimer`) : calculé depuis l'heure de fin, donc juste en arrière-plan ; pause, reprise, ajout ou retrait de temps. L'affichage, le son et la notification sont à faire côté app.
 
 Reste : écrans, notification de fin de repos, migration à appliquer sur le projet Supabase.
+
+## 36. Fiabilité : séries, rattachement, exercices renommés (branche `fix/series-et-rattachement`)
+
+Décisions du 30 décembre 2026. Back seul.
+
+- 🔴 **Séries perdues** : deux appels simultanés à `logSet` lisaient la même séance, et le dernier effaçait la série de l'autre. Lecture et écriture se font maintenant d'un seul tenant (`WorkoutRepository.atomically`), aussi pour `removeSet` et `logWorkout`.
+- 🔴 **Rattachement au compte** (`adoptLocalData`) : échouait si le compte avait déjà la même donnée en local (accord, profil, réglage, cible du jour, favori, garde-manger). La plus récente est gardée.
+- 🔴 **Même semaine ou même jour planifié sur deux appareils** : les identifiants différents violaient l'unicité et bloquaient la synchronisation. La version déjà sur le serveur est gardée ; l'autre, jamais envoyée, est abandonnée. Même règle au rattachement.
+- **Renommer ou fusionner un exercice** (`StrengthService.renameExercise`) : tout l'historique est renommé et les réglages sont réunis (ceux du nom d'arrivée priment). La fusion est définitive. L'ancien nom est retenu (`renamed_to`, Drift v16, migration `20270105000000_exercise_renames.sql`) : les imports Garmin suivants utilisent le nouveau.
+- **Aller-retour réel vérifié** : sur un Supabase local (vraies migrations, Auth, PostgREST, RLS), les 30 tables passent d'un appareil à l'autre à l'identique ; suppression, isolation entre comptes et rattachement testés. Test rejouable : `docs/SUPABASE.md`. Non vérifié : une synchronisation complète sur le projet en ligne.
+
+Migrations 20270104 et 20270105 appliquées sur le projet en ligne (colonnes vérifiées). Reste : écrans.

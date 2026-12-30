@@ -28,13 +28,14 @@ Légende : **🔴 avant tout partage**, **🟠 avant la première release**, **�
 - [x] 🔴 **Appliquer `supabase/migrations/20261226000000_child_owner_consistency.sql`** (fait le 20 décembre 2026, appliquée sans erreur).
 - [x] 🟠 **Appliquer `supabase/migrations/20261227000000_body_measurements.sql`** (fait le 20 décembre 2026, table et colonnes vérifiées depuis l'extérieur).
 - [x] 🟠 **Appliquer `supabase/migrations/20261228000000_target_weight.sql`** (fait le 20 décembre 2026, colonne vérifiée depuis l'extérieur).
-- [x] 🟠 **Appliquer `supabase/migrations/20261229000000_profile_pregnancy.sql`** (colonnes `user_profiles.pregnant_or_breastfeeding` et `user_goals.diet_break_start_date`, schéma v11). À faire avant de synchroniser depuis la nouvelle version de l'app.
-- [x] 🟠 **Appliquer `supabase/migrations/20261230000000_workouts.sql`** (séances de musculation et séries, schéma v12), après la 20261229. À faire avant de synchroniser depuis la nouvelle version de l'app.
-- [x] 🟠 **Appliquer `supabase/migrations/20261231000000_user_consents.sql`** (accords datés et versionnés, schéma v13). À faire avant de synchroniser depuis la nouvelle version de l'app.
+- [x] 🟠 **Appliquer `supabase/migrations/20261229000000_profile_pregnancy.sql`** (colonnes `user_profiles.pregnant_or_breastfeeding` et `user_goals.diet_break_start_date`, schéma v11).
+- [x] 🟠 **Appliquer `supabase/migrations/20261230000000_workouts.sql`** (séances de musculation et séries, schéma v12), après la 20261229.
+- [x] 🟠 **Appliquer `supabase/migrations/20261231000000_user_consents.sql`** (accords datés et versionnés, schéma v13).
 - [x] 🟠 **Appliquer `supabase/migrations/20270101000000_privacy_consent.sql`** (accord sur la politique de confidentialité) (fait le 20 décembre 2026 ; contrainte seule, non vérifiable depuis l'extérieur).
 - [x] 🟠 **Appliquer `supabase/migrations/20270102000000_secondary_nutrients.sql`** (sucres, graisses saturées et sel figés dans les ingrédients, schéma v14) (fait le 20 décembre 2026, colonnes vérifiées depuis l'extérieur).
 - [x] 🟢 **Appliquer `supabase/migrations/20270103000000_trigger_search_path.sql`** (chemin de recherche figé pour la fonction du trigger de synchro) (fait le 20 décembre 2026 ; non vérifiable depuis l'extérieur).
-- [ ] 🟠 **Appliquer `supabase/migrations/20270104000000_exercise_settings.sql`** (réglages du suivi des charges, schéma v15). À faire avant de synchroniser depuis la nouvelle version de l'app.
+- [x] 🟠 **Appliquer `supabase/migrations/20270104000000_exercise_settings.sql`** (réglages du suivi des charges, schéma v15) (fait le 30 décembre 2026, colonnes vérifiées depuis l’extérieur).
+- [x] 🟠 **Appliquer `supabase/migrations/20270105000000_exercise_renames.sql`** (exercices renommés, schéma v16), après la 20270104 (fait le 30 décembre 2026, colonnes vérifiées depuis l’extérieur).
 
 ## Mise en production
 
@@ -47,7 +48,7 @@ Légende : **🔴 avant tout partage**, **🟠 avant la première release**, **�
 ## Confidentialité et RGPD (données de santé)
 
 - [ ] 🔴 **Politique de confidentialité** publiée (page Web) : données collectées, finalité, hébergement (Supabase UE), durée, droits (accès, export, suppression). Acceptation datée et versionnée faite côté back (§ 30) : à chaque changement de fond, augmenter `ConsentKind.privacyPolicy`.
-- [ ] 🔴 **Export et suppression du compte depuis l'app** (lot F12). Back fait (`PrivacyService`, fonction SQL `delete_my_account`) ; restent la migration à appliquer (voir « Schéma Supabase ») et les écrans, avec une confirmation explicite avant suppression.
+- [ ] 🔴 **Export et suppression du compte depuis l'app** (lot F12). Back fait (`PrivacyService`, fonction SQL `delete_my_account`) ; migration appliquée ; restent les écrans, avec une confirmation explicite avant suppression.
 - [ ] 🔴 **Avertissement** dans l'app : les calculs sont des estimations, pas un avis médical. Back fait (§ 29 : texte versionné, accord daté, cibles bloquées sans accord) ; restent les écrans.
 - [ ] 🔴 **IA (clé personnelle)** : avant le premier appel, dire quelles données partent chez le fournisseur (cibles des repas, préférences, garde-manger, demande libre ; jamais nom, poids ni âge) et que l'offre gratuite de Gemini peut utiliser ce contenu pour améliorer les produits Google. Clé gardée dans le coffre sécurisé du téléphone, jamais synchronisée. Back fait (§ 29 : texte par fournisseur, appel refusé sans accord) ; restent les écrans et le stockage de l'accord dans le coffre sécurisé (`AiConsentStore`).
 

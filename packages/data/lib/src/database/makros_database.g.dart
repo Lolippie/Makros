@@ -22275,6 +22275,17 @@ class $ExerciseSettingsTableTable extends ExerciseSettingsTable
       ).withConverter<StrengthMetric?>(
         $ExerciseSettingsTableTable.$convertermetricn,
       );
+  static const VerificationMeta _renamedToMeta = const VerificationMeta(
+    'renamedTo',
+  );
+  @override
+  late final GeneratedColumn<String> renamedTo = GeneratedColumn<String>(
+    'renamed_to',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     createdAt,
@@ -22287,6 +22298,7 @@ class $ExerciseSettingsTableTable extends ExerciseSettingsTable
     restSeconds,
     bestPeriodDays,
     metric,
+    renamedTo,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -22371,6 +22383,12 @@ class $ExerciseSettingsTableTable extends ExerciseSettingsTable
         ),
       );
     }
+    if (data.containsKey('renamed_to')) {
+      context.handle(
+        _renamedToMeta,
+        renamedTo.isAcceptableOrUnknown(data['renamed_to']!, _renamedToMeta),
+      );
+    }
     return context;
   }
 
@@ -22422,6 +22440,10 @@ class $ExerciseSettingsTableTable extends ExerciseSettingsTable
           data['${effectivePrefix}metric'],
         ),
       ),
+      renamedTo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}renamed_to'],
+      ),
     );
   }
 
@@ -22448,6 +22470,10 @@ class ExerciseSettingsRow extends DataClass
   final int? restSeconds;
   final int? bestPeriodDays;
   final StrengthMetric? metric;
+
+  /// Nouveau nom de l'exercice après un renommage ou une fusion : appliqué
+  /// aux prochains imports.
+  final String? renamedTo;
   const ExerciseSettingsRow({
     required this.createdAt,
     required this.updatedAt,
@@ -22459,6 +22485,7 @@ class ExerciseSettingsRow extends DataClass
     this.restSeconds,
     this.bestPeriodDays,
     this.metric,
+    this.renamedTo,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -22485,6 +22512,9 @@ class ExerciseSettingsRow extends DataClass
         $ExerciseSettingsTableTable.$convertermetricn.toSql(metric),
       );
     }
+    if (!nullToAbsent || renamedTo != null) {
+      map['renamed_to'] = Variable<String>(renamedTo);
+    }
     return map;
   }
 
@@ -22510,6 +22540,9 @@ class ExerciseSettingsRow extends DataClass
       metric: metric == null && nullToAbsent
           ? const Value.absent()
           : Value(metric),
+      renamedTo: renamedTo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(renamedTo),
     );
   }
 
@@ -22531,6 +22564,7 @@ class ExerciseSettingsRow extends DataClass
       metric: $ExerciseSettingsTableTable.$convertermetricn.fromJson(
         serializer.fromJson<String?>(json['metric']),
       ),
+      renamedTo: serializer.fromJson<String?>(json['renamedTo']),
     );
   }
   @override
@@ -22549,6 +22583,7 @@ class ExerciseSettingsRow extends DataClass
       'metric': serializer.toJson<String?>(
         $ExerciseSettingsTableTable.$convertermetricn.toJson(metric),
       ),
+      'renamedTo': serializer.toJson<String?>(renamedTo),
     };
   }
 
@@ -22563,6 +22598,7 @@ class ExerciseSettingsRow extends DataClass
     Value<int?> restSeconds = const Value.absent(),
     Value<int?> bestPeriodDays = const Value.absent(),
     Value<StrengthMetric?> metric = const Value.absent(),
+    Value<String?> renamedTo = const Value.absent(),
   }) => ExerciseSettingsRow(
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -22576,6 +22612,7 @@ class ExerciseSettingsRow extends DataClass
         ? bestPeriodDays.value
         : this.bestPeriodDays,
     metric: metric.present ? metric.value : this.metric,
+    renamedTo: renamedTo.present ? renamedTo.value : this.renamedTo,
   );
   ExerciseSettingsRow copyWithCompanion(ExerciseSettingsTableCompanion data) {
     return ExerciseSettingsRow(
@@ -22595,6 +22632,7 @@ class ExerciseSettingsRow extends DataClass
           ? data.bestPeriodDays.value
           : this.bestPeriodDays,
       metric: data.metric.present ? data.metric.value : this.metric,
+      renamedTo: data.renamedTo.present ? data.renamedTo.value : this.renamedTo,
     );
   }
 
@@ -22610,7 +22648,8 @@ class ExerciseSettingsRow extends DataClass
           ..write('exercise: $exercise, ')
           ..write('restSeconds: $restSeconds, ')
           ..write('bestPeriodDays: $bestPeriodDays, ')
-          ..write('metric: $metric')
+          ..write('metric: $metric, ')
+          ..write('renamedTo: $renamedTo')
           ..write(')'))
         .toString();
   }
@@ -22627,6 +22666,7 @@ class ExerciseSettingsRow extends DataClass
     restSeconds,
     bestPeriodDays,
     metric,
+    renamedTo,
   );
   @override
   bool operator ==(Object other) =>
@@ -22641,7 +22681,8 @@ class ExerciseSettingsRow extends DataClass
           other.exercise == this.exercise &&
           other.restSeconds == this.restSeconds &&
           other.bestPeriodDays == this.bestPeriodDays &&
-          other.metric == this.metric);
+          other.metric == this.metric &&
+          other.renamedTo == this.renamedTo);
 }
 
 class ExerciseSettingsTableCompanion
@@ -22656,6 +22697,7 @@ class ExerciseSettingsTableCompanion
   final Value<int?> restSeconds;
   final Value<int?> bestPeriodDays;
   final Value<StrengthMetric?> metric;
+  final Value<String?> renamedTo;
   final Value<int> rowid;
   const ExerciseSettingsTableCompanion({
     this.createdAt = const Value.absent(),
@@ -22668,6 +22710,7 @@ class ExerciseSettingsTableCompanion
     this.restSeconds = const Value.absent(),
     this.bestPeriodDays = const Value.absent(),
     this.metric = const Value.absent(),
+    this.renamedTo = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ExerciseSettingsTableCompanion.insert({
@@ -22681,6 +22724,7 @@ class ExerciseSettingsTableCompanion
     this.restSeconds = const Value.absent(),
     this.bestPeriodDays = const Value.absent(),
     this.metric = const Value.absent(),
+    this.renamedTo = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : createdAt = Value(createdAt),
        updatedAt = Value(updatedAt),
@@ -22697,6 +22741,7 @@ class ExerciseSettingsTableCompanion
     Expression<int>? restSeconds,
     Expression<int>? bestPeriodDays,
     Expression<String>? metric,
+    Expression<String>? renamedTo,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -22710,6 +22755,7 @@ class ExerciseSettingsTableCompanion
       if (restSeconds != null) 'rest_seconds': restSeconds,
       if (bestPeriodDays != null) 'best_period_days': bestPeriodDays,
       if (metric != null) 'metric': metric,
+      if (renamedTo != null) 'renamed_to': renamedTo,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -22725,6 +22771,7 @@ class ExerciseSettingsTableCompanion
     Value<int?>? restSeconds,
     Value<int?>? bestPeriodDays,
     Value<StrengthMetric?>? metric,
+    Value<String?>? renamedTo,
     Value<int>? rowid,
   }) {
     return ExerciseSettingsTableCompanion(
@@ -22738,6 +22785,7 @@ class ExerciseSettingsTableCompanion
       restSeconds: restSeconds ?? this.restSeconds,
       bestPeriodDays: bestPeriodDays ?? this.bestPeriodDays,
       metric: metric ?? this.metric,
+      renamedTo: renamedTo ?? this.renamedTo,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -22777,6 +22825,9 @@ class ExerciseSettingsTableCompanion
         $ExerciseSettingsTableTable.$convertermetricn.toSql(metric.value),
       );
     }
+    if (renamedTo.present) {
+      map['renamed_to'] = Variable<String>(renamedTo.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -22796,6 +22847,7 @@ class ExerciseSettingsTableCompanion
           ..write('restSeconds: $restSeconds, ')
           ..write('bestPeriodDays: $bestPeriodDays, ')
           ..write('metric: $metric, ')
+          ..write('renamedTo: $renamedTo, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -35821,6 +35873,7 @@ typedef $$ExerciseSettingsTableTableCreateCompanionBuilder =
       Value<int?> restSeconds,
       Value<int?> bestPeriodDays,
       Value<StrengthMetric?> metric,
+      Value<String?> renamedTo,
       Value<int> rowid,
     });
 typedef $$ExerciseSettingsTableTableUpdateCompanionBuilder =
@@ -35835,6 +35888,7 @@ typedef $$ExerciseSettingsTableTableUpdateCompanionBuilder =
       Value<int?> restSeconds,
       Value<int?> bestPeriodDays,
       Value<StrengthMetric?> metric,
+      Value<String?> renamedTo,
       Value<int> rowid,
     });
 
@@ -35897,6 +35951,11 @@ class $$ExerciseSettingsTableTableFilterComposer
     column: $table.metric,
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
+
+  ColumnFilters<String> get renamedTo => $composableBuilder(
+    column: $table.renamedTo,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$ExerciseSettingsTableTableOrderingComposer
@@ -35957,6 +36016,11 @@ class $$ExerciseSettingsTableTableOrderingComposer
     column: $table.metric,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get renamedTo => $composableBuilder(
+    column: $table.renamedTo,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ExerciseSettingsTableTableAnnotationComposer
@@ -36003,6 +36067,9 @@ class $$ExerciseSettingsTableTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<StrengthMetric?, String> get metric =>
       $composableBuilder(column: $table.metric, builder: (column) => column);
+
+  GeneratedColumn<String> get renamedTo =>
+      $composableBuilder(column: $table.renamedTo, builder: (column) => column);
 }
 
 class $$ExerciseSettingsTableTableTableManager
@@ -36061,6 +36128,7 @@ class $$ExerciseSettingsTableTableTableManager
                 Value<int?> restSeconds = const Value.absent(),
                 Value<int?> bestPeriodDays = const Value.absent(),
                 Value<StrengthMetric?> metric = const Value.absent(),
+                Value<String?> renamedTo = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ExerciseSettingsTableCompanion(
                 createdAt: createdAt,
@@ -36073,6 +36141,7 @@ class $$ExerciseSettingsTableTableTableManager
                 restSeconds: restSeconds,
                 bestPeriodDays: bestPeriodDays,
                 metric: metric,
+                renamedTo: renamedTo,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -36087,6 +36156,7 @@ class $$ExerciseSettingsTableTableTableManager
                 Value<int?> restSeconds = const Value.absent(),
                 Value<int?> bestPeriodDays = const Value.absent(),
                 Value<StrengthMetric?> metric = const Value.absent(),
+                Value<String?> renamedTo = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ExerciseSettingsTableCompanion.insert(
                 createdAt: createdAt,
@@ -36099,6 +36169,7 @@ class $$ExerciseSettingsTableTableTableManager
                 restSeconds: restSeconds,
                 bestPeriodDays: bestPeriodDays,
                 metric: metric,
+                renamedTo: renamedTo,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

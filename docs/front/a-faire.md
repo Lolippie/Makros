@@ -1,6 +1,6 @@
 # Front : à faire
 
-Écrans et flux à brancher sur le back déjà prêt (services de `packages/application`). Rien n'est commencé : le back passe d'abord (décision du 3 décembre 2026). Détails et décisions dans `AUDIT.md` (section indiquée).
+Écrans et flux à brancher sur le back déjà prêt (services de `packages/application`). Aucun écran n'est commencé. Le back est prêt (30 décembre 2026) ; l'écran de séance est conseillé en premier. Charte visuelle retenue : B4 « Bandes » (`docs/front/propositions-charte-2.html`). Détails et décisions dans `AUDIT.md` (section indiquée).
 
 ## Cibles et planning
 
@@ -13,9 +13,10 @@
 - [ ] **Dépense mesurée** : afficher la dépense mesurée et la correction appliquée (`TargetRecalculation.measured`, `maintenanceCorrectionKcal`), et ce qui manque sinon (14 jours saisis complets, 8 pesées sur 14 jours). (§ 26)
 - [ ] **Diet break** : en sèche, afficher le constat (`TargetService.proposeDietBreak` : période, évolution du poids en kg/semaine, pesées) puis proposer 10 jours au maintien (`startDietBreak`), en expliquant que la sèche reprend ensuite. Signaler les semaines concernées (`usesDietBreak`). Pas de transition proposée pendant un diet break (`skipped == dietBreak`). (§ 26, § 28)
 - [ ] **Suivi des charges** : saisie rapide d'une séance (exercices, séries : répétitions, charge, RPE facultatif), en proposant la dernière performance de l'exercice ; rattachement facultatif à la séance prévue du jour. Courbe de la meilleure charge par exercice (`StrengthService.progress`). Constat de stagnation (`stalls`) formulé sans jugement, avec les pistes (`hints`) ; en sèche, dire que garder ses charges est déjà une réussite. (§ 27)
-- [ ] **Import Garmin** : choisir un fichier `.fit` (ou le `.zip` de Garmin, à décompresser), montrer l'aperçu (`FitImportService.preview`), faire corriger les séries signalées (`warnings`), prévenir si la séance existe déjà (`existing`), puis `StrengthService.logWorkout`. (§ 34)
+- [ ] **Import Garmin** : choisir un fichier `.fit` (ou le `.zip` de Garmin, à décompresser), montrer l'aperçu (`FitImportService.preview`), faire corriger les séries signalées (`warnings`), prévenir si la séance existe déjà (`existing`) : la réimporter efface ses corrections, puis `StrengthService.logWorkout`. (§ 34)
 - [ ] **Séance en direct** : saisie série par série (`StrengthService.logSet`, `removeSet`). Pour chaque exercice, montrer seulement la dernière séance (charge, séries, répétitions) et le plus lourd du mois avec ses répétitions (`overview`), sans objectif. Chrono de repos (`RestTimer`) avec pause, ±15 s et notification à `endsAt`. (§ 35)
 - [ ] **Courbe par exercice** (`StrengthService.curve`) : répétitions affichées à côté de la charge, choix de la courbe et de la période. Réglages généraux et par exercice (`ExerciseSettingsRepository`) : repos, période du plus lourd, courbe. (§ 35)
+- [ ] **Renommer ou fusionner un exercice** (`StrengthService.renameExercise`) : si le nouveau nom existe déjà, demander confirmation, car la fusion est définitive. Les imports Garmin suivants reprennent le nouveau nom ; `ExerciseSettingsRepository.forgetRename` annule ce remplacement. (§ 36)
 
 ## Suivi
 

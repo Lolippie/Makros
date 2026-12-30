@@ -23,7 +23,7 @@ class StrengthService {
   /// celle-ci doit exister le même jour dans le planning de l'utilisateur.
   /// Vérifié seulement quand le rattachement ou le jour change : une
   /// ancienne séance reste modifiable après un changement de planning.
-  Future<void> logWorkout(Workout workout) async {
+  Future<void> logWorkout(Workout workout) => workouts.atomically(() async {
     final sessionId = workout.plannedSessionId;
     final stored = await workouts.workout(workout.userId, workout.id);
     final unchanged =
@@ -43,12 +43,12 @@ class StrengthService {
       }
     }
     await workouts.saveWorkout(workout);
-  }
+  });
 
   /// Ajoute (ou corrige, même [WorkoutSet.id]) une série de la séance
   /// [WorkoutSet.workoutId], créée au besoin au jour [date], et démarre le
   /// repos réglé pour l'exercice. Chaque série est enregistrée aussitôt :
-  /// rien n'est perdu si l'app se ferme.
+  /// rien n'est perdu si l'app se ferme, ni si deux appels se croisent.
   Future<({Workout workout, RestTimer rest})> logSet(
     String userId,
     WorkoutSet set, {
@@ -56,7 +56,7 @@ class StrengthService {
     required DateTime now,
     String? plannedSessionId,
     String? name,
-  }) async {
+  }) => workouts.atomically(() async {
     final stored = await workouts.workout(userId, set.workoutId);
     final sets = [...?stored?.sets];
     final index = sets.indexWhere((s) => s.id == set.id);
@@ -79,30 +79,43 @@ class StrengthService {
       workout: workout,
       rest: RestTimer.start(Duration(seconds: seconds), now: now),
     );
-  }
+  });
 
   /// Retire une série ; une séance sans série est supprimée.
-  Future<void> removeSet(String userId, String workoutId, String setId) async {
-    final stored = await workouts.workout(userId, workoutId);
-    if (stored == null) return;
-    final sets = [
-      for (final s in stored.sets)
-        if (s.id != setId) s,
-    ];
-    if (sets.isEmpty) return deleteWorkout(workoutId);
-    await workouts.saveWorkout(
-      Workout(
-        id: stored.id,
-        userId: userId,
-        date: stored.date,
-        plannedSessionId: stored.plannedSessionId,
-        name: stored.name,
-        notes: stored.notes,
-        sets: sets,
-        createdAt: stored.createdAt,
-        updatedAt: stored.updatedAt,
-      ),
-    );
+  Future<void> removeSet(String userId, String workoutId, String setId) =>
+      workouts.atomically(() async {
+        final stored = await workouts.workout(userId, workoutId);
+        if (stored == null) return;
+        final sets = [
+          for (final s in stored.sets)
+            if (s.id != setId) s,
+        ];
+        if (sets.isEmpty) return deleteWorkout(workoutId);
+        await workouts.saveWorkout(
+          Workout(
+            id: stored.id,
+            userId: userId,
+            date: stored.date,
+            plannedSessionId: stored.plannedSessionId,
+            name: stored.name,
+            notes: stored.notes,
+            sets: sets,
+            createdAt: stored.createdAt,
+            updatedAt: stored.updatedAt,
+          ),
+        );
+      });
+
+  /// Renomme [from] en [to] dans tout l'historique. Si [to] existe déjà, les
+  /// deux exercices sont fusionnés, sans retour possible : le front demande
+  /// confirmation. Les prochains imports utilisent le nouveau nom. Renvoie
+  /// le nombre de séries modifiées.
+  Future<int> renameExercise(String userId, String from, String to) {
+    final name = ExerciseSettings(userId: userId, exercise: to).exercise!;
+    return workouts.atomically(() async {
+      await settings.rename(userId, from, name);
+      return workouts.renameExercise(userId, from, name);
+    });
   }
 
   /// Repères de [exercise] : dernière séance, série par série, et plus lourd

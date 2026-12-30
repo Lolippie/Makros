@@ -16,7 +16,7 @@ Le schéma est dans `supabase/migrations/`. Il est vérifié par la CI sur un Po
 
 Deux options :
 
-- **Éditeur SQL** (le plus simple) : *SQL Editor → New query*, coller le contenu de `supabase/migrations/20261202000000_init.sql`, puis exécuter.
+- **Éditeur SQL** (le plus simple) : *SQL Editor → New query*, coller le contenu de chaque fichier de `supabase/migrations/`, **dans l'ordre des noms**, et l'exécuter une seule fois. Les migrations déjà appliquées au projet en ligne sont cochées dans `docs/taches-importantes/README.md`.
 - **CLI Supabase** :
   ```bash
   npx supabase login
@@ -87,7 +87,20 @@ Le workflow `release.yml` les transmet aux builds Android et Web.
 
 - Le téléphone écrit toujours dans sa base locale (Drift), puis `SyncEngine` tire les changements du serveur et pousse les siens.
 - En cas de conflit, la dernière écriture gagne (`updated_at`). Les marqueurs « objectif atteint » ne sont jamais perdus.
+- Si la même semaine ou le même jour a été planifié sur deux appareils, la version déjà sur le serveur est gardée et l'autre est abandonnée.
+- Données saisies sans compte : `adoptLocalData` les rattache au compte à la connexion. Si le compte a déjà la même donnée en local, la plus récente est gardée.
 - Rien n'est envoyé tant que la politique de confidentialité (version actuelle) n'est pas acceptée : `SyncEngine` reçoit, puis refuse d'envoyer (`PrivacyPolicyNotAcceptedException`). Sur un nouvel appareil, la réception ramène l'accord donné ailleurs.
 - Les suppressions sont logiques (`deleted_at`) pour se propager à tous les appareils.
 - Le cache Open Food Facts reste local ; seuls les aliments personnels sont synchronisés.
 - Supprimer un utilisateur supprime toutes ses données (cascade). Depuis l'app, l'utilisateur appelle la fonction `delete_my_account()` (security definer, limitée à son propre compte, refusée à `anon`) : aucune clé `service_role` n'est nécessaire. La base locale est ensuite entièrement effacée (lot F12).
+
+## Tester la synchronisation sur un Supabase local
+
+`packages/data/test/supabase_local_test.dart` envoie puis relit toutes les tables sur un vrai Supabase, avec la RLS. Il est ignoré sans configuration et refuse toute adresse non locale. Il faut Docker et Node.
+
+Dans un dossier temporaire, hors du dépôt :
+
+1. `npx supabase init`, puis copier `supabase/migrations` du projet dans le dossier `supabase` créé.
+2. `npx supabase start` : applique les migrations, puis affiche `API_URL` et `PUBLISHABLE_KEY`.
+3. Depuis `packages/data`, avec `SUPABASE_LOCAL_URL` et `SUPABASE_LOCAL_KEY` définies : `dart test test/supabase_local_test.dart`.
+4. `npx supabase stop --no-backup` pour tout effacer.
