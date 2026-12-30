@@ -763,3 +763,28 @@ Décisions du 20 décembre 2026.
 
 - **Dependabot** : les mises à jour hebdomadaires existaient déjà (`.github/dependabot.yml`). Alertes de vulnérabilité et correctifs de sécurité automatiques activés sur le dépôt.
 - **`emailSignInEnabled`** (application, `--dart-define=EMAIL_SIGN_IN`, variable GitHub du même nom, éteint par défaut) : la connexion par e-mail reste masquée tant que l'écran de connexion n'existe pas (SMTP Brevo branché le 30 décembre 2026, domaine `makros.me`). L'interrupteur ne fait que masquer l'option ; la vraie barrière est le fournisseur *Email* de Supabase.
+
+## 34. Import des séances Garmin, fichiers FIT (branche `feat/fit-import`)
+
+Décisions du 30 décembre 2026. Back seul.
+
+- **Lecture** (`FitStrengthFile`, data) : fichier `.fit` d'origine exporté de Garmin Connect. Décodeur minimal sans dépendance (en-tête, somme de contrôle, bornes vérifiées) ; seules les séries, les noms d'exercices et la date sont lus, jamais la position ni la fréquence cardiaque. Le jour est celui de la montre.
+- **Aperçu avant enregistrement** (`FitImportService.preview`, application) : rien n'est écrit. Séries sans répétition et échauffements écartés (`ignoredSets`). Séries à vérifier (`warnings`) : exercice non nommé, charge absente, charge sous la moitié de la médiane de l'exercice (série légère, ou mauvais exercice choisi sur la montre). La séance corrigée passe ensuite par `StrengthService.logWorkout`.
+- **Doublons** : identifiant de séance dérivé de l'utilisateur et du fichier ; à défaut, même contenu le même jour (`existing`). Réimporter remplace la séance, y compris les corrections : le front doit demander avant.
+- Aucune table ni migration. Tests sur un fichier fabriqué : aucune séance réelle dans le dépôt.
+- **Garmin automatique** (clé API personnelle) : réservé à la version personnelle du projet, conditions de Garmin (données de son propre compte, usage personnel). Les autres utilisateurs importent leur fichier ; pas et activités par Health Connect. À faire.
+
+Reste : écrans, export `.zip` de Garmin à décompresser côté app, connexion par clé, Health Connect.
+
+## 35. Repères par exercice, saisie manuelle et chrono de repos (branche `feat/fit-import`)
+
+Décisions du 30 décembre 2026. Back seul.
+
+- **Pas d'objectif de séance** : jugé inutile et pesant. L'app montre des repères, elle ne prescrit rien.
+- **Repères** (`exerciseOverview`, `StrengthService.overview`) : la dernière séance série par série (charge et répétitions, séance en cours exclue) et la charge la plus lourde de la période avec ses répétitions. Période glissante, 30 jours par défaut.
+- **Courbe par exercice** (`strengthCurve`, `StrengthService.curve`) : un point par séance ; charge par défaut, avec les répétitions de la meilleure série, ou répétitions au poids du corps. Au choix : répétitions, volume, maximum estimé (Epley, séries de 12 répétitions au plus).
+- **Réglages** (`ExerciseSettings`, table `exercise_settings`, Drift v15, migration `20270104000000_exercise_settings.sql`) : repos (2 min), période, courbe ; généraux, puis par exercice. Synchronisés et exportés.
+- **Saisie manuelle** (`logSet`, `removeSet`) : ajoute, corrige ou retire une série ; séance créée au besoin, chaque série enregistrée aussitôt, repos à lancer renvoyé.
+- **Chrono** (`RestTimer`) : calculé depuis l'heure de fin, donc juste en arrière-plan ; pause, reprise, ajout ou retrait de temps. L'affichage, le son et la notification sont à faire côté app.
+
+Reste : écrans, notification de fin de repos, migration à appliquer sur le projet Supabase.

@@ -248,6 +248,7 @@ void main() {
         }
       }
       await v4.customStatement('DROP TABLE user_consents'); // v13
+      await v4.customStatement('DROP TABLE exercise_settings'); // v15
       await v4.customStatement('DROP TABLE workout_sets'); // v12
       await v4.customStatement('DROP TABLE workouts'); // v12
       await v4.customStatement(

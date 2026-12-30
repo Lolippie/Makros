@@ -34,6 +34,7 @@ Légende : **🔴 avant tout partage**, **🟠 avant la première release**, **�
 - [x] 🟠 **Appliquer `supabase/migrations/20270101000000_privacy_consent.sql`** (accord sur la politique de confidentialité) (fait le 20 décembre 2026 ; contrainte seule, non vérifiable depuis l'extérieur).
 - [x] 🟠 **Appliquer `supabase/migrations/20270102000000_secondary_nutrients.sql`** (sucres, graisses saturées et sel figés dans les ingrédients, schéma v14) (fait le 20 décembre 2026, colonnes vérifiées depuis l'extérieur).
 - [x] 🟢 **Appliquer `supabase/migrations/20270103000000_trigger_search_path.sql`** (chemin de recherche figé pour la fonction du trigger de synchro) (fait le 20 décembre 2026 ; non vérifiable depuis l'extérieur).
+- [ ] 🟠 **Appliquer `supabase/migrations/20270104000000_exercise_settings.sql`** (réglages du suivi des charges, schéma v15). À faire avant de synchroniser depuis la nouvelle version de l'app.
 
 ## Mise en production
 

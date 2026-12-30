@@ -10,6 +10,7 @@ void main() {
   late MakrosDatabase db;
   late WeekPlanRepository weeks;
   late ProfileRepository profiles;
+  late ExerciseSettingsRepository settings;
   late StrengthService service;
   var n = 0;
 
@@ -21,6 +22,7 @@ void main() {
       workouts: WorkoutRepository(db, clock: () => today),
       weeks: weeks,
       profiles: profiles,
+      settings: settings = ExerciseSettingsRepository(db, clock: () => today),
     );
     await weeks.saveWeekPlan(
       WeekPlan(
@@ -149,5 +151,85 @@ void main() {
       ),
       throwsArgumentError,
     );
+  });
+
+  test('saisie série par série : séance enregistrée, repos réglé', () async {
+    await settings.save(
+      ExerciseSettings(userId: user, exercise: 'Squat', restSeconds: 180),
+    );
+    WorkoutSet set(String id, int reps, double kg) => WorkoutSet(
+      id: id,
+      workoutId: 'live',
+      exercise: 'squat',
+      reps: reps,
+      weightKg: kg,
+    );
+    final first = await service.logSet(
+      user,
+      set('a', 8, 60),
+      date: today,
+      now: today,
+      name: 'Jambes',
+    );
+    expect(first.rest.remaining(today), const Duration(minutes: 3));
+    await service.logSet(user, set('b', 7, 60), date: today, now: today);
+    // Même identifiant : correction, pas une série de plus.
+    await service.logSet(user, set('a', 9, 60), date: today, now: today);
+    final stored = await service.workouts.workout(user, 'live');
+    expect(stored!.sets.map((s) => (s.id, s.reps)), [('a', 9), ('b', 7)]);
+    expect(stored.name, 'Jambes');
+  });
+
+  test('retirer une série, puis la dernière : séance supprimée', () async {
+    final w = workout(today, 100);
+    await service.logWorkout(w);
+    await service.logSet(
+      user,
+      WorkoutSet(
+        id: 'x',
+        workoutId: w.id,
+        exercise: 'Squat',
+        reps: 3,
+        weightKg: 110,
+      ),
+      date: today,
+      now: today,
+    );
+    await service.removeSet(user, w.id, 'x');
+    expect((await service.workouts.workout(user, w.id))!.sets, hasLength(1));
+    await service.removeSet(user, w.id, w.sets.single.id);
+    expect(await service.workouts.workouts(user), isEmpty);
+  });
+
+  test('repères et courbe suivent les réglages de l’exercice', () async {
+    expect(await service.overview(user, 'Squat', today: today), isNull);
+    for (final (daysAgo, kg) in [(40, 120.0), (10, 100.0), (2, 95.0)]) {
+      await service.logWorkout(
+        workout(today.subtract(Duration(days: daysAgo)), kg),
+      );
+    }
+    var o = (await service.overview(user, 'squat', today: today))!;
+    expect(o.lastSets.single.weightKg, 95);
+    expect((o.heaviest!.weightKg, o.heaviest!.reps), (100.0, 5));
+    await settings.save(ExerciseSettings(userId: user, bestPeriodDays: 60));
+    await settings.save(
+      ExerciseSettings(
+        userId: user,
+        exercise: 'Squat',
+        metric: StrengthMetric.volume,
+      ),
+    );
+    o = (await service.overview(user, 'squat', today: today))!;
+    expect(o.heaviest!.weightKg, 120);
+    final curve = await service.curve(user, 'squat', today: today);
+    expect(curve.points.map((p) => p.value), [600, 500, 475]);
+    final recent = await service.curve(
+      user,
+      'squat',
+      today: today,
+      from: today.subtract(const Duration(days: 10)),
+      metric: StrengthMetric.weight,
+    );
+    expect(recent.points.map((p) => p.value), [100, 95]);
   });
 }
