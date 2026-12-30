@@ -13,6 +13,7 @@ export 'src/ai/meal_ai_client.dart'
         aiRequestTimeout;
 export 'src/ai/openrouter_client.dart';
 export 'src/database/makros_database.dart';
+export 'src/fit/fit_strength_file.dart' hide fitCrc;
 export 'src/open_food_facts/off_product.dart';
 export 'src/open_food_facts/open_food_facts_client.dart';
 export 'src/open_food_facts/open_food_facts_service.dart';

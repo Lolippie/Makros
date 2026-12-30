@@ -13,6 +13,7 @@
 - [ ] **Dépense mesurée** : afficher la dépense mesurée et la correction appliquée (`TargetRecalculation.measured`, `maintenanceCorrectionKcal`), et ce qui manque sinon (14 jours saisis complets, 8 pesées sur 14 jours). (§ 26)
 - [ ] **Diet break** : en sèche, afficher le constat (`TargetService.proposeDietBreak` : période, évolution du poids en kg/semaine, pesées) puis proposer 10 jours au maintien (`startDietBreak`), en expliquant que la sèche reprend ensuite. Signaler les semaines concernées (`usesDietBreak`). Pas de transition proposée pendant un diet break (`skipped == dietBreak`). (§ 26, § 28)
 - [ ] **Suivi des charges** : saisie rapide d'une séance (exercices, séries : répétitions, charge, RPE facultatif), en proposant la dernière performance de l'exercice ; rattachement facultatif à la séance prévue du jour. Courbe de la meilleure charge par exercice (`StrengthService.progress`). Constat de stagnation (`stalls`) formulé sans jugement, avec les pistes (`hints`) ; en sèche, dire que garder ses charges est déjà une réussite. (§ 27)
+- [ ] **Import Garmin** : choisir un fichier `.fit` (ou le `.zip` de Garmin, à décompresser), montrer l'aperçu (`FitImportService.preview`), faire corriger les séries signalées (`warnings`), prévenir si la séance existe déjà (`existing`), puis `StrengthService.logWorkout`. (§ 34)
 
 ## Suivi
 
