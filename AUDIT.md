@@ -762,4 +762,4 @@ Décisions du 20 décembre 2026. Back seul.
 Décisions du 20 décembre 2026.
 
 - **Dependabot** : les mises à jour hebdomadaires existaient déjà (`.github/dependabot.yml`). Alertes de vulnérabilité et correctifs de sécurité automatiques activés sur le dépôt.
-- **`emailSignInEnabled`** (application, `--dart-define=EMAIL_SIGN_IN`, variable GitHub du même nom, éteint par défaut) : la connexion par e-mail reste masquée tant que le SMTP personnalisé n'est pas branché (domaine `makros.eu.org` ou pack étudiant en attente). L'interrupteur ne fait que masquer l'option ; la vraie barrière est le fournisseur *Email* de Supabase.
+- **`emailSignInEnabled`** (application, `--dart-define=EMAIL_SIGN_IN`, variable GitHub du même nom, éteint par défaut) : la connexion par e-mail reste masquée tant que l'écran de connexion n'existe pas (SMTP Brevo branché le 30 décembre 2026, domaine `makros.me`). L'interrupteur ne fait que masquer l'option ; la vraie barrière est le fournisseur *Email* de Supabase.
