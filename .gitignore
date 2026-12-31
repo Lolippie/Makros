@@ -31,3 +31,6 @@ supabase/.branches/
 # Réglages locaux d'outils (peuvent contenir des chemins ou jetons)
 .claude/settings.local.json
 .vscode/settings.json
+
+# Cache local de wrangler (nom du compte Cloudflare)
+.wrangler/

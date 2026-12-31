@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Makros : maquette de la connexion</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{--lilas:#E8D9F7;--lavande:#BDA7E3;--sauge:#8FAF8A;--foret:#3F5C4A;--creme:#F4F0E8;--encre:#24382C;--blanc:#FFFDF9}
+*{box-sizing:border-box;margin:0}
+body{font-family:Figtree,"Segoe UI",sans-serif;color:var(--encre);background:var(--blanc);line-height:1.4}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+h1,h2,h3,.t{font-family:"Bricolage Grotesque","Trebuchet MS",sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+header{max-width:1560px;margin:auto;padding:48px 24px 8px} header h1{font-size:34px;margin-bottom:10px} header p{max-width:65ch}
+.rang{max-width:1560px;margin:auto;padding:32px 24px 0} .rang>h2{font-size:26px} .rang>p{max-width:65ch;margin-top:6px}
+.grille{display:flex;flex-wrap:wrap;gap:32px;padding:20px 0 24px}
+figure{width:350px;max-width:100%} figcaption{font-size:14px;margin-bottom:12px;min-height:64px} figcaption b{display:block;font-size:16px}
+.tel{position:relative;height:812px;border-radius:38px;border:8px solid #1b2820;overflow:hidden;background:var(--creme)}
+.ecran{position:absolute;inset:0;display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:none;padding:20px 20px 24px}
+/* accueil */
+.decor{position:absolute;inset:0 0 auto;width:100%;height:420px;pointer-events:none}
+.bas{position:relative;margin-top:auto} .bas h2{font-size:64px;letter-spacing:-.045em;line-height:1;margin-left:-3px} .bas>p{font-size:17px;margin:10px 0 24px;max-width:30ch}
+.btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:52px;border-radius:99px;font-weight:700;font-size:16px;margin-top:10px;background:var(--encre);color:var(--creme);padding:0 18px}
+.btn.google{background:#fff;color:#1f1f1f;border:1px solid #747775} .btn.bord{background:none;color:inherit;border:1.5px solid currentColor}
+.btn svg{width:20px;height:20px;flex:none} .btn:disabled{opacity:.5;cursor:default}
+.lien{display:block;width:100%;min-height:48px;font-weight:700;text-decoration:underline;text-underline-offset:3px;font-size:15px} .lien.g{width:auto;text-align:left;padding:0;margin-top:-8px}
+.sans{margin-top:8px;text-align:center;font-size:13px} .sans .lien{font-size:16px}
+.v-b{background:radial-gradient(circle at 100% 62%,#8faf8a2b 0 120px,#0000 121px),radial-gradient(circle at 0 100%,#24382c55 0 150px,#0000 151px),var(--foret);color:var(--creme)}
+.v-b .btn.mail{background:var(--creme);color:var(--encre)}
+/* formulaires */
+.form{background:radial-gradient(circle at 100% 40px,#e8d9f75b 0 110px,#0000 111px),radial-gradient(circle at 0 62%,#8faf8a23 0 74px,#0000 75px),radial-gradient(circle at 96% 96%,#bda7e32a 0 120px,#0000 121px),var(--creme)}
+.retour{width:48px;height:48px;margin:-6px 0 14px -12px;display:grid;place-items:center;border-radius:50%} svg.i{width:24px;height:24px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.form h2{font-size:38px;letter-spacing:-.035em;outline:0} .form h2+p{margin:8px 0 22px;font-size:16px}
+.champ{display:block;margin-bottom:14px;font-size:14px;font-weight:600} .champ span.z{position:relative;display:block;margin-top:4px}
+.champ input{display:block;width:100%;min-height:52px;padding:0 16px;border-radius:16px;border:1px solid #7c8a7c;background:var(--blanc);font:500 16px Figtree,"Segoe UI",sans-serif;color:inherit}
+.champ .avec{padding-right:58px} .voir{position:absolute;right:4px;top:4px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+.champ small{display:block;font-weight:400;font-size:13px;margin-top:5px} .faux input{border:2px solid var(--encre)} .champ small.e{font-weight:700}
+.alerte{display:flex;gap:10px;background:var(--lilas);border-radius:16px;padding:12px 14px;margin-bottom:16px;font-size:14px;font-weight:600} .alerte svg{flex:none}
+.pied{margin-top:auto;padding-top:18px;text-align:center;font-size:15px}
+.code{width:100%;height:72px;text-align:center;border-radius:20px;border:1px solid #7c8a7c;background:var(--blanc);font:800 34px "Bricolage Grotesque","Trebuchet MS",sans-serif;letter-spacing:.28em;padding-left:.28em;color:inherit}
+/* feuille */
+.voile{position:absolute;inset:0;background:#24382ce0;z-index:2} .feuille{position:absolute;inset:auto 0 0;z-index:3;background:var(--creme);border-radius:28px 28px 0 0;padding:24px 20px 20px}
+.feuille h3{font-size:26px;outline:0} .feuille>p{margin-top:8px;font-size:15px} .feuille ul{list-style:none;padding:0;margin:16px 0 8px}
+.feuille li{border-radius:18px;padding:12px 14px;margin-bottom:6px;font-size:14px} .feuille li b{display:block;font-size:15px} .deux{display:flex;gap:8px} .deux .btn{padding:0 8px;font-size:15px}
+/* fin */
+.fin{align-items:center;justify-content:center;text-align:center;background:var(--creme)} .fin svg{width:128px;margin-bottom:24px} .fin h2{font-size:36px} .fin p{max-width:28ch;margin:10px 0 22px;font-size:16px}
+/* menu et déconnexion */
+.fondm{position:absolute;inset:0;background:var(--creme)} .menu{position:absolute;inset:0 44px 0 0;z-index:3;color:var(--creme);overflow-y:auto;scrollbar-width:none;padding:12px 14px;background:radial-gradient(circle at 100% 40%,#8faf8a1c 0 92px,#0000 93px),radial-gradient(circle at 92% 100%,#24382c3f 0 130px,#0000 131px),var(--foret)}
+.menu>p{font-size:24px;padding:8px 6px 6px} .menu h3{font:600 14px Figtree,"Segoe UI",sans-serif;letter-spacing:0;padding:4px 10px 6px} .menu button{display:block;width:100%;text-align:left;min-height:44px;padding:0 10px;border-radius:14px;font:800 21px/1.1 "Bricolage Grotesque","Trebuchet MS",sans-serif;letter-spacing:-.02em} .menu [aria-current]{background:var(--creme);color:var(--encre)} .menu div{margin-bottom:8px}
+/* icône sur l'écran du téléphone */
+.bureau{height:100%;background:#dfe5dd;padding:64px 22px;display:grid;grid-template-columns:repeat(4,1fr);gap:26px 10px;align-content:start;text-align:center;font-size:12px} .bureau svg,.bureau i{display:block;width:58px;height:58px;margin:0 auto 6px;border-radius:50%} .bureau i{background:#c3ccc0} .bureau .grande{grid-column:1/-1;padding:28px 0 34px;font-size:15px} .bureau .grande svg{width:176px;height:176px;margin-bottom:14px}
+</style>
+</head>
+<body>
+<header><h1>Connexion</h1>
+<p>Charte B4 « Bandes ». Le compte reste facultatif : on peut toujours continuer sans. Tous les téléphones sont manipulables, avec n'importe quelle adresse, un mot de passe de 8 caractères et un code de 6 chiffres. Rien n'est envoyé.</p></header>
+<section class="rang"><h2>Premier écran et logo</h2><p>Style Forêt. Le disque aux quatre couleurs devient le logo de l'app, le même sur l'icône du téléphone.</p><div class="grille">
+<figure><figcaption><b>Premier écran</b>Fond forêt, logo cerclé de crème.</figcaption><div class="tel"></div></figure>
+<figure><figcaption><b>Google seul</b>Tant que la connexion par e-mail est désactivée, son bouton disparaît.</figcaption><div class="tel" data-seul></div></figure>
+<figure><figcaption><b>Icône</b>Les quatre couleurs remplissent toute l'icône.</figcaption><div class="tel" data-i="2"></div></figure>
+</div></section>
+<section class="rang"><h2>Le parcours par e-mail</h2><div class="grille">
+<figure><figcaption><b>Se connecter</b>Google reste sur l'écran d'avant.</figcaption><div class="tel" data-e="connexion"></div></figure>
+<figure><figcaption><b>Créer un compte</b>Un seul mot de passe à saisir, qu'on peut afficher.</figcaption><div class="tel" data-e="inscription"></div></figure>
+<figure><figcaption><b>Tes données (nouveau texte, à valider)</b>Une seule fois, avant le premier compte, avec Google comme avec l'e-mail.</figcaption><div class="tel" data-e="inscription" data-feuille></div></figure>
+<figure><figcaption><b>Code reçu par e-mail</b>On reste dans l'app, sans lien à ouvrir.</figcaption><div class="tel" data-e="code"></div></figure>
+<figure><figcaption><b>Mot de passe oublié</b>Ne révèle pas si l'adresse a un compte.</figcaption><div class="tel" data-e="oubli"></div></figure>
+<figure><figcaption><b>Nouveau mot de passe</b>Après le code.</figcaption><div class="tel" data-e="nouveau"></div></figure>
+<figure><figcaption><b>Identifiants refusés</b>Dit quoi faire, sans préciser lequel est faux.</figcaption><div class="tel" data-e="connexion" data-alerte="refus"></div></figure>
+<figure><figcaption><b>Connecté</b>Les repas déjà notés rejoignent le compte.</figcaption><div class="tel" data-e="fini"></div></figure>
+</div></section>
+<section class="rang"><h2>Depuis le menu</h2><p>Une seule ligne s'ajoute sous « Compte » : « Se connecter » ou « Se déconnecter ». Touche-la pour voir la suite.</p><div class="grille">
+<figure><figcaption><b>Menu, sans compte</b>« Se connecter » rouvre le premier écran.</figcaption><div class="tel" data-m="menu"></div></figure>
+<figure><figcaption><b>Menu, connecté</b>« Se déconnecter » demande confirmation.</figcaption><div class="tel" data-m="menu" data-connecte></div></figure>
+<figure><figcaption><b>Se déconnecter</b>Les dernières saisies sont envoyées, puis ce téléphone est vidé.</figcaption><div class="tel" data-m="sortie"></div></figure>
+<figure><figcaption><b>Saisies non envoyées</b>Sans réseau, rien n'est effacé sans le dire.</figcaption><div class="tel" data-m="perte"></div></figure>
+<figure><figcaption><b>Autre compte</b>Ce téléphone garde les données d'un compte à la fois.</figcaption><div class="tel" data-e="connexion" data-alerte="autre"></div></figure>
+</div></section>
+<script>
+const svg=d=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const G='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+const MAIL='<path d="M3 6h18v12H3zM3 7l9 6 9-6"/>',INFO='<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.500v.01"/>',OEIL='<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',BARRE='<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20L20 4"/>';
+let num=0;
+const disque=(x,y,r)=>{const k='k'+num++;return `<clipPath id="${k}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath><g clip-path="url(#${k})">${['#E8D9F7','#BDA7E3','#8FAF8A','#3F5C4A'].map((c,i)=>`<path fill="${c}" d="M${x-r+i*r/2} ${y-r}h${r/2+.5}v${2*r}h-${r/2+.5}z"/>`).join('')}</g>`};
+const DECOR={
+ b:()=>`<circle cx="300" cy="40" r="110" fill="#8FAF8A" opacity=".2"/><circle cx="52" cy="306" r="21" fill="none" stroke="#BDA7E3" stroke-width="9" opacity=".55"/><circle cx="167" cy="196" r="101" fill="#F4F0E8"/>${disque(167,196,92)}`};
+function app(tel){
+  const v=tel.dataset.v||'b',seul='seul' in tel.dataset;
+  let e=tel.dataset.e||'accueil',suite='fini',alerte=tel.dataset.alerte||'',mail='lea@exemple.fr',accepte=false,tempo;
+  const $=q=>tel.querySelector(q),$$=q=>tel.querySelectorAll(q);
+  const retour='<button class="retour" data-va="RET" aria-label="Retour">'+svg('<path d="M15 5l-7 7 7 7"/>')+'</button>';
+  const champMail=val=>`<label class="champ">Adresse e-mail<span class="z"><input type="email" name="mail" autocomplete="email" value="${val}"></span><small class="e" hidden></small></label>`;
+  const champMdp=(l,neuf)=>`<div class="champ"><label for="m${num}">${l}</label><span class="z"><input id="m${num++}" class="avec" type="password" name="mdp" autocomplete="${neuf?'new':'current'}-password"><button type="button" class="voir" aria-label="Afficher le mot de passe" aria-pressed="false">${svg(OEIL)}</button></span>${neuf?'<small>8 caractères au moins.</small>':''}<small class="e" hidden></small></div>`;
+  const ALERTES={refus:'Adresse ou mot de passe incorrect. Réessaie ou choisis un nouveau mot de passe.',autre:'Ce téléphone contient les données d\'un autre compte. Reconnecte-toi avec celui-ci, puis déconnecte-toi pour en changer.'};
+  const ECRANS={
+   accueil:()=>`<div class="ecran v-${v}"><svg class="decor" viewBox="0 0 334 420" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${DECOR[v]()}</svg><div class="bas"><h2 tabindex="-1">Makros</h2><p>Retrouve tes repas et tes séances, même si tu changes de téléphone.</p>
+     <button class="btn google" data-google>${G}Continuer avec Google</button>${seul?'':`<button class="btn mail" data-va="connexion">${svg(MAIL)}Continuer avec un e-mail</button>`}
+     <div class="sans"><button class="lien" data-fin>Continuer sans compte</button>Tes données restent alors sur ce téléphone.</div></div></div>`,
+   connexion:()=>`<form class="ecran form" novalidate>${retour.replace('RET','accueil')}<h2 tabindex="-1">Se connecter</h2><p>Avec l'adresse de ton compte Makros.</p>${alerte?`<div class="alerte" role="alert">${svg(INFO)}<span>${ALERTES[alerte]}</span></div>`:''}${champMail(alerte?mail:'')}${champMdp('Mot de passe')}<button type="button" class="lien g" data-va="oubli">Mot de passe oublié ?</button><button class="btn">Se connecter</button><div class="pied">Pas encore de compte ?<button type="button" class="lien" data-va="inscription">Créer un compte</button></div></form>`,
+   inscription:()=>`<form class="ecran form" novalidate>${retour.replace('RET','accueil')}<h2 tabindex="-1">Créer un compte</h2><p>Ce que tu as déjà noté sera gardé.</p>${champMail('feuille' in tel.dataset?mail:'')}${champMdp('Mot de passe',1)}<button class="btn">Créer mon compte</button><div class="pied">Déjà un compte ?<button type="button" class="lien" data-va="connexion">Se connecter</button></div></form>`,
+   code:()=>`<form class="ecran form" novalidate>${retour.replace('RET',suite==='nouveau'?'oubli':'inscription')}<h2 tabindex="-1">Entre le code</h2><p>${suite==='nouveau'?'Si un compte existe avec':'Nous l\'avons envoyé à'} <b>${mail}</b>${suite==='nouveau'?', un code à 6 chiffres vient d\'y arriver':''}. Regarde aussi les indésirables.${suite==='nouveau'?'':' Rien reçu ? Tu as peut-être déjà un compte : essaie de te connecter.'}</p><input class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Code à 6 chiffres"><button class="btn" disabled style="margin-top:16px">Valider</button><button type="button" class="lien" data-renvoi></button></form>`,
+   oubli:()=>`<form class="ecran form" novalidate>${retour.replace('RET','connexion')}<h2 tabindex="-1">Mot de passe oublié</h2><p>Donne ton adresse : tu recevras un code pour en choisir un nouveau.</p>${champMail('')}<button class="btn">Recevoir un code</button></form>`,
+   nouveau:()=>`<form class="ecran form" novalidate>${retour.replace('RET','connexion')}<h2 tabindex="-1">Nouveau mot de passe</h2><p>Il remplace l'ancien sur tous tes appareils.</p>${champMdp('Nouveau mot de passe',1)}<button class="btn">Enregistrer et me connecter</button></form>`,
+   fini:()=>`<div class="ecran fin"><svg viewBox="0 0 100 100" aria-hidden="true">${disque(50,50,50)}</svg><h2 tabindex="-1">Tu es connecté</h2><p>Tes repas et tes plats de ce téléphone sont rattachés à ton compte.</p><button class="btn" data-va="accueil">Voir ma journée</button></div>`,
+   local:()=>`<div class="ecran fin"><h2 tabindex="-1">C'est parti</h2><p>L'accueil s'ouvre directement. Tu pourras créer un compte plus tard, depuis le menu.</p><button class="btn bord" data-va="accueil">Revoir la connexion</button></div>`};
+  function va(x,focus=true){e=x;clearInterval(tempo);tel.innerHTML=ECRANS[x]();brancher();if(focus)$('h2').focus({preventScroll:true})}
+  function politique(ok){
+    if(accepte)return ok();
+    const fond=$('.ecran');fond.inert=true;
+    tel.insertAdjacentHTML('beforeend',`<div class="voile"></div><section class="feuille" role="dialog" aria-modal="true" aria-label="Tes données"><h3 tabindex="-1">Tes données restent à toi</h3><p>Le compte sert à retrouver ton suivi si tu changes de téléphone.</p><ul><li style="background:var(--lilas)"><b>Ce que garde ton compte</b>Tes repas, tes séances, ton poids, ton profil et ton adresse e-mail.</li><li style="background:var(--lavande)"><b>À l'abri des regards</b>Les autres utilisateurs n'y ont pas accès. Pas de publicité, pas de revente.</li><li style="background:var(--sauge)"><b>Tu gardes la main</b>Une copie ou la suppression, sur simple demande à support@makros.me.</li></ul><button class="lien">Lire la politique de confidentialité</button><div class="deux"><button class="btn bord" data-non>Pas maintenant</button><button class="btn" data-oui>J'accepte</button></div></section>`);
+    const ferme=()=>{$('.voile').remove();$('.feuille').remove();fond.inert=false};
+    $('[data-non]').onclick=$('.voile').onclick=ferme;$('[data-oui]').onclick=()=>{accepte=true;ferme();ok()};
+    tel.onkeydown=k=>{if(k.key==='Escape'&&$('.feuille'))ferme()};
+    return $('.feuille h3');
+  }
+  function charge(b,txt,ok){b.disabled=true;b.textContent=txt;setTimeout(ok,700)}
+  function erreur(input,txt){const c=input.closest('.champ'),s=c.querySelector('.e');s.hidden=!txt;s.textContent=txt;c.classList.toggle('faux',!!txt);input.setAttribute('aria-invalid',!!txt);return !!txt}
+  function brancher(){
+    $$('[data-va]').forEach(b=>b.onclick=()=>{alerte='';va(b.dataset.va)});
+    if($('[data-fin]'))$('[data-fin]').onclick=()=>va('local');
+    if($('[data-google]'))$('[data-google]').onclick=()=>politique(()=>va('fini'))?.focus();
+    if($('.voir'))$('.voir').onclick=ev=>{const b=ev.currentTarget,i=$('[name=mdp]'),on=i.type==='password';i.type=on?'text':'password';b.innerHTML=svg(on?BARRE:OEIL);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Masquer le mot de passe':'Afficher le mot de passe')};
+    if(e==='code'){
+      const c=$('.code'),b=$('form .btn'),r=$('[data-renvoi]');
+      c.oninput=()=>{c.value=c.value.replace(/\D/g,'');b.disabled=c.value.length<6};
+      const attente=()=>{let s=60;const dit=()=>{r.disabled=s>0;r.style.textDecoration=s>0?'none':'';r.textContent=s>0?`Renvoyer un code dans ${s} s`:'Renvoyer un code'};dit();clearInterval(tempo);tempo=setInterval(()=>{s--;dit();if(s<=0)clearInterval(tempo)},1000)};
+      attente();r.onclick=attente;
+    }
+    const f=$('form');if(!f)return;
+    f.onsubmit=ev=>{ev.preventDefault();
+      const m=$('[name=mail]'),p=$('[name=mdp]'),b=f.querySelector('.btn');let faux=[];
+      if(m&&erreur(m,/^\S+@\S+\.\S+$/.test(m.value.trim())?'':'Indique une adresse complète, comme nom@exemple.fr.'))faux.push(m);
+      if(p&&erreur(p,p.value.length>=(e==='connexion'?1:8)?'':e==='connexion'?'Indique ton mot de passe.':'Il manque des caractères : 8 au moins.'))faux.push(p);
+      if(faux.length)return faux[0].focus();
+      if(m)mail=m.value.trim().replace(/[<>&"]/g,'');
+      if(e==='connexion')charge(b,'Connexion…',()=>va('fini'));
+      if(e==='inscription')politique(()=>{suite='fini';charge(b,'Création…',()=>va('code'))})?.focus();
+      if(e==='oubli'){suite='nouveau';charge(b,'Envoi…',()=>va('code'))}
+      if(e==='code')charge(b,'Vérification…',()=>va(suite));
+      if(e==='nouveau')charge(b,'Enregistrement…',()=>va('fini'));
+    };
+  }
+  va(e,false);
+  if('feuille' in tel.dataset)politique(()=>va('code'));
+}
+const MENU=[['Nourriture',["Aujourd'hui",'Plats','Aliments','Semaine de repas','Garde-manger','Courses']],['Sport',['Planning','Séances','Progression']],['Suivi',['Tableau de bord','Poids et mensurations']],['Compte',['Profil et objectifs','Réglages']]];
+function depuisMenu(tel){
+  let connecte='connecte' in tel.dataset;
+  const menu=()=>{tel.innerHTML=`<div class="fondm"></div><div class="voile"></div><nav class="menu" aria-label="Menu"><p class="t">Makros</p>${MENU.map(([t,l])=>`<div><h3>${t}</h3>${l.map(x=>`<button ${x==="Aujourd'hui"?'aria-current="page"':''}>${x}</button>`).join('')}${t==='Compte'?`<button data-c>${connecte?'Se déconnecter':'Se connecter'}</button>`:''}</div>`).join('')}</nav>`;
+    tel.querySelector('[data-c]').onclick=()=>{if(connecte)feuille(false);else{app(tel)}};
+    tel.querySelector('.menu').scrollTop=999};
+  const feuille=perte=>{
+    tel.innerHTML=`<div class="fondm"></div><div class="voile"></div><section class="feuille" role="dialog" aria-label="Se déconnecter"><h3 tabindex="-1">${perte?'Saisies non envoyées':'Se déconnecter ?'}</h3><p>${perte?"Tes dernières saisies n'ont pas pu rejoindre ton compte. Si tu te déconnectes maintenant, elles seront perdues.":'Compte lea@exemple.fr. Tes données restent sur ton compte, mais elles sont effacées de ce téléphone.'}</p><div class="deux" style="margin-top:14px"><button class="btn bord" data-non>Annuler</button><button class="btn" data-oui>${perte?'Quitter':'Déconnexion'}</button></div></section>`;
+    tel.querySelector('[data-non]').onclick=()=>{connecte=true;menu()};
+    tel.querySelector('[data-oui]').onclick=()=>{app(tel)}};
+  ({menu,sortie:()=>feuille(false),perte:()=>feuille(true)})[tel.dataset.m]();
+}
+function icone(tel){
+  const logo=()=>'<svg viewBox="0 0 100 100" role="img" aria-label="Icône Makros">'+(tel.dataset.i==='1'?'<circle cx="50" cy="50" r="50" fill="#3F5C4A"/><circle cx="50" cy="50" r="33" fill="#F4F0E8"/>'+disque(50,50,30):disque(50,50,50))+'</svg>';
+  const vide='<div><i></i>App</div>';
+  tel.innerHTML='<div class="bureau"><div class="grande">'+logo()+'Icône en grand</div>'+vide.repeat(5)+'<div>'+logo()+'<b>Makros</b></div>'+vide.repeat(6)+'</div>';
+}
+document.querySelectorAll('[data-i]').forEach(icone);
+document.querySelectorAll('.tel:not([data-m]):not([data-i])').forEach(app);
+document.querySelectorAll('[data-m]').forEach(depuisMenu);
+</script>
+</body>
+</html>

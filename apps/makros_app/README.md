@@ -2,7 +2,7 @@
 
 Application Flutter de Makros : suivi nutritionnel et sportif. Version complète sur Android, consultation seule sur le Web.
 
-**État (30 décembre 2026) :** gabarit Flutter par défaut. Le back est prêt dans `packages/` ; les écrans à faire sont listés dans [`docs/front/a-faire.md`](../../docs/front/a-faire.md).
+**État (31 décembre 2026) :** ouverture, connexion facultative et synchronisation, accueil, menu, Plats et Aliments (Android). Le Web affiche un message d'attente. Le back est prêt dans `packages/` ; les écrans restants sont listés dans [`docs/front/a-faire.md`](../../docs/front/a-faire.md).
 
 ## Lancer
 
