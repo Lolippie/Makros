@@ -1,6 +1,6 @@
 # Front : à faire
 
-Écrans et flux à brancher sur le back déjà prêt (services de `packages/application`). Aucun écran n'est commencé. Le back est prêt (30 décembre 2026) ; l'écran de séance est conseillé en premier. Charte visuelle retenue : B4 « Bandes » (`docs/front/propositions-charte-2.html`). Détails et décisions dans `AUDIT.md` (section indiquée).
+Écrans et flux à brancher sur le back déjà prêt (services de `packages/application`). Écrans faits (31 décembre 2026) : ouverture, accueil, menu, Plats, Aliments. Le back est prêt ; pour la suite, l'écran de séance est conseillé en premier. Charte visuelle retenue : B4 « Bandes » (`docs/front/propositions-charte-2.html`). Détails et décisions dans `AUDIT.md` (section indiquée).
 
 ## Cibles et planning
 
@@ -35,5 +35,22 @@
 ## Compte
 
 - [ ] **RGPD (F12)** : export (enregistrer ou partager le fichier, synchroniser avant) et suppression du compte avec double confirmation. (§ 12)
-- [ ] **Connexion** : Google toujours proposé ; la connexion par e-mail (inscription, mot de passe oublié) seulement si `emailSignInEnabled`. (§ 33)
-- [ ] **Sécurité de l'app** (§ 32) : identifiants créés en UUID v4 aléatoires ; clés IA dans le coffre sécurisé (`flutter_secure_storage`), jamais dans la base ni les journaux ; Android `android:allowBackup="false"` (ou règles d'exclusion) pour que la base locale (données de santé) ne parte pas dans la sauvegarde Google.
+- [x] **Connexion** (31 décembre 2026) : maquette `docs/front/maquette-connexion.html`, premier écran Forêt, code dans `lib/src/account`. Google toujours proposé, e-mail seulement si `emailSignInEnabled`, codes à 6 chiffres. Données locales rattachées au compte ; synchronisation à la connexion, 5 s après une saisie, à l'ouverture et à la fermeture. Déconnexion depuis le menu : envoi, puis téléphone vidé, avec avertissement si l'envoi échoue. Un téléphone ne garde qu'un compte à la fois. (§ 33)
+- [ ] **Connexion sur le Web** : parcours à part, à maquetter. Le Web est en consultation seule : compte obligatoire, pas de « Continuer sans compte », pas de rattachement de données locales, bouton Google propre au Web. Vérifier la page `web/confidentialite.html` (session du navigateur) quand il sera codé.
+- [ ] **Feuille « Tes données »** : nouveau texte plus rassurant dans la maquette, à valider puis à reprendre dans `policy_sheet.dart`. Quand l'export et la suppression existeront dans l'app, le dire à la place de l'adresse de support.
+- [ ] **Accord IA** : `consentServiceProvider` utilise un stockage en mémoire ; le passer dans le coffre sécurisé avec les écrans IA.
+- [ ] **Sécurité de l'app** (§ 32) : identifiants créés en UUID v4 aléatoires ; clés IA dans le coffre sécurisé (`flutter_secure_storage`), jamais dans la base ni les journaux ; fait : UUID v4 et Android `android:allowBackup="false"`, pour que la base locale (données de santé) ne parte pas dans la sauvegarde Google.
+
+## Navigation et accueil
+
+Maquette : `docs/front/maquette-accueil.html` (validée le 31 décembre 2026).
+
+- [x] **Menu burger** à quatre catégories, sans barre en bas : Nourriture (aujourd'hui, plats, aliments, semaine de repas, garde-manger, courses), Sport (planning, séances, progression), Suivi (tableau de bord, poids et mensurations), Compte (profil et objectifs, réglages et confidentialité). Tout nouvel écran se range dans une catégorie.
+- [x] **Ajout rapide** : bouton rond en bas à droite de l'accueil, trois raccourcis en arc de cercle autour du + (scanner un produit, ajouter un aliment, ajouter un plat) ; ouvert, il bloque les touches sur le contenu derrière.
+- [x] **Cartes retournables** (`flutter_flip_card`) : la carte des calories, et chaque entrée d'un repas du jour, aliment seul ou plat (la carte du repas, elle, reste fixe). Au dos : les macros, le contenu si c'est un plat, un crayon et une poubelle en haut à droite, avec annulation. Un repas vide propose « Ajouter ».
+- [x] **Crayon** : sur un aliment seul, il change la quantité ; sur un plat, il ouvre la modification complète de la copie du jour (quantités, ajout, retrait d'aliments). Le plat enregistré ne change jamais ; la copie est marquée « modifié ». L'ajout ouvre une liste à cocher (plusieurs aliments à la fois, recherche, onglets Tous et Favoris), puis revient aux quantités.
+- [x] **Plats et Aliments** : deux écrans séparés, avec une recherche dans chacun. Plats : une carte par plat, non retournable, avec macros, ingrédients et quantités, sans favoris. Aliments a deux listes, Tous et Favoris. Retirer un favori ne supprime pas l'aliment.
+- [x] **Glissement** (`flutter_slidable`) : seulement sur les listes de plats et d'aliments, jamais sur l'accueil.
+- [ ] **Scanner** : le raccourci affiche « bientôt » ; il faut un package caméra (`mobile_scanner`, à confirmer), puis `OpenFoodFactsService`.
+- [ ] **Modifier un plat ou un aliment enregistré** : on peut seulement les créer et les supprimer.
+- [ ] **Autres entrées du menu** : elles affichent « Cet écran arrive bientôt ». Sans profil, l'accueil dit « sans objectif » et n'invente aucune cible.

@@ -45,7 +45,7 @@ Sans ce fichier, `flutter build apk --release` signe avec la clé de debug : c'e
 ### 2. Cloudflare Pages
 
 1. Créer un compte Cloudflare (offre gratuite : bande passante illimitée, CDN mondial).
-2. Dans **Workers & Pages**, créer un projet Pages nommé `makros`, en mode « Direct Upload ».
+2. Dans **Workers & Pages**, créer un projet Pages nommé `makros-app` (fait le 31 décembre 2026 : `npx wrangler pages project create makros-app --production-branch main` ; le nom `makros` est déjà pris), puis y relier le domaine `makros.me`.
 3. Créer un jeton d'API avec la permission **Cloudflare Pages : Edit**.
 4. Noter l'**Account ID** (tableau de bord, colonne de droite).
 
@@ -78,7 +78,7 @@ Le numéro de version de l'app vient du tag (`0.1.0`), et le numéro de build vi
 
 ## Avant de partager largement
 
-- **Politique de confidentialité** : l'app traite des données de santé (poids, masse grasse). Elle est obligatoire pour le Play Store et nécessaire au RGPD (export et suppression des données : back fait, écrans à faire).
+- **Politique de confidentialité** : page `apps/makros_app/web/confidentialite.html`, publiée avec la version Web. `[[RESPONSABLE]]` y est remplacé à la publication par le secret `PRIVACY_CONTROLLER_NAME`. l'app traite des données de santé (poids, masse grasse). Elle est obligatoire pour le Play Store et nécessaire au RGPD (export et suppression des données : back fait, écrans à faire).
 - **Open Food Facts** : afficher l'attribution (licence ODbL) dans l'app. Le User-Agent identifiant l'app est déjà envoyé.
 - **Identifiant Android** `io.github.lolippie.makros` : définitif après la première distribution.
 - **Avertissement** : les calculs sont des estimations, pas un avis médical.

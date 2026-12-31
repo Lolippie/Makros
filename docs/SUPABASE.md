@@ -32,11 +32,11 @@ Vérification : dans *Table Editor*, chaque table affiche « RLS enabled ».
 
 *Authentication → Providers* :
 
-- **Email** : activé par défaut. Garder « Confirm email » activé.
+- **Email** : activé par défaut. Garder « Confirm email » activé, et régler **Email OTP Length sur 6** : l'app attend un code à 6 chiffres.
 - **Google** :
   1. Dans Google Cloud Console, créer des identifiants OAuth : un client **Web**, et un client **Android** (empreinte SHA-1 de la clé de signature, voir `DEPLOIEMENT.md`).
   2. Dans Supabase, activer Google et coller le *Client ID* et le *Client secret* du client Web.
-  3. Ajouter dans *Authentication → URL Configuration* l'URL du site Web (Cloudflare Pages) et le schéma de redirection Android `io.github.lolippie.makros://login-callback`.
+  3. Ajouter dans *Authentication → URL Configuration* l'URL du site Web (Cloudflare Pages). L'app Android n'a besoin d'aucune redirection : Google passe par le sélecteur du téléphone, l'e-mail par un code.
 
 ### E-mails
 
@@ -60,7 +60,8 @@ Les modèles sont dans `supabase/templates/`. Ils ne sont pas déployés automat
 | Sign-in method removed | `identity_unlinked.html` | Méthode de connexion retirée de ton compte Makros |
 
 - `email_change.html` demande la confirmation aux deux adresses : garder *Secure email change* activé.
-- Le lien en clair sous le bouton n'est volontairement pas cliquable, pour que Brevo ne le réécrive pas.
+- `confirm_signup.html` et `reset_password.html` contiennent un code (`{{ .Token }}`) à saisir dans l'app, pas de lien.
+- Dans les autres modèles, le lien en clair sous le bouton n'est volontairement pas cliquable, pour que Brevo ne le réécrive pas.
 
 ## 4. Configurer l'app
 

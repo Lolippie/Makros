@@ -118,6 +118,20 @@ jobs:
             --dart-define=PRIVACY_POLICY_URL=${{ vars.PRIVACY_POLICY_URL }} \
             --dart-define=EMAIL_SIGN_IN=${{ vars.EMAIL_SIGN_IN }}
 
+      # Le nom n'est pas dans le dépôt, qui est public. Secret plutôt que
+      # variable : il est ainsi masqué dans les journaux.
+      - name: Responsable dans la politique de confidentialité
+        env:
+          RESPONSABLE: ${{ secrets.PRIVACY_CONTROLLER_NAME }}
+        run: |
+          page=apps/makros_app/build/web/confidentialite.html
+          if [ -z "$RESPONSABLE" ]; then
+            echo "::error::Secret PRIVACY_CONTROLLER_NAME manquant (voir docs/DEPLOIEMENT.md)."
+            exit 1
+          fi
+          perl -pi -e 's/\[\[RESPONSABLE\]\]/$ENV{RESPONSABLE}/g' "$page"
+          grep -qF "$RESPONSABLE" "$page"
+
       - name: Secrets Cloudflare présents
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -132,4 +146,4 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy apps/makros_app/build/web --project-name=makros --branch=main
+          command: pages deploy apps/makros_app/build/web --project-name=makros-app --branch=main

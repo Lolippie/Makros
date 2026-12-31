@@ -6,6 +6,7 @@ export 'src/consent_service.dart';
 export 'src/dashboard_service.dart';
 export 'src/feature_flags.dart';
 export 'src/fit_import_service.dart';
+export 'src/journal_service.dart';
 export 'src/meal_generation_service.dart';
 export 'src/planning_service.dart';
 export 'src/profile_service.dart';
