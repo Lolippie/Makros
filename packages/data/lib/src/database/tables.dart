@@ -532,6 +532,10 @@ class ExerciseSettingsTable extends Table with SyncColumns {
   IntColumn get bestPeriodDays => integer().nullable()();
   TextColumn get metric => textEnum<StrengthMetric>().nullable()();
 
+  /// Nouveau nom de l'exercice après un renommage ou une fusion : appliqué
+  /// aux prochains imports.
+  TextColumn get renamedTo => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {userId, exerciseKey};
 }

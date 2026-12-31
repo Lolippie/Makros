@@ -1,17 +1,20 @@
 # makros_app
 
-A new Flutter project.
+Application Flutter de Makros : suivi nutritionnel et sportif. Version complète sur Android, consultation seule sur le Web.
 
-## Getting Started
+**État (30 décembre 2026) :** gabarit Flutter par défaut. Le back est prêt dans `packages/` ; les écrans à faire sont listés dans [`docs/front/a-faire.md`](../../docs/front/a-faire.md).
 
-This project is a starting point for a Flutter application.
+## Lancer
 
-A few resources to get you started if this is your first Flutter project:
+1. À la racine du dépôt : `flutter pub get`.
+2. Copier `config/supabase.example.json` en `config/supabase.json` (ignoré par Git) et le remplir. Voir [`docs/SUPABASE.md`](../../docs/SUPABASE.md).
+3. Ici : `flutter run --dart-define-from-file=config/supabase.json`.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Vérifier
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```bash
+flutter analyze
+flutter test
+```
+
+Publication : [`docs/DEPLOIEMENT.md`](../../docs/DEPLOIEMENT.md).

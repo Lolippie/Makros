@@ -232,4 +232,58 @@ void main() {
     );
     expect(recent.points.map((p) => p.value), [100, 95]);
   });
+
+  WorkoutSet quick(String id, String exercise, double kg) => WorkoutSet(
+    id: id,
+    workoutId: 'live',
+    exercise: exercise,
+    reps: 5,
+    weightKg: kg,
+  );
+
+  test(
+    'séries enregistrées ou retirées en même temps : rien de perdu',
+    () async {
+      await Future.wait([
+        for (final id in ['a', 'b', 'c'])
+          service.logSet(user, quick(id, 'Squat', 50), date: today, now: today),
+      ]);
+      await Future.wait([
+        service.logSet(user, quick('d', 'Squat', 60), date: today, now: today),
+        service.removeSet(user, 'live', 'a'),
+      ]);
+      final stored = await service.workouts.workout(user, 'live');
+      expect(stored!.sets.map((s) => s.id), ['b', 'c', 'd']);
+    },
+  );
+
+  test('fusion de deux exercices : historique et réglages réunis', () async {
+    for (final set in [
+      quick('a', 'Élévations', 10),
+      quick('b', 'ÉLÉVATIONS', 12),
+      quick('c', 'Latérales', 8),
+    ]) {
+      await service.logSet(user, set, date: today, now: today);
+    }
+    await settings.save(
+      ExerciseSettings(
+        userId: user,
+        exercise: 'Élévations',
+        restSeconds: 60,
+        bestPeriodDays: 90,
+      ),
+    );
+    await settings.save(
+      ExerciseSettings(userId: user, exercise: 'Latérales', restSeconds: 75),
+    );
+    expect(await service.renameExercise(user, 'élévations', '  Latérales '), 2);
+    expect((await service.progress(user, today: today)), hasLength(1));
+    final merged = await settings.stored(user, 'Latérales');
+    expect((merged.restSeconds, merged.bestPeriodDays), (75, 90));
+    expect((await settings.stored(user, 'Élévations')).restSeconds, isNull);
+    await expectLater(
+      () => service.renameExercise(user, 'Latérales', ' '),
+      throwsArgumentError,
+    );
+  });
 }

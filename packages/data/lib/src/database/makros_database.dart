@@ -55,8 +55,9 @@ class MakrosDatabase extends _$MakrosDatabase {
   /// v12 : séances de musculation (suivi des charges).
   /// v13 : accords datés et versionnés (avertissement médical).
   /// v14 : sucres, graisses saturées et sel figés dans les ingrédients.
+  /// v15 : réglages du suivi des charges. v16 : exercices renommés.
   @override
-  int get schemaVersion => 15;
+  int get schemaVersion => 16;
 
   /// Tables synchronisées avec Supabase, dans un ordre compatible avec les
   /// clés étrangères (parents avant enfants).
@@ -126,6 +127,12 @@ class MakrosDatabase extends _$MakrosDatabase {
         }
       }
       if (from < 15) await m.createTable(exerciseSettingsTable);
+      if (from == 15) {
+        await m.addColumn(
+          exerciseSettingsTable,
+          exerciseSettingsTable.renamedTo,
+        );
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

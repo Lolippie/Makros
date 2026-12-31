@@ -52,7 +52,7 @@ class NoStrengthSetsException implements Exception {
 /// Import d'une séance de musculation Garmin (fichier FIT d'origine) dans le
 /// suivi des charges.
 class FitImportService {
-  FitImportService({required this.workouts});
+  FitImportService({required this.workouts, required this.settings});
 
   /// Une charge sous cette part de la médiane de l'exercice est signalée.
   static const unusualWeightRatio = 0.5;
@@ -61,29 +61,39 @@ class FitImportService {
   static const unknownExercise = 'Exercice à préciser';
 
   final WorkoutRepository workouts;
+  final ExerciseSettingsRepository settings;
 
   /// Lit [bytes] et propose une séance. Lève [FitFormatException] (fichier
-  /// invalide) ou [NoStrengthSetsException].
+  /// invalide) ou [NoStrengthSetsException]. Les exercices déjà renommés
+  /// par l'utilisateur reçoivent leur nouveau nom.
   Future<FitImportPreview> preview(String userId, Uint8List bytes) async {
     final file = FitStrengthFile.parse(bytes);
     final id = file.workoutId(userId);
+    final renames = await settings.renames(userId);
     final sets = <WorkoutSet>[];
     final warnings = <String, FitSetWarning>{};
     final withoutWeight = <WorkoutSet>[];
     for (final (index, source) in file.sets.indexed) {
       final reps = source.reps ?? 0;
       if (reps < 1 || source.category == fitWarmUpCategory) continue;
-      final name = source.exercise ?? unknownExercise;
+      final read = source.exercise ?? unknownExercise;
+      final name = read.length > 100 ? read.substring(0, 100) : read;
+      // Le nom provisoire couvre des exercices différents : jamais remplacé.
+      final renamed = source.exercise == null
+          ? null
+          : renames[exerciseKeyOf(name)];
       final set = WorkoutSet(
         // Position dans le fichier : identifiant stable d'un import à l'autre.
         id: '$id-$index',
         workoutId: id,
-        exercise: name.length > 100 ? name.substring(0, 100) : name,
+        exercise: renamed ?? name,
         reps: reps.clamp(1, 1000),
         weightKg: (source.weightKg ?? 0).clamp(0, 1000).toDouble(),
       );
       sets.add(set);
-      if (!source.named) warnings[set.id] = FitSetWarning.exerciseName;
+      if (!source.named && renamed == null) {
+        warnings[set.id] = FitSetWarning.exerciseName;
+      }
       if (set.weightKg == 0) withoutWeight.add(set);
     }
     if (sets.isEmpty) throw const NoStrengthSetsException();

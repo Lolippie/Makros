@@ -264,4 +264,110 @@ void main() {
     await c.engine.sync();
     expect(remote.rows('weight_entries').single['id'], 'w-c');
   });
+
+  WeekPlan week(String owner, String id, SportType sport) => WeekPlan(
+    id: id,
+    userId: owner,
+    weekStart: DateTime.utc(2026, 11, 30),
+    days: [
+      PlannedActiveDay(
+        id: '$id-d',
+        weekPlanId: id,
+        date: day,
+        sessions: [
+          PlannedSession(
+            id: '$id-s',
+            sportType: sport,
+            intensity: ActivityIntensity.moderate,
+            durationMinutes: 45,
+          ),
+        ],
+      ),
+    ],
+    createdAt: day,
+    updatedAt: day,
+  );
+
+  test('rattachement : le compte a déjà les mêmes données', () async {
+    const localId = 'local';
+    final settings = ExerciseSettingsRepository(a.db, clock: () => a.now);
+    Future<void> rest(String owner, String exercise, int seconds) =>
+        settings.save(
+          ExerciseSettings(
+            userId: owner,
+            exercise: exercise,
+            restSeconds: seconds,
+          ),
+        );
+    final weeks = WeekPlanRepository(a.db, clock: () => a.now);
+    await acceptPrivacyPolicy(a.db, localId);
+    await rest(user, 'Squat', 100);
+    await rest(localId, 'Dips', 60);
+    await weeks.saveWeekPlan(week(user, 'compte', SportType.gym));
+    a.tick();
+    await rest(localId, 'Squat', 200);
+    await rest(user, 'Dips', 90);
+    await weeks.saveWeekPlan(week(localId, 'hors-ligne', SportType.running));
+
+    await a.engine.adoptLocalData(localId);
+    // Réglages : le plus récent. Semaine : celle du compte.
+    expect((await settings.stored(user, 'Squat')).restSeconds, 200);
+    expect((await settings.stored(user, 'Dips')).restSeconds, 90);
+    expect((await weeks.weekOf(user, day))!.id, 'compte');
+    expect(await a.db.select(a.db.plannedSessions).get(), hasLength(1));
+    a.tick();
+    await a.sync();
+    expect(remote.rows('exercise_settings'), hasLength(2));
+  });
+
+  test('même semaine créée sur deux appareils : pas de blocage', () async {
+    for (final (device, id) in [(a, 'wa'), (b, 'wb')]) {
+      await WeekPlanRepository(
+        device.db,
+        clock: () => device.now,
+      ).saveWeekPlan(week(user, id, SportType.gym));
+    }
+    await a.sync();
+    await b.sync();
+    a.tick();
+    await a.sync();
+    for (final device in [a, b]) {
+      final stored = await WeekPlanRepository(device.db).weekOf(user, day);
+      expect(stored!.id, 'wa');
+      expect(stored.days.single.sessions.single.id, 'wa-s');
+    }
+    expect(remote.rows('week_plans'), hasLength(1));
+  });
+
+  test('même jour ajouté sur deux appareils : pas de blocage', () async {
+    final weeksA = WeekPlanRepository(a.db, clock: () => a.now);
+    final weeksB = WeekPlanRepository(b.db, clock: () => b.now);
+    final base = week(user, 'w', SportType.gym);
+    await weeksA.saveWeekPlan(base);
+    await a.sync();
+    await b.sync();
+    WeekPlan withTuesday(String id) => WeekPlan(
+      id: 'w',
+      userId: user,
+      weekStart: base.weekStart,
+      days: [
+        ...base.days,
+        PlannedActiveDay(
+          id: id,
+          weekPlanId: 'w',
+          date: day.add(const Duration(days: 1)),
+          sessions: const [],
+        ),
+      ],
+      createdAt: day,
+      updatedAt: day,
+    );
+    a.tick();
+    b.tick();
+    await weeksA.saveWeekPlan(withTuesday('mardi-a'));
+    await weeksB.saveWeekPlan(withTuesday('mardi-b'));
+    await a.sync();
+    await b.sync();
+    expect((await weeksB.weekOf(user, day))!.days.last.id, 'mardi-a');
+  });
 }
