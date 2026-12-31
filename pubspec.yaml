@@ -13,7 +13,7 @@ workspace:
   - packages/application
 
 dev_dependencies:
-  melos: ^8.0.0
+  melos: ^8.11.1
 
 melos:
   scripts:

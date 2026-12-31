@@ -11,7 +11,7 @@ resolution: workspace
 dependencies:
   crypto: ^3.0.8
   drift: ^2.36.0
-  http: ^1.6.0
+  http: ^1.7.0
   makros_core: ^1.0.0
   makros_models: ^1.0.0
   sqlite3: ^3.9.2
