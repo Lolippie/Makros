@@ -81,6 +81,9 @@ void main() {
       );
       await repo.deleteFood('off-oats');
       expect(await repo.search('u1', 'OFF'), isEmpty);
+      expect((await repo.foods('u1')).any((f) => f.id == 'off-oats'), isFalse);
+      await repo.restoreFood('off-oats');
+      expect((await repo.foods('u1')).any((f) => f.id == 'off-oats'), isTrue);
     });
   });
 

@@ -94,6 +94,22 @@ class FoodRepository {
     return rows.map(_toFood).toList(growable: false);
   }
 
+  /// Tous les aliments de l'utilisateur et du cache partagé, par nom.
+  Future<List<Food>> foods(String userId) async {
+    final rows =
+        await (_db.select(_db.foods)
+              ..where(
+                (f) =>
+                    f.deletedAt.isNull() &
+                    (f.userId.equals(userId) | f.userId.isNull()),
+              )
+              ..orderBy([
+                (f) => OrderingTerm(expression: f.name.collate(Collate.noCase)),
+              ]))
+            .get();
+    return rows.map(_toFood).toList(growable: false);
+  }
+
   Future<Food?> byBarcode(String userId, String barcode) async {
     final rows =
         await (_db.select(_db.foods)..where(
@@ -119,6 +135,19 @@ class FoodRepository {
       FoodsCompanion.custom(
         deletedAt: Constant(now),
         updatedAt: Constant(now),
+        version: _db.foods.version + const Constant(1),
+      ),
+    );
+  }
+
+  /// Annule [deleteFood] sans changer l'origine de la fiche.
+  Future<void> restoreFood(String id) async {
+    await (_db.update(
+      _db.foods,
+    )..where((f) => f.id.equals(id) & f.deletedAt.isNotNull())).write(
+      FoodsCompanion.custom(
+        deletedAt: const Constant(null),
+        updatedAt: Constant(_clock()),
         version: _db.foods.version + const Constant(1),
       ),
     );
