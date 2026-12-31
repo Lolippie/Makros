@@ -53,4 +53,42 @@ void main() {
     );
     expect((await repository.effective('u1', 'Dips')).restSeconds, 60);
   });
+
+  test('changements de nom : suivis, inversés, oubliés', () async {
+    final db = MakrosDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final repository = ExerciseSettingsRepository(db, clock: () => now);
+    await repository.rename('u1', 'A', 'B');
+    await repository.rename('u1', 'B', 'C');
+    expect(await repository.renames('u1'), {'a': 'C', 'b': 'C'});
+    await repository.reset('u1', 'A');
+    await repository.rename('u1', 'C', 'A');
+    expect(await repository.renames('u1'), {'b': 'A', 'c': 'A'});
+    await repository.forgetRename('u1', 'B');
+    await repository.rename('u1', 'a', 'A'); // casse seule
+    expect(await repository.renames('u1'), {'c': 'A'});
+    expect(await repository.renames('u2'), isEmpty);
+  });
+
+  test('migration v15 → v16 : réglages conservés', () async {
+    final dir = await Directory.systemTemp.createTemp('makros_migration');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File('${dir.path}/makros.sqlite');
+    final v15 = MakrosDatabase(NativeDatabase(file));
+    await ExerciseSettingsRepository(
+      v15,
+      clock: () => now,
+    ).save(ExerciseSettings(userId: 'u1', exercise: 'Dips', restSeconds: 60));
+    await v15.customStatement(
+      'ALTER TABLE exercise_settings DROP COLUMN renamed_to',
+    );
+    await v15.customStatement('PRAGMA user_version = 15');
+    await v15.close();
+    final db = MakrosDatabase(NativeDatabase(file));
+    addTearDown(db.close);
+    final repository = ExerciseSettingsRepository(db, clock: () => now);
+    expect((await repository.stored('u1', 'Dips')).restSeconds, 60);
+    await repository.rename('u1', 'Dips', 'Dips lestés');
+    expect((await repository.stored('u1', 'Dips lestés')).restSeconds, 60);
+  });
 }

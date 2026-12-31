@@ -12,7 +12,7 @@ Deux workflows GitHub Actions :
 - `.github/workflows/ci.yml` : à chaque push sur `main` et à chaque pull request, vérifie le format, l'analyse statique (`--fatal-infos`) et les tests des packages et de l'app.
 - `.github/workflows/release.yml` : sur un tag de version, relance d'abord la CI, puis publie l'APK et la version Web. **Rien n'est publié si un contrôle échoue.**
 
-> La version Web en consultation seule n'a de données à afficher qu'une fois la synchronisation Supabase en place (lot F11) : les saisies se font sur le téléphone. Avant F11, le Web déployé n'affiche que l'écran par défaut.
+> La synchronisation Supabase est prête côté back, mais aucun écran n'existe encore : le Web et l'APK déployés n'affichent que l'écran par défaut de Flutter.
 
 ## Configuration initiale (une seule fois)
 
@@ -78,7 +78,7 @@ Le numéro de version de l'app vient du tag (`0.1.0`), et le numéro de build vi
 
 ## Avant de partager largement
 
-- **Politique de confidentialité** : l'app traite des données de santé (poids, masse grasse). Elle est obligatoire pour le Play Store et nécessaire au RGPD (lot F12 : export et suppression des données).
-- **Open Food Facts** : afficher l'attribution (licence ODbL) et envoyer un User-Agent identifiant l'app (lot F10).
+- **Politique de confidentialité** : l'app traite des données de santé (poids, masse grasse). Elle est obligatoire pour le Play Store et nécessaire au RGPD (export et suppression des données : back fait, écrans à faire).
+- **Open Food Facts** : afficher l'attribution (licence ODbL) dans l'app. Le User-Agent identifiant l'app est déjà envoyé.
 - **Identifiant Android** `io.github.lolippie.makros` : définitif après la première distribution.
 - **Avertissement** : les calculs sont des estimations, pas un avis médical.

@@ -12,6 +12,49 @@ class WorkoutRepository {
   final MakrosDatabase _db;
   final Clock _clock;
 
+  /// Exécute [action] d'un seul tenant : une autre écriture attend la fin.
+  /// Indispensable pour lire une séance, la modifier puis l'enregistrer.
+  Future<T> atomically<T>(Future<T> Function() action) =>
+      _db.transaction(action);
+
+  /// Renomme [from] en [to] dans toutes les séances de [userId], sans tenir
+  /// compte de la casse. Renvoie le nombre de séries modifiées.
+  Future<int> renameExercise(String userId, String from, String to) =>
+      _db.transaction(() async {
+        final now = _clock();
+        final key = exerciseKeyOf(from);
+        final query =
+            _db.select(_db.workoutSets).join([
+              innerJoin(
+                _db.workouts,
+                _db.workouts.id.equalsExp(_db.workoutSets.workoutId),
+                useColumns: false,
+              ),
+            ])..where(
+              _db.workouts.userId.equals(userId) &
+                  _db.workoutSets.deletedAt.isNull(),
+            );
+        // Comparaison en Dart : SQLite ne met pas les accents en minuscules.
+        final ids = [
+          for (final row in await query.get())
+            if (row.readTable(_db.workoutSets) case final set
+                when exerciseKeyOf(set.exercise) == key && set.exercise != to)
+              set.id,
+        ];
+        for (final id in ids) {
+          await (_db.update(
+            _db.workoutSets,
+          )..where((s) => s.id.equals(id))).write(
+            WorkoutSetsCompanion.custom(
+              exercise: Constant(to),
+              updatedAt: Constant(now),
+              version: _db.workoutSets.version + const Constant(1),
+            ),
+          );
+        }
+        return ids.length;
+      });
+
   /// Crée ou remplace une séance et ses séries ; une série retirée est
   /// supprimée.
   Future<void> saveWorkout(Workout workout) => _db.transaction(() async {

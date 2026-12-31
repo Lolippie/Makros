@@ -59,6 +59,12 @@ class SyncEngine {
   static const pullOverlap = Duration(minutes: 2);
 
   static const _goalsTable = 'user_goals';
+
+  /// Contraintes d'unicité en plus de la clé primaire.
+  static const _uniqueKeys = {
+    'week_plans': ['user_id', 'week_start'],
+    'planned_days': ['week_plan_id', 'date'],
+  };
   static const _remoteOnlyColumns = {'server_updated_at'};
   static const _markers = [
     ('target_weight_achieved', 'target_weight_achieved_at'),
@@ -91,10 +97,15 @@ class SyncEngine {
 
   /// Rattache les données saisies hors connexion ([fromUserId], identifiant
   /// local) au compte [userId], et les marque pour envoi.
+  ///
+  /// Si le compte a déjà la même donnée (profil, accord, réglage, cible du
+  /// jour…), la plus récente est gardée. Une semaine déjà planifiée sur le
+  /// compte est conservée : celle saisie hors connexion est abandonnée.
   Future<void> adoptLocalData(String fromUserId) => _db.transaction(() async {
     if (fromUserId == userId) return;
     for (final table in _db.syncedTables) {
       if (!_hasColumn(table, 'user_id')) continue;
+      await _resolveAdoption(table, fromUserId);
       await _db.customUpdate(
         'UPDATE ${table.actualTableName} SET user_id = ?, updated_at = ?, '
         'version = version + 1 WHERE user_id = ?',
@@ -107,6 +118,88 @@ class SyncEngine {
       );
     }
   });
+
+  Future<void> _resolveAdoption(
+    TableInfo<Table, Object?> table,
+    String fromUserId,
+  ) async {
+    final name = table.actualTableName;
+    if (name == 'week_plans') {
+      final twins = await _db
+          .customSelect(
+            'SELECT id FROM week_plans WHERE user_id = ? AND week_start IN '
+            '(SELECT week_start FROM week_plans WHERE user_id = ?)',
+            variables: [
+              Variable.withString(fromUserId),
+              Variable.withString(userId),
+            ],
+          )
+          .get();
+      for (final row in twins) {
+        await _dropPlanning(name, row.data['id']! as String);
+      }
+      return;
+    }
+    final keys = [for (final c in table.$primaryKey) c.name];
+    if (!keys.remove('user_id')) return;
+    Future<void> drop(String loser, String winner, {bool older = false}) =>
+        _db.customUpdate(
+          'DELETE FROM $name WHERE user_id = ? AND EXISTS ('
+          'SELECT 1 FROM $name AS o WHERE o.user_id = ?'
+          '${keys.map((k) => ' AND o.$k = $name.$k').join()}'
+          '${older ? ' AND o.updated_at > $name.updated_at' : ''})',
+          variables: [Variable.withString(loser), Variable.withString(winner)],
+          updates: {table},
+          updateKind: UpdateKind.delete,
+        );
+    await drop(userId, fromUserId, older: true);
+    await drop(fromUserId, userId);
+  }
+
+  /// Retire de la base locale une semaine ou une journée et ce qu'elle
+  /// contient. Réservé aux lignes jamais envoyées.
+  Future<void> _dropPlanning(String table, String id) async {
+    const days = 'SELECT id FROM planned_days WHERE week_plan_id = ?';
+    final statements = table == 'week_plans'
+        ? const [
+            'DELETE FROM planned_sessions WHERE planned_day_id IN ($days)',
+            'DELETE FROM planned_days WHERE week_plan_id = ?',
+            'DELETE FROM week_plans WHERE id = ?',
+          ]
+        : const [
+            'DELETE FROM planned_sessions WHERE planned_day_id = ?',
+            'DELETE FROM planned_days WHERE id = ?',
+          ];
+    for (final sql in statements) {
+      await _db.customUpdate(
+        sql,
+        variables: [Variable.withString(id)],
+        updates: {_db.weekPlans, _db.plannedDays, _db.plannedSessions},
+        updateKind: UpdateKind.delete,
+      );
+    }
+  }
+
+  /// Même semaine ou même jour créé sur deux appareils, sous deux
+  /// identifiants : celui du serveur est gardé, car il est unique là-bas
+  /// aussi. Sans cela, la synchronisation resterait bloquée.
+  Future<void> _dropLocalTwin(
+    String table,
+    Map<String, Object?> incoming,
+  ) async {
+    final unique = _uniqueKeys[table];
+    if (unique == null) return;
+    final twin = await _db
+        .customSelect(
+          'SELECT id FROM $table WHERE '
+          '${unique.map((k) => '$k = ?').join(' AND ')} AND id <> ?',
+          variables: [
+            for (final k in [...unique, 'id']) Variable(incoming[k]),
+          ],
+        )
+        .getSingleOrNull();
+    if (twin != null) await _dropPlanning(table, twin.data['id']! as String);
+  }
 
   // ---------------------------------------------------------------- pull
 
@@ -140,6 +233,7 @@ class SyncEngine {
   ) async {
     final local = await _localRow(table, incoming);
     if (local == null) {
+      await _dropLocalTwin(table.actualTableName, incoming);
       await _upsertLocal(table, incoming);
       return;
     }

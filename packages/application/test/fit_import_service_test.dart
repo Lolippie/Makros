@@ -11,12 +11,14 @@ void main() {
   final start = DateTime.utc(2026, 12, 30, 17);
   late MakrosDatabase db;
   late WorkoutRepository workouts;
+  late ExerciseSettingsRepository settings;
   late FitImportService service;
 
   setUp(() {
     db = MakrosDatabase(NativeDatabase.memory());
     workouts = WorkoutRepository(db, clock: () => start);
-    service = FitImportService(workouts: workouts);
+    settings = ExerciseSettingsRepository(db, clock: () => start);
+    service = FitImportService(workouts: workouts, settings: settings);
   });
   tearDown(() => db.close());
 
@@ -59,6 +61,14 @@ void main() {
     );
     expect(preview.existing, isNull);
     expect(await workouts.workouts(user), isEmpty);
+  });
+
+  test('exercice renommé : nouveau nom repris à l’import', () async {
+    await settings.rename(user, 'squat', 'Squat barre');
+    final preview = await service.preview(user, file);
+    final last = preview.workout.sets.last;
+    expect(last.exercise, 'Squat barre');
+    expect(preview.warnings[last.id], isNull);
   });
 
   test('réimporter le même fichier retrouve la séance, sans doublon', () async {
