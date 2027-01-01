@@ -107,11 +107,14 @@ svg.i{width:24px;height:24px;stroke:currentColor;stroke-width:2;fill:none;stroke
 .coche input{width:24px;height:24px;accent-color:var(--encre)} .coche:has(:checked){background:var(--lilas)} .coche:has(:disabled){background:none;cursor:default}
 .apercu{margin-top:12px;padding:0 4px;font-size:13px} .apercu>p{font-size:26px} .feuille .faute{font-weight:700}
 .fin{display:flex;gap:8px} .fin .btn{margin-top:12px} .fin [data-non]{border:1.5px solid var(--encre)} .btn:disabled{opacity:.45;cursor:default}
+/* ajout d'un plat : la liste, puis le repas */
+.choixplat{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;text-align:left;background:var(--blanc);border-radius:16px;padding:8px 16px 8px 14px;margin-bottom:6px;font-size:13px} .choixplat[hidden]{display:none} .choixplat span{flex:1} .choixplat strong{display:block;font-size:15px} .choixplat b{font-size:14px;white-space:nowrap}
+.ou{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:72px;text-align:left;border-radius:22px;padding:10px 20px;margin-bottom:8px;font-size:14px} .ou .t{font-size:22px}
 /* cartes : coins plus ronds, chiffres plus grands, lignes claires posées sur les bulles */
 .total .face,.repas,.grand,.boite{border-radius:30px}
 .haut{padding:22px 22px 24px} .haut .kcal{font-size:76px;line-height:1;letter-spacing:-.045em;margin:2px 0 6px -3px}
 .cols{margin:0 10px;border-radius:22px;overflow:hidden} .cols div{padding:16px 6px 16px 14px}
-.repas{padding:20px 10px 4px} .repas.creux{padding-bottom:10px} .entete{padding:0 10px} .repas h4,.fiche h3{font-size:25px} .repas .k{font-size:36px;line-height:.95;letter-spacing:-.04em}
+.repas{padding:20px 10px 4px} .repas.creux{padding-bottom:10px} .repas .btn{margin:14px 0 6px} .repas:not(.creux) .btn{margin-top:0} .repas:not(.creux) .aliments{margin-bottom:6px} .entete{padding:0 10px} .repas h4,.fiche h3{font-size:25px} .repas .k{font-size:36px;line-height:.95;letter-spacing:-.04em}
 .repas .aliments{margin-top:18px} .aliment{border-radius:20px;padding:8px 6px 8px 14px}
 .lilas .aliment,.lavande .aliment,.sauge .aliment{background:#fffdf9c7}
 .fiche{padding:20px 10px 6px} .fiche .entete{padding-right:0} .total-plat{font-size:36px;letter-spacing:-.04em;padding:0 10px} .fiche .trio,.fiche dl,.fiche h4{margin-left:10px}
@@ -135,13 +138,15 @@ svg.i{width:24px;height:24px;stroke:currentColor;stroke-width:2;fill:none;stroke
 <main>
 <figure><figcaption><b>Ouverture</b>Fond crème et disque aux quatre bandes.</figcaption>
 <div class="tel ouv"><svg viewBox="0 0 100 100" role="img" aria-label="Logo Makros provisoire"><defs><clipPath id="d"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#d)"><path fill="#E8D9F7" d="M0 0h25v100H0z"/><path fill="#BDA7E3" d="M25 0h25v100H25z"/><path fill="#8FAF8A" d="M50 0h25v100H50z"/><path fill="#3F5C4A" d="M75 0h25v100H75z"/></g></svg><p class="t">Makros</p></div></figure>
-<figure><figcaption><b>Accueil</b>Menu en haut à gauche, ajout rapide en bas à droite, une carte par repas avec ses bulles en fond.</figcaption><div class="tel" data-app="accueil"></div></figure>
+<figure><figcaption><b>Accueil</b>Menu en haut à gauche, ajout rapide en bas à droite, une carte par repas. « Ajouter un élément » est toujours là, repas vide ou rempli.</figcaption><div class="tel" data-app="accueil"></div></figure>
 <figure><figcaption><b>Dos d'un aliment</b>Ses macros, le crayon et la poubelle.</figcaption><div class="tel" data-app="aliment"></div></figure>
 <figure><figcaption><b>Crayon sur un aliment</b>On change seulement la quantité.</figcaption><div class="tel" data-app="modif-aliment"></div></figure>
 <figure><figcaption><b>Dos d'un plat</b>Ses macros et ce qu'il contient, le crayon et la poubelle.</figcaption><div class="tel" data-app="plat"></div></figure>
 <figure><figcaption><b>Crayon sur un plat</b>On modifie la copie du jour : quantités, ajout, retrait. Le plat enregistré ne change pas.</figcaption><div class="tel" data-app="modif-plat"></div></figure>
 <figure><figcaption><b>Ajouter des aliments au plat</b>On coche un ou plusieurs aliments, avec recherche et favoris, puis on règle les quantités.</figcaption><div class="tel" data-app="choisir"></div></figure>
 <figure><figcaption><b>Ajout rapide</b>Trois raccourcis en arc de cercle autour du +.</figcaption><div class="tel" data-app="rapide"></div></figure>
+<figure><figcaption><b>Ajouter un plat (nouveau)</b>Depuis le + : on touche un plat, rien n'est encore ajouté.</figcaption><div class="tel" data-app="liste-plats"></div></figure>
+<figure><figcaption><b>Choisir le repas (nouveau)</b>On touche le repas voulu, l'ajout est fait. Même étape pour les aliments, après les quantités. Sautée si on est parti du bouton d'un repas.</figcaption><div class="tel" data-app="ou"></div></figure>
 <figure><figcaption><b>Menu</b>Quatre catégories en grand texte sur fond forêt.</figcaption><div class="tel" data-app="menu"></div></figure>
 <figure><figcaption><b>Dos des calories</b>Les ronds, puis un bloc de couleur par macro.</figcaption><div class="tel" data-app="dos"></div></figure>
 <figure><figcaption><b>Plats</b>Une carte par plat : macros, ingrédients et quantités. Glisser pour supprimer.</figcaption><div class="tel" data-app="plats"></div></figure>
@@ -180,7 +185,7 @@ const CHOIX=[['Scanner','lavande','<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v
 const barre=(l,v,max,txt)=>`<div class="barre" style="--p:${Math.min(100,max?v/max*100:0)}%"><p><span>${l}</span><span>${txt||`${n(v)} / ${n(max)} g`}</span></p><i></i></div>`;
 function app(tel){
   const vue=tel.dataset.app;
-  let ecran=vue==='plats'?'Plats':vue==='aliments'||vue==='favoris'?'Aliments':"Aujourd'hui",favoris=vue==='favoris',menu=vue==='menu',rapide=vue==='rapide',annuler=null,brouillon=null;
+  let ecran=vue==='plats'?'Plats':vue==='aliments'||vue==='favoris'?'Aliments':"Aujourd'hui",favoris=vue==='favoris',menu=vue==='menu',rapide=vue==='rapide',annuler=null,brouillon=null,ajout=null,vers=null;
   const dos=new Set(vue==='dos'?['total']:vue==='aliment'?['Skyr']:vue==='plat'?[PLATS[1].nom]:[]);
   const repas=REPAS.map(r=>({...r,al:[...r.al]}));
   const listes={plats:[...PLATS],aliments:ALIMENTS.map(x=>[...x])};
@@ -203,8 +208,9 @@ function app(tel){
     return scene(a.id,'aliment',`<div class="tete"><div><strong>${a.nom}</strong>${sous}</div><b>${n(v('kcal'))} kcal</b><button class="ico" data-t aria-label="Détail : ${a.nom}">${svg(TOURNE)}</button></div>`,
     `<div class="tete"><div><strong>${a.nom}</strong>${a.al?'':n(a.q)+' '+a.u+', '}${n(v('kcal'))} kcal</div><button class="ico" data-t aria-label="Fermer le détail : ${a.nom}">${svg(TOURNE)}</button><button class="ico" data-modif="${a.id}" aria-label="${a.al?'Modifier le plat':'Modifier la quantité'} : ${a.nom}">${svg(CRAYON)}</button><button class="ico poub" data-jeter="${a.id}" aria-label="Supprimer ${a.nom}">${svg(POUBELLE)}</button></div>
      ${detail(v)}${a.al?`<ul>${a.al.map(x=>`<li>${x.nom}<b>${n(x.q)} ${x.u}</b></li>`).join('')}</ul>`:''}`,a.nom)};
-  const carteRepas=r=>!r.al.length?`<article class="repas creux ${r.c}"><div class="entete"><div><h4>${r.quand}</h4><p>Il te reste ${n(CIBLE.kcal-s('kcal'))} kcal et ${n(CIBLE.p-s('p'))} g de protéines.</p></div></div><button class="btn" data-ajout>Ajouter</button></article>`
-   :`<article class="repas ${r.c}"><div class="entete"><div><h4>${r.quand}</h4><p>${MACROS.map(([k,l])=>`${l[0]} ${n(somme(r.al,k))} g`).join(', ')}</p></div><div class="t k">${n(somme(r.al,'kcal'))}<small>kcal</small></div></div><div class="aliments">${r.al.map(entree).join('')}</div></article>`;
+  const ajouter=r=>`<button class="btn" data-ajout="${repas.indexOf(r)}" aria-label="Ajouter un élément : ${r.quand}">Ajouter un élément</button>`;
+  const carteRepas=r=>!r.al.length?`<article class="repas creux ${r.c}"><div class="entete"><div><h4>${r.quand}</h4><p>Il te reste ${n(CIBLE.kcal-s('kcal'))} kcal et ${n(CIBLE.p-s('p'))} g de protéines.</p></div></div>${ajouter(r)}</article>`
+   :`<article class="repas ${r.c}"><div class="entete"><div><h4>${r.quand}</h4><p>${MACROS.map(([k,l])=>`${l[0]} ${n(somme(r.al,k))} g`).join(', ')}</p></div><div class="t k">${n(somme(r.al,'kcal'))}<small>kcal</small></div></div><div class="aliments">${r.al.map(entree).join('')}</div>${ajouter(r)}</article>`;
   const accueil=()=>`${scene('total','',recto(),verso(),'Calories')}<div class="titre"><h3>Mes repas</h3><span>${repas.filter(r=>r.al.length).length} sur 4</span></div>${repas.map(carteRepas).join('')}`;
   const ligne=(x,i,type)=>`<div class="plat" data-nom="${x[0]}"><div class="glisse"><div class="ligne"><div><strong>${x[0]}</strong><small>${x[3]?`<svg class="etoile" viewBox="0 0 24 24" role="img" aria-label="Favori">${ETOILE}</svg>`:''}${x[1]}</small></div><b>${x[2]} kcal</b><button class="plus" aria-label="Actions pour ${x[0]}">⋯</button></div>${type!=='favoris'?`<button class="act fav ${x[3]?'oui':''}" data-fav="${i}" data-type="${type}" aria-pressed="${!!x[3]}">${svg(ETOILE)}Favori</button>`:''}<button class="act sup" data-sup="${i}" data-type="${type}">${svg(POUBELLE)}${type==='favoris'?'Retirer':'Supprimer'}</button></div></div>`;
   // [élément, index dans la liste d'origine] : les favoris sont une vue filtrée des aliments
@@ -224,17 +230,36 @@ function app(tel){
    <div class="rapide">${CHOIX.map(([l,c,d,nom])=>`<button class="choix" aria-label="${nom}"><span class="${c}">${svg(d)}</span>${l}</button>`).join('')}<button class="ouvre">${svg('<path d="M12 5v14M5 12h14"/>')}</button></div>
    <nav class="menu" aria-label="Menu" hidden><div><p class="t">Makros</p><button class="ico" data-fermer aria-label="Fermer le menu">${svg('<path d="M6 6l12 12M18 6L6 18"/>')}</button></div>${MENU.map(([t,c,l])=>`<section class="cat ${c}"><h3>${t}</h3>${l.map(x=>`<button data-e="${x}">${x}</button>`).join('')}</section>`).join('')}</nav><section class="feuille" role="dialog" aria-modal="true" aria-label="Modifier le repas" hidden></section>`;
   function dessus(){
-    $('.voile').hidden=!menu&&!rapide&&!brouillon;$('.feuille').hidden=!brouillon;$('.menu').hidden=!menu;$('.ecran').inert=$('.info').inert=menu||rapide||!!brouillon;
-    $('.rapide').hidden=menu||!!brouillon||ecran!=="Aujourd'hui";$('.rapide').classList.toggle('on',rapide);
+    $('.voile').hidden=!menu&&!rapide&&!brouillon&&!ajout;$('.feuille').hidden=!brouillon&&!ajout;$('.menu').hidden=!menu;$('.ecran').inert=$('.info').inert=menu||rapide||!!brouillon||!!ajout;
+    $('.rapide').hidden=menu||!!brouillon||!!ajout||ecran!=="Aujourd'hui";$('.rapide').classList.toggle('on',rapide);
     $$('.choix').forEach(b=>b.inert=!rapide);
     $('.ouvre').setAttribute('aria-expanded',rapide);$('.ouvre').setAttribute('aria-label',rapide?"Fermer l'ajout rapide":'Ajouter à ma journée');
     $$('[data-e]').forEach(b=>b.dataset.e===ecran?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   }
-  const fermer=()=>{const cible=menu?'[data-menu]':brouillon?`[data-modif="${brouillon.id}"]`:'.ouvre';menu=rapide=false;brouillon=null;dessus();($(cible)||$('[data-menu]')).focus({preventScroll:true})};
-  const basculer=()=>{rapide=!rapide;dessus();$('.ouvre').focus({preventScroll:true})};
-  tel.onkeydown=e=>{if(e.key==='Escape'&&(menu||rapide||brouillon))brouillon?.choix?retour():fermer()};
-  $('.voile').onclick=()=>{if(!brouillon)fermer()};$('[data-fermer]').onclick=fermer;$('.ouvre').onclick=basculer;
-  $$('.choix').forEach(b=>b.onclick=fermer);
+  const fermer=()=>{const cible=menu?'[data-menu]':brouillon?.id?`[data-modif="${brouillon.id}"]`:'.ouvre';menu=rapide=false;brouillon=ajout=vers=null;dessus();($(cible)||$('[data-menu]')).focus({preventScroll:true})};
+  const basculer=r=>{rapide=!rapide;vers=rapide&&r?.al?r:null;dessus();$('.ouvre').focus({preventScroll:true})};
+  tel.onkeydown=e=>{if(e.key==='Escape'&&(menu||rapide||brouillon||ajout))brouillon?.choix?retour():ajout?.revenir?ajout.revenir():fermer()};
+  $('.voile').onclick=()=>{if(!brouillon)fermer()};$('[data-fermer]').onclick=fermer;$('.ouvre').onclick=()=>basculer();
+  $$('.choix').forEach((b,i)=>b.onclick=()=>{const r=vers;if(!i)return fermer();rapide=false;if(i===2){ajout={r};listePlats()}else{brouillon={nouveau:true,plat:true,r,nom:'Quantités',al:[],choix:new Set(),favoris:false};rendreChoix();dessus();$('.feuille h3').focus({preventScroll:true})}});
+  // Ajouter un plat : depuis un repas il y va directement, depuis le + on demande où.
+  const AU=['au petit-déjeuner','au déjeuner','à la collation','au dîner'];
+  function listePlats(){
+    ajout={r:ajout.r};const f=$('.feuille');f.classList.add('haute');f.setAttribute('aria-label','Ajouter un plat');
+    f.innerHTML=`<h3 tabindex="-1">Ajouter un plat</h3><p>${ajout.r?`Touche un plat pour l'ajouter ${AU[repas.indexOf(ajout.r)]}.`:'Touche un plat, puis choisis le repas.'}</p><div style="margin-top:14px">${chercher('plat')}</div>
+     <div class="lignes">${listes.plats.map((p,i)=>`<button class="choixplat" data-p="${i}"><span><strong>${p.nom}</strong>${MACROS.map(([k,l])=>`${l[0]} ${n(somme(p.al,k))} g`).join(', ')}</span><b>${n(somme(p.al,'kcal'))} kcal</b></button>`).join('')}<p class="vide" hidden>Aucun résultat.</p></div>
+     <div class="fin"><button class="btn" data-non>Retour</button><button class="btn f">Créer un plat</button></div>`;
+    f.querySelector('.cherche input').oninput=e=>{const q=sansAccent(e.target.value);let vus=0;$$('.choixplat').forEach((b,i)=>{b.hidden=!sansAccent(listes.plats[i].nom).includes(q);if(!b.hidden)vus++});f.querySelector('.vide').hidden=vus>0};
+    $$('.choixplat').forEach(b=>b.onclick=()=>{const p=listes.plats[b.dataset.p];const pose=r=>poser([{...copie(p),id:'plat'+ ++suivant}],r,'Plat ajouté');ajout.r?pose(ajout.r):ou(`${p.nom}, ${n(somme(p.al,'kcal'))} kcal`,pose,listePlats)});
+    $('[data-non]').onclick=fermer;dessus();f.querySelector('h3').focus({preventScroll:true});
+  }
+  function ou(quoi,pose,revenir,plusieurs){
+    ajout={...ajout,revenir};const f=$('.feuille');f.classList.remove('haute');f.setAttribute('aria-label','Choisir le repas');
+    f.innerHTML=`<h3 tabindex="-1">À quel repas ${plusieurs?'les ':"l'"}ajouter ?</h3><p>${quoi}</p>
+     <div class="lignes">${repas.map((r,i)=>`<button class="ou ${r.c}" data-r="${i}"><span class="t">${r.quand}</span>${r.al.length?n(somme(r.al,'kcal'))+' kcal':'Rien de noté'}</button>`).join('')}</div>
+     <div class="fin"><button class="btn" data-non>Retour</button></div>`;
+    $$('.ou').forEach(b=>b.onclick=()=>pose(repas[b.dataset.r]));$('[data-non]').onclick=revenir;f.querySelector('h3').focus({preventScroll:true});
+  }
+  function poser(l,r,txt){r.al.push(...l);annuler={txt:`${txt} ${AU[repas.indexOf(r)]}`,refaire:()=>l.forEach(e=>r.al.splice(r.al.indexOf(e),1))};rendre();fermer()}
   $$('[data-e]').forEach(b=>b.onclick=()=>{ecran=b.dataset.e;annuler=null;$('.ecran').scrollTop=0;rendre();fermer()});
   // Le crayon : quantité seule pour un aliment, édition complète de la copie du jour pour un plat.
   const CATALOGUE=[...PLATS.flatMap(p=>p.al),...REPAS.flatMap(r=>r.al).filter(a=>!a.al)].filter((a,i,l)=>l.findIndex(b=>b.nom===a.nom)===i).sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));
@@ -252,25 +277,26 @@ function app(tel){
   }
   function rendreFeuille(){
     $('.feuille').classList.remove('haute');
-    const {plat,nom,r,al}=brouillon,jour=r.quand.toLowerCase();
+    const {plat,nom,r,al,nouveau}=brouillon,jour=r?.quand.toLowerCase();
     $('.feuille').setAttribute('aria-label',`Modifier ${nom}`);
-    $('.feuille').innerHTML=`<h3 tabindex="-1">${nom}</h3><p>${plat?`Copie de ce ${jour==='collation'?'repas':jour} seulement. Ton plat enregistré reste identique.`:'Change la quantité mangée.'}</p>
+    $('.feuille').innerHTML=`<h3 tabindex="-1">${nom}</h3><p>${nouveau?'Indique ce que tu as mangé.':plat?`Copie de ce ${jour==='collation'?'repas':jour} seulement. Ton plat enregistré reste identique.`:'Change la quantité mangée.'}</p>
      <div class="lignes">${al.map((x,i)=>`<div class="dose"><div><strong>${plat?x.base.nom:'Quantité'}</strong><span data-kc></span></div><button data-pas="-10" data-i="${i}" aria-label="Moins de ${x.base.nom}">−</button><label><input type="number" inputmode="decimal" min="1" value="${x.q}" data-q="${i}" aria-label="Quantité de ${x.base.nom}">${x.base.u}</label><button data-pas="10" data-i="${i}" aria-label="Plus de ${x.base.nom}">+</button>${plat?`<button data-ote="${i}" aria-label="Enlever ${x.base.nom}">${svg(POUBELLE)}</button>`:''}</div>`).join('')}
      ${plat?'<button class="btn ajouter" data-choisir>Ajouter des aliments</button>':''}</div>
-     <div class="apercu"></div><p class="faute" role="alert" hidden></p><div class="fin"><button class="btn" data-non>Annuler</button><button class="btn f" data-ok>Enregistrer</button></div>`;
+     <div class="apercu"></div><p class="faute" role="alert" hidden></p><div class="fin"><button class="btn" data-non>Annuler</button><button class="btn f" data-ok>${!nouveau?'Enregistrer':r?'Ajouter':'Choisir le repas'}</button></div>`;
     majFeuille();
     $$('[data-q]').forEach(e=>e.oninput=()=>{al[e.dataset.q].q=Math.max(0,parseFloat(e.value)||0);majFeuille()});
     $$('[data-pas]').forEach(b=>b.onclick=()=>{const x=al[b.dataset.i];x.q=Math.max(1,x.q+ +b.dataset.pas);$(`[data-q="${b.dataset.i}"]`).value=x.q;majFeuille()});
     $$('[data-ote]').forEach(b=>b.onclick=()=>{al.splice(b.dataset.ote,1);rendreFeuille();$('.feuille h3').focus()});
     if(plat)$('[data-choisir]').onclick=()=>{brouillon.choix=new Set();brouillon.favoris=false;rendreChoix();$('.feuille h3').focus()};
     $('[data-non]').onclick=fermer;
-    $('[data-ok]').onclick=()=>{const i=brouillon.i,avant=r.al[i],l=calcule();r.al[i]=plat?{...avant,al:l,modifie:true}:l[0];annuler={txt:plat?'Plat modifié ici':'Quantité modifiée',refaire:()=>{r.al[i]=avant}};rendre();fermer()};
+    if(nouveau)$('[data-ok]').onclick=()=>{const b=brouillon,l=calcule(),pose=r=>poser(l,r,l.length>1?`${l.length} aliments ajoutés`:'Aliment ajouté');if(r)return pose(r);brouillon=null;ajout={};ou(`${l.length>1?l.length+' aliments':l[0].nom}, ${n(somme(l,'kcal'))} kcal`,pose,()=>{ajout=null;brouillon=b;rendreFeuille();dessus();$('.feuille h3').focus()},l.length>1)};
+    else $('[data-ok]').onclick=()=>{const i=brouillon.i,avant=r.al[i],l=calcule();r.al[i]=plat?{...avant,al:l,modifie:true}:l[0];annuler={txt:plat?'Plat modifié ici':'Quantité modifiée',refaire:()=>{r.al[i]=avant}};rendre();fermer()};
   }
   // Choisir un ou plusieurs aliments à ajouter au plat ; la sélection survit à la recherche et aux onglets.
   function rendreChoix(){
     const b=brouillon,f=$('.feuille'),deja=new Set(b.al.map(x=>x.base.nom)),fav=new Set(listes.aliments.filter(x=>x[3]).map(x=>x[0]));
     f.classList.add('haute');
-    f.innerHTML=`<h3 tabindex="-1">Ajouter des aliments</h3><p>Coche ceux à ajouter à « ${b.nom} ».</p>
+    f.innerHTML=`<h3 tabindex="-1">Ajouter des aliments</h3><p>${b.nouveau?'Coche ce que tu as mangé, puis règle les quantités.':`Coche ceux à ajouter à « ${b.nom} ».`}</p>
      <div class="onglets" role="group" aria-label="Liste affichée"><button data-oc="0">Tous</button><button data-oc="1">Favoris</button></div>${chercher('aliment')}
      <div class="lignes">${CATALOGUE.map((a,i)=>`<label class="coche" data-nom="${a.nom}"><span><strong>${a.nom}</strong>${deja.has(a.nom)?'Déjà dans le plat':`${n(doser(a,100).kcal)} kcal pour 100 ${a.u}`}</span><input type="checkbox" value="${i}" ${deja.has(a.nom)?'disabled':''}></label>`).join('')}<p class="vide" hidden>Aucun résultat.</p></div>
      <div class="fin"><button class="btn" data-retour>Retour</button><button class="btn f" data-ajoute></button></div>`;
@@ -288,13 +314,13 @@ function app(tel){
     f.querySelector('[data-ajoute]').onclick=()=>{const premier=b.al.length;b.choix.forEach(i=>b.al.push({base:{...doser(CATALOGUE[i],100),id:'ajout'+ ++suivant},q:100}));b.choix=null;rendreFeuille();const e=$(`[data-q="${premier}"]`);e.focus();e.select()};
     maj();
   }
-  const retour=()=>{brouillon.choix=null;rendreFeuille();$('[data-choisir]').focus()};
+  const retour=()=>{if(brouillon.nouveau&&!brouillon.al.length)return fermer();brouillon.choix=null;rendreFeuille();$('[data-choisir]').focus()};
   function rendre(){
     const haut=$('.ecran').scrollTop,jour=ecran==="Aujourd'hui";
     $('.ecran').innerHTML=`<div class="barreh"><button class="ico" data-menu aria-label="Ouvrir le menu">${svg('<path d="M4 7h16M4 12h16M4 17h16"/>')}</button><h2>${ecran}</h2></div>${jour?accueil():ecran==='Plats'?plats():ecran==='Aliments'?aliments():'<p>Écran prévu, pas encore maquetté.</p>'}`;
     $('.info').hidden=!annuler;$('.info span').textContent=annuler?.txt||'';
     $('[data-menu]').onclick=()=>{menu=true;dessus();$('[data-fermer]').focus()};
-    $$('[data-ajout]').forEach(b=>b.onclick=basculer);
+    $$('[data-ajout]').forEach(b=>b.onclick=()=>basculer(repas[b.dataset.ajout]));
     $('.info button').onclick=()=>{annuler.refaire();annuler=null;rendre()};
     $$('.scene').forEach(sc=>{
       const id=sc.dataset.id,r=sc.querySelector('.recto'),v=sc.querySelector('.verso');
@@ -325,6 +351,7 @@ function app(tel){
     });
   }
   rendre();
+  if(vue==='liste-plats'||vue==='ou'){ajout={};listePlats();if(vue==='ou')$$('.choixplat')[1].click();document.activeElement.blur()}
   if(vue==='modif-aliment')ouvrirModif('Skyr');
   if(vue==='modif-plat')ouvrirModif(PLATS[1].nom);
   if(vue==='choisir'){ouvrirModif(PLATS[1].nom);$('[data-choisir]').click();$$('.coche input:not(:disabled)').forEach((c,i)=>{if(i===0||i===3)c.click()})}

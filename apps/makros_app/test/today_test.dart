@@ -18,7 +18,7 @@ void main() {
   ) async {
     await startApp(tester, filled: false);
     expect(find.text('kcal, sans objectif pour aujourd’hui'), findsOneWidget);
-    expect(find.text('Ajouter'), findsNWidgets(4));
+    expect(find.text('Ajouter un élément'), findsNWidgets(4));
     expect(find.text('0 sur 4'), findsOneWidget);
   });
 
@@ -88,11 +88,11 @@ void main() {
     expect(find.text('Calories mangées'), findsOneWidget);
   });
 
-  testWidgets('« Ajouter » d’un repas vide y ajoute les aliments cochés', (
+  testWidgets('depuis un repas vide : les aliments cochés y vont directement', (
     tester,
   ) async {
     final db = await startApp(tester);
-    await tapOn(tester, find.text('Ajouter').last);
+    await tapOn(tester, find.text('Ajouter un élément').last);
     await tapOn(tester, find.text('Aliment'));
     await tapOn(tester, find.text('Pomme').last);
     await tapOn(tester, find.text('Flocons d’avoine').last);
@@ -101,22 +101,79 @@ void main() {
     final meals = await MealRepository(db).mealsOn(user, today);
     final dinner = meals.singleWhere((m) => m.type == MealType.dinner);
     expect(dinner.items.map((i) => i.foodName), ['Pomme', 'Flocons d’avoine']);
-    expect(find.text('2 aliments ajoutés'), findsOneWidget);
+    expect(find.text('2 aliments ajoutés au dîner'), findsOneWidget);
   });
 
-  testWidgets('ajoute un plat enregistré au repas choisi', (tester) async {
+  testWidgets('le bouton est le même sur un repas vide ou rempli', (
+    tester,
+  ) async {
     final db = await startApp(tester);
+    expect(find.text('Ajouter un élément'), findsNWidgets(4));
+    await tapOn(tester, find.text('Ajouter un élément').at(1));
+    await tapOn(tester, find.text('Plat'));
+    await tapOn(tester, find.text('Porridge'));
+    expect(find.text('Plat ajouté au déjeuner'), findsOneWidget);
+    final meals = await MealRepository(db).mealsOn(user, today);
+    expect(meals.singleWhere((m) => m.recipeId == 'r2').type, MealType.lunch);
+  });
+
+  testWidgets('plat depuis le + : rien n’est ajouté avant le choix du repas', (
+    tester,
+  ) async {
+    final db = await startApp(tester);
+    final repository = MealRepository(db);
+    final before = (await repository.mealsOn(user, today)).length;
     await tapOn(tester, find.byTooltip('Ajouter à ma journée'));
     await tapOn(tester, find.text('Plat'));
-    await tapOn(tester, find.text('Dîner').last);
     await tapOn(tester, find.text('Porridge'));
+    expect(find.text('À quel repas l’ajouter ?'), findsOneWidget);
+    expect((await repository.mealsOn(user, today)).length, before);
+
+    // Retour : on retrouve la liste des plats.
+    await tapOn(tester, find.text('Retour').last);
+    expect(find.text('À quel repas l’ajouter ?'), findsNothing);
+    await tapOn(tester, find.text('Porridge'));
+    await tapOn(tester, find.text('Petit-déjeuner').last);
+    final meals = await repository.mealsOn(user, today);
+    expect(
+      meals.singleWhere((m) => m.recipeId == 'r2').type,
+      MealType.breakfast,
+    );
+  });
+
+  testWidgets('aliments depuis le + : quantités, puis choix du repas', (
+    tester,
+  ) async {
+    final db = await startApp(tester);
+    await tapOn(tester, find.byTooltip('Ajouter à ma journée'));
+    await tapOn(tester, find.text('Aliment'));
+    await tapOn(tester, find.text('Flocons d’avoine').last);
+    await tapOn(tester, find.text('Ajouter (1)'));
+    await tester.enterText(find.byType(TextField), '60');
+    await tester.pumpAndSettle();
+    await tapOn(tester, find.text('Choisir le repas'));
+    // Retour : la quantité saisie est gardée.
+    await tapOn(tester, find.text('Retour').last);
+    expect(find.text('60'), findsOneWidget);
+    await tapOn(tester, find.text('Choisir le repas'));
+    await tapOn(tester, find.text('Collation').last);
+    expect(find.text('Aliment ajouté à la collation'), findsOneWidget);
     final meals = await MealRepository(db).mealsOn(user, today);
-    final dinner = meals.singleWhere((m) => m.type == MealType.dinner);
-    expect(dinner.recipeId, 'r2');
+    final item = meals
+        .where((m) => m.type == MealType.snack)
+        .expand((m) => m.items)
+        .singleWhere((i) => i.foodName == 'Flocons d’avoine');
+    expect(item.quantity, 60);
   });
 
   testWidgets('petit écran et texte agrandi : rien ne déborde', (tester) async {
     await startApp(tester, textScale: 1.8, size: const Size(340, 720));
+    await tapOn(tester, find.byTooltip('Ajouter à ma journée'));
+    await tapOn(tester, find.text('Plat'));
+    await tapOn(tester, find.text('Porridge'));
+    expect(tester.takeException(), isNull);
+    await tapOn(tester, find.text('Retour').last);
+    await tapOn(tester, find.text('Retour').last);
     await tapOn(tester, find.text('Poulet riz'));
     await tapOn(tester, find.byTooltip('Modifier le plat : Poulet riz'));
     expect(tester.takeException(), isNull);

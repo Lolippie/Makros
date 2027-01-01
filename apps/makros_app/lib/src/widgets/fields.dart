@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'package:makros_models/models.dart';
-
-import '../text.dart';
 import '../theme.dart';
 
 final decimalInput = FilteringTextInputFormatter.allow(RegExp('[0-9.,]'));
@@ -121,46 +118,15 @@ class PillTabs extends StatelessWidget {
   );
 }
 
-/// Repas de destination.
-class MealTypePicker extends StatelessWidget {
-  const MealTypePicker({
-    super.key,
-    required this.selected,
-    required this.onSelected,
-  });
-
-  final MealType selected;
-  final ValueChanged<MealType> onSelected;
-
-  @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: 6,
-    runSpacing: 6,
-    children: [
-      for (final type in mealsOfDay)
-        IntrinsicWidth(
-          child: _Pill(
-            label: type.label,
-            selected: type == selected,
-            background: Palette.blanc,
-            onTap: () => onSelected(type),
-          ),
-        ),
-    ],
-  );
-}
-
 class _Pill extends StatelessWidget {
   const _Pill({
     required this.label,
     required this.selected,
     required this.onTap,
-    this.background = Colors.transparent,
   });
 
   final String label;
   final bool selected;
-  final Color background;
   final VoidCallback onTap;
 
   @override
@@ -168,7 +134,7 @@ class _Pill extends StatelessWidget {
     button: true,
     selected: selected,
     child: Material(
-      color: selected ? Palette.encre : background,
+      color: selected ? Palette.encre : Colors.transparent,
       shape: const StadiumBorder(),
       clipBehavior: Clip.antiAlias,
       child: InkWell(

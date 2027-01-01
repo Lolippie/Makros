@@ -44,7 +44,7 @@ class MealCard extends StatelessWidget {
     final nutrients = Nutrients([for (final e in entries) ...e.items]);
     return ToneCard(
       tone: toneOf(type),
-      padding: EdgeInsets.fromLTRB(10, 20, 10, entries.isEmpty ? 10 : 6),
+      padding: const EdgeInsets.fromLTRB(10, 20, 10, 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -83,28 +83,29 @@ class MealCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          if (entries.isEmpty)
-            FilledButton(
-              onPressed: onAdd,
-              style: FilledButton.styleFrom(
-                backgroundColor: Palette.creme,
-                foregroundColor: Palette.encre,
+          for (final entry in entries)
+            Padding(
+              key: ValueKey(entry.id),
+              padding: const EdgeInsets.only(bottom: 6),
+              child: _EntryTile(
+                entry: entry,
+                tone: toneOf(type),
+                modified: isModified(entry),
+                onEdit: () => onEdit(entry),
+                onRemove: () => onRemove(entry),
               ),
-              child: const Text('Ajouter'),
-            )
-          else
-            for (final entry in entries)
-              Padding(
-                key: ValueKey(entry.id),
-                padding: const EdgeInsets.only(bottom: 6),
-                child: _EntryTile(
-                  entry: entry,
-                  tone: toneOf(type),
-                  modified: isModified(entry),
-                  onEdit: () => onEdit(entry),
-                  onRemove: () => onRemove(entry),
-                ),
-              ),
+            ),
+          FilledButton(
+            onPressed: onAdd,
+            style: FilledButton.styleFrom(
+              backgroundColor: Palette.creme,
+              foregroundColor: Palette.encre,
+            ),
+            child: Text(
+              'Ajouter un élément',
+              semanticsLabel: 'Ajouter un élément : ${type.label}',
+            ),
+          ),
         ],
       ),
     );

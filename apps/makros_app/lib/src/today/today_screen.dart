@@ -26,7 +26,7 @@ class TodayScreen extends ConsumerStatefulWidget {
 class _TodayScreenState extends ConsumerState<TodayScreen> {
   var _open = false;
 
-  /// Repas d'où vient la demande ; sinon, choisi selon l'heure.
+  /// Repas d'où vient la demande ; sinon, demandé avant d'ajouter.
   MealType? _type;
 
   void _toggle([MealType? type]) => setState(() {
@@ -35,7 +35,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   });
 
   Future<void> _choose(QuickChoice choice) async {
-    final type = _type ?? mealTypeAt(DateTime.now());
+    final type = _type;
     _toggle();
     switch (choice) {
       case QuickChoice.scan:
@@ -54,7 +54,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     }
   }
 
-  Future<void> _addFoods(MealType type) async {
+  Future<void> _addFoods(MealType? type) async {
     final foods = await openFoodPicker(
       context,
       subtitle: 'Coche ce que tu as mangé, puis règle les quantités.',
@@ -64,10 +64,10 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       context,
       ItemsEditor(
         title: 'Quantités',
-        subtitle: 'Choisis le repas et indique ce que tu as mangé.',
+        subtitle: 'Indique ce que tu as mangé.',
         items: [for (final f in foods) newItem(f)],
-        type: type,
-        saveLabel: 'Ajouter',
+        asksMeal: type == null,
+        saveLabel: type == null ? 'Choisir le repas' : 'Ajouter',
       ),
     );
     if (result == null || !mounted) return;
@@ -75,18 +75,15 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final userId = ref.read(userIdProvider);
     final date = ref.read(todayProvider);
     final count = result.items.length;
+    final meal = type ?? result.type!;
     await _run(
-      count > 1 ? '$count aliments ajoutés' : 'Aliment ajouté',
-      () => journal.addFoods(
-        userId,
-        result.items,
-        date: date,
-        type: result.type!,
-      ),
+      '${count > 1 ? '$count aliments ajoutés' : 'Aliment ajouté'} '
+      '${meal.destination}',
+      () => journal.addFoods(userId, result.items, date: date, type: meal),
     );
   }
 
-  Future<void> _addDish(MealType type) async {
+  Future<void> _addDish(MealType? type) async {
     final choice = await openSheet<RecipeChoice>(
       context,
       RecipePicker(type: type),

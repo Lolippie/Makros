@@ -6,6 +6,7 @@ import '../data/app_storage.dart';
 import '../nutrients.dart';
 import '../text.dart';
 import '../theme.dart';
+import '../today/meal_choice.dart';
 import '../widgets/fields.dart';
 import '../widgets/nutrition.dart';
 import '../widgets/sheet.dart';
@@ -27,7 +28,7 @@ class ItemsEditor extends StatefulWidget {
     required this.items,
     this.canChangeList = true,
     this.asksName = false,
-    this.type,
+    this.asksMeal = false,
     this.saveLabel = 'Enregistrer',
   });
 
@@ -41,8 +42,8 @@ class ItemsEditor extends StatefulWidget {
   /// Demande le nom du plat.
   final bool asksName;
 
-  /// Repas de destination, s'il est à choisir.
-  final MealType? type;
+  /// Demande le repas de destination avant de rendre le résultat.
+  final bool asksMeal;
   final String saveLabel;
 
   @override
@@ -67,7 +68,6 @@ class _Line {
 class _ItemsEditorState extends State<ItemsEditor> {
   late final List<_Line> _lines = [for (final i in widget.items) _Line(i)];
   final _name = TextEditingController();
-  late MealType? _type = widget.type;
 
   @override
   void dispose() {
@@ -100,6 +100,26 @@ class _ItemsEditorState extends State<ItemsEditor> {
     setState(() => _lines.addAll([for (final f in foods) _Line(newItem(f))]));
   }
 
+  Future<void> _save(List<MealItem> items, Nutrients nutrients) async {
+    MealType? type;
+    if (widget.asksMeal) {
+      final several = items.length > 1;
+      type = await askMeal(
+        context,
+        what:
+            '${several ? '${items.length} aliments' : items.single.foodName}, '
+            '${formatNumber(nutrients.kcal)} kcal',
+        several: several,
+      );
+      if (type == null || !mounted) return;
+    }
+    Navigator.pop<ItemsResult>(context, (
+      items: items,
+      name: widget.asksName ? _name.text.trim() : null,
+      type: type,
+    ));
+  }
+
   String? get _problem {
     if (_lines.isEmpty) return 'Garde au moins un aliment.';
     if (_lines.any((l) => l.quantity <= 0)) {
@@ -125,13 +145,6 @@ class _ItemsEditorState extends State<ItemsEditor> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (_type case final type?) ...[
-              MealTypePicker(
-                selected: type,
-                onSelected: (t) => setState(() => _type = t),
-              ),
-              const SizedBox(height: 12),
-            ],
             if (widget.asksName) ...[
               LabeledField(
                 label: 'Nom du plat',
@@ -178,13 +191,7 @@ class _ItemsEditorState extends State<ItemsEditor> {
           child: const Text('Annuler'),
         ),
         FilledButton(
-          onPressed: problem != null
-              ? null
-              : () => Navigator.pop<ItemsResult>(context, (
-                  items: items,
-                  name: widget.asksName ? _name.text.trim() : null,
-                  type: _type,
-                )),
+          onPressed: problem != null ? null : () => _save(items, nutrients),
           child: Text(widget.saveLabel),
         ),
       ],

@@ -72,11 +72,3 @@ const mealsOfDay = [
   MealType.snack,
   MealType.dinner,
 ];
-
-/// Repas proposé par défaut selon l'heure.
-MealType mealTypeAt(DateTime time) => switch (time.hour) {
-  < 11 => MealType.breakfast,
-  < 15 => MealType.lunch,
-  < 18 => MealType.snack,
-  _ => MealType.dinner,
-};
