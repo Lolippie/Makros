@@ -32,19 +32,19 @@ class _PolicySheetState extends State<_PolicySheet> {
   static const _points = [
     (
       CardTone.lilas,
-      'Ton suivi',
-      'Repas, plats, poids, mensurations et séances.',
+      'Ce que garde ton compte',
+      'Tes repas, tes séances, ton poids, ton profil et ton adresse e-mail.',
     ),
     (
       CardTone.lavande,
-      'Ton profil',
-      'Adresse e-mail, âge, taille et objectifs.',
+      'À l’abri des regards',
+      'Les autres utilisateurs n’y ont pas accès. Pas de publicité, pas de '
+          'revente.',
     ),
     (
       CardTone.sauge,
-      'Tes droits',
-      'Une copie ou la suppression de tes données, en écrivant à '
-          'support@makros.me.',
+      'Tu gardes la main',
+      'Une copie ou la suppression, sur simple demande à support@makros.me.',
     ),
   ];
 
@@ -67,13 +67,16 @@ class _PolicySheetState extends State<_PolicySheet> {
   Widget build(BuildContext context) {
     final url = privacyPolicyUrl;
     return SheetFrame(
-      title: 'Avant de te connecter',
+      title: 'Tes données restent à toi',
       content: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Défile avec le reste : la place manque en gros caractères.
-            const Text('Avec un compte, Makros garde en ligne :'),
+            const Text(
+              'Le compte sert à retrouver ton suivi si tu changes de '
+              'téléphone.',
+            ),
             const SizedBox(height: 14),
             for (final (tone, title, text) in _points) ...[
               ToneCard(
@@ -107,11 +110,11 @@ class _PolicySheetState extends State<_PolicySheet> {
       actions: [
         OutlinedButton(
           onPressed: () => Navigator.pop(context, false),
-          child: const Text('Refuser'),
+          child: const Text('Pas maintenant'),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(context, true),
-          child: const Text('Accepter'),
+          child: const Text('J’accepte'),
         ),
       ],
     );
