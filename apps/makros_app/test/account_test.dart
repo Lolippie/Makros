@@ -181,10 +181,10 @@ void main() {
     final db = await start(tester);
     await tap(tester, 'Continuer avec Google');
     expect(auth.calls, isEmpty);
-    await tap(tester, 'Refuser');
+    await tap(tester, 'Pas maintenant');
     expect(auth.calls, isEmpty);
     await tap(tester, 'Continuer avec Google');
-    await tap(tester, 'Accepter');
+    await tap(tester, 'J’accepte');
     expect(find.text('Tu es connecté'), findsOneWidget);
     expect(owners.single.id, account);
     expect(await MealRepository(db).mealsOn(account, today), hasLength(2));
@@ -197,7 +197,7 @@ void main() {
   testWidgets('Google annulé : on reste, sans erreur', (tester) async {
     await start(tester, setup: (a) => a.googleCancelled = true);
     await tap(tester, 'Continuer avec Google');
-    await tap(tester, 'Accepter');
+    await tap(tester, 'J’accepte');
     expect(find.text('Continuer avec Google'), findsOneWidget);
     expect(owners, isEmpty);
   });
@@ -216,7 +216,7 @@ void main() {
     await tester.enterText(field('Adresse e-mail'), ' $mail ');
     await tester.enterText(field('Mot de passe'), 'motdepasse1');
     await tap(tester, 'Créer mon compte');
-    await tap(tester, 'Accepter');
+    await tap(tester, 'J’accepte');
     expect(auth.calls, ['signUp $mail']);
     expect(find.textContaining('Renvoyer un code dans'), findsOneWidget);
     auth.failure = AuthFailure.code;
@@ -278,9 +278,9 @@ void main() {
     await tester.enterText(field('Mot de passe'), 'motdepasse1');
     await tester.tap(find.widgetWithText(FilledButton, 'Se connecter'));
     await tester.pumpAndSettle();
-    expect(find.text('Avant de te connecter'), findsOneWidget);
+    expect(find.text('Tes données restent à toi'), findsOneWidget);
     expect(auth.remote.inner.rows('meals'), isEmpty);
-    await tap(tester, 'Accepter');
+    await tap(tester, 'J’accepte');
     expect(auth.remote.inner.rows('meals'), hasLength(2));
     await tap(tester, 'Voir ma journée');
     expect(find.text('Mes repas'), findsOneWidget);
@@ -289,7 +289,7 @@ void main() {
   Future<MakrosDatabase> connected(WidgetTester tester) async {
     final db = await start(tester, setup: (a) => a.googleAvailable = true);
     await tap(tester, 'Continuer avec Google');
-    await tap(tester, 'Accepter');
+    await tap(tester, 'J’accepte');
     await tap(tester, 'Voir ma journée');
     return db;
   }
@@ -325,7 +325,7 @@ void main() {
     expect(owners.last.id, isNot(anyOf(user, account)));
     // Se reconnecter ramène tout.
     await tap(tester, 'Continuer avec Google');
-    await tap(tester, 'Accepter');
+    await tap(tester, 'J’accepte');
     await tap(tester, 'Voir ma journée');
     expect(find.text('Skyr'), findsWidgets);
   });
@@ -349,7 +349,7 @@ void main() {
     await openMenu(tester);
     await tap(tester, 'Se connecter');
     await tap(tester, 'Continuer avec Google');
-    await tap(tester, 'Accepter');
+    await tap(tester, 'J’accepte');
     expect(find.text(AuthFailure.otherAccount.message), findsOneWidget);
     expect(auth.userId, isNull);
     expect(owners, isEmpty);
@@ -364,7 +364,7 @@ void main() {
       setup: (a) => a.open(user),
     );
     // Accord absent : demandé, puis envoyé.
-    await tap(tester, 'Accepter');
+    await tap(tester, 'J’accepte');
     expect(auth.remote.inner.rows('meals'), hasLength(2));
     await openMenu(tester);
     expect(find.text('Se déconnecter'), findsOneWidget);
@@ -377,7 +377,7 @@ void main() {
     await tester.enterText(field('Adresse e-mail'), mail);
     await tester.enterText(field('Mot de passe'), 'motdepasse1');
     await tap(tester, 'Créer mon compte');
-    await tap(tester, 'Accepter');
+    await tap(tester, 'J’accepte');
     await tester.enterText(find.byType(TextField), '123456');
     await tester.pump();
     await tap(tester, 'Valider');

@@ -12,7 +12,7 @@ Deux workflows GitHub Actions :
 - `.github/workflows/ci.yml` : à chaque push sur `main` et à chaque pull request, vérifie le format, l'analyse statique (`--fatal-infos`) et les tests des packages et de l'app.
 - `.github/workflows/release.yml` : sur un tag de version, relance d'abord la CI, puis publie l'APK et la version Web. **Rien n'est publié si un contrôle échoue.**
 
-> La synchronisation Supabase est prête côté back, mais aucun écran n'existe encore : le Web et l'APK déployés n'affichent que l'écran par défaut de Flutter.
+> L'application Android couvre le suivi du jour, la connexion et la synchronisation. La version Web de consultation reste à faire.
 
 ## Configuration initiale (une seule fois)
 
