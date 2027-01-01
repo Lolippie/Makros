@@ -7,6 +7,7 @@ import '../data/providers.dart';
 import '../nutrients.dart';
 import '../text.dart';
 import '../theme.dart';
+import '../today/meal_choice.dart';
 import '../widgets/fields.dart';
 import '../widgets/page_frame.dart';
 import '../widgets/sheet.dart';
@@ -16,33 +17,42 @@ typedef RecipeChoice = ({Recipe recipe, MealType type});
 
 /// Choisit un plat enregistré et le repas où l'ajouter.
 class RecipePicker extends ConsumerStatefulWidget {
-  const RecipePicker({super.key, required this.type});
+  const RecipePicker({super.key, this.type});
 
-  final MealType type;
+  /// Repas de destination ; demandé après le choix du plat s'il manque.
+  final MealType? type;
 
   @override
   ConsumerState<RecipePicker> createState() => _RecipePickerState();
 }
 
 class _RecipePickerState extends ConsumerState<RecipePicker> {
-  late var _type = widget.type;
   var _query = '';
+
+  Future<void> _pick(Recipe recipe, Nutrients nutrients) async {
+    final type =
+        widget.type ??
+        await askMeal(
+          context,
+          what: '${recipe.name}, ${formatNumber(nutrients.kcal)} kcal',
+        );
+    if (type == null || !mounted) return;
+    Navigator.pop<RecipeChoice>(context, (recipe: recipe, type: type));
+  }
 
   @override
   Widget build(BuildContext context) {
     final recipes = ref.watch(recipesProvider);
     return SheetFrame(
       title: 'Ajouter un plat',
-      subtitle: 'Touche un plat pour l’ajouter ${_type.destination}.',
+      subtitle: switch (widget.type) {
+        final type? => 'Touche un plat pour l’ajouter ${type.destination}.',
+        null => 'Touche un plat, puis choisis le repas.',
+      },
       tall: true,
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          MealTypePicker(
-            selected: _type,
-            onSelected: (t) => setState(() => _type = t),
-          ),
-          const SizedBox(height: 12),
           LabeledField(
             label: 'Rechercher un plat',
             search: true,
@@ -103,10 +113,7 @@ class _RecipePickerState extends ConsumerState<RecipePicker> {
                 '${formatNumber(n.kcal)} kcal',
                 style: body(14, weight: 700),
               ),
-              onTap: () => Navigator.pop<RecipeChoice>(context, (
-                recipe: recipe,
-                type: _type,
-              )),
+              onTap: () => _pick(recipe, n),
             ),
           ),
         );
