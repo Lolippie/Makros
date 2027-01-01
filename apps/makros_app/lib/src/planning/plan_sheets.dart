@@ -5,7 +5,7 @@ import 'package:makros_models/models.dart';
 
 import '../data/app_storage.dart';
 import '../data/providers.dart';
-import '../foods/food_editor.dart';
+import '../foods/add_food.dart';
 import '../foods/items_editor.dart';
 import '../recipes/recipes_screen.dart';
 import '../text.dart';
@@ -89,14 +89,8 @@ class _PlanPickerState extends ConsumerState<PlanPicker> {
   }
 
   Future<void> _createFood() async {
-    final food = await openFoodEditor(context, name: _query.trim());
-    if (food == null || !mounted) return;
-    final repository = ref.read(foodRepositoryProvider);
-    final userId = ref.read(userIdProvider);
-    await runWithUndo(context, 'Aliment créé', () async {
-      await repository.saveFood(food, userId: userId);
-      return null;
-    });
+    final food = await addFood(context, ref, name: _query.trim());
+    if (food != null && mounted) await _pickFood(food);
   }
 
   @override

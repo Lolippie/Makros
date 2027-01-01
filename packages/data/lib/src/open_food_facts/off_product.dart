@@ -5,10 +5,15 @@ import 'package:makros_models/models.dart';
 const openFoodFactsAttribution =
     'Données : Open Food Facts (openfoodfacts.org), licence ODbL.';
 
-/// Candidat d'une recherche : de quoi l'afficher, pas encore de valeurs
-/// nutritionnelles (à lire ensuite par code-barres).
+/// Candidat d'une recherche : de quoi l'afficher et le comparer. La fiche
+/// complète se lit ensuite par code-barres.
 class OffSearchHit {
-  const OffSearchHit({required this.barcode, required this.name, this.brand});
+  const OffSearchHit({
+    required this.barcode,
+    required this.name,
+    this.brand,
+    this.macros,
+  });
 
   /// Null si le résultat n'a ni code-barres valide ni nom.
   static OffSearchHit? tryParse(Map<String, Object?> json) {
@@ -22,12 +27,27 @@ class OffSearchHit {
       barcode: code,
       name: name.trim(),
       brand: _brand(json['brands']),
+      macros: _macros(json['nutriments']),
     );
   }
 
   final String barcode;
   final String name;
   final String? brand;
+
+  /// Pour 100 g ou 100 ml ; null si une valeur obligatoire manque ou est
+  /// impossible.
+  final Macros? macros;
+
+  static Macros? _macros(Object? nutriments) {
+    if (nutriments is! Map) return null;
+    final product = OffProduct.fromJson({
+      'product_name': '-',
+      'nutriments': nutriments,
+    });
+    final macros = product.toFood()?.macros;
+    return macros == null || macros.exceedsCalories ? null : macros;
+  }
 
   String get displayName => brand == null ? name : '$name ($brand)';
 

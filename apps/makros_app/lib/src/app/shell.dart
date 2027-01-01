@@ -13,7 +13,6 @@ import '../recipes/recipes_screen.dart';
 import '../shopping/shopping_screen.dart';
 import '../theme.dart';
 import '../today/today_screen.dart';
-import '../widgets/page_frame.dart';
 import '../widgets/sheet.dart';
 import '../widgets/tone.dart';
 
@@ -23,21 +22,15 @@ enum Section {
   foods('Aliments'),
   mealWeek('Semaine de repas'),
   pantry('Garde-manger'),
-  shopping('Courses'),
-  planning('Planning'),
-  workouts('Séances'),
-  progress('Progression'),
-  dashboard('Tableau de bord'),
-  body('Poids et mensurations'),
-  profile('Profil et objectifs'),
-  settings('Réglages');
+  shopping('Courses');
 
   const Section(this.label);
 
   final String label;
 }
 
-/// Tout nouvel écran se range dans une de ces catégories.
+/// Tout nouvel écran se range dans Nourriture, Sport, Suivi ou Compte. Une
+/// catégorie n'apparaît qu'avec son premier écran.
 const _menu = {
   'Nourriture': [
     Section.today,
@@ -47,9 +40,7 @@ const _menu = {
     Section.pantry,
     Section.shopping,
   ],
-  'Sport': [Section.planning, Section.workouts, Section.progress],
-  'Suivi': [Section.dashboard, Section.body],
-  'Compte': [Section.profile, Section.settings],
+  'Compte': <Section>[],
 };
 
 /// Écran courant et menu. Le retour ramène toujours à Aujourd'hui.
@@ -105,10 +96,6 @@ class _ShellState extends ConsumerState<Shell> {
             onPlanned: () => _go(Section.mealWeek),
           ),
           Section.shopping => const ShoppingScreen(),
-          _ => PageFrame(
-            title: _section.label,
-            children: const [Text('Cet écran arrive bientôt.')],
-          ),
         },
       ),
     ),
@@ -122,58 +109,62 @@ class _MenuDrawer extends ConsumerWidget {
   final ValueChanged<Section> onSelected;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Drawer(
-    width: (MediaQuery.sizeOf(context).width - 44).clamp(0, 360),
-    backgroundColor: Palette.foret,
-    shape: const RoundedRectangleBorder(),
-    semanticLabel: 'Menu',
-    child: CustomPaint(
-      painter: const BubblesPainter(menuBubbles),
-      child: OnTone(
-        tone: CardTone.foret,
-        child: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
-            children: [
-              Row(
-                children: [
-                  const SizedBox(width: 6),
-                  Expanded(child: Text('Makros', style: display(24))),
-                  IconButton(
-                    tooltip: 'Fermer le menu',
-                    color: Palette.creme,
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close_rounded),
-                  ),
-                ],
-              ),
-              for (final MapEntry(key: title, value: sections)
-                  in _menu.entries) ...[
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
-                  child: Semantics(
-                    header: true,
-                    child: Text(title, style: body(14, weight: 600)),
-                  ),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final account = _accountItems(context, ref);
+    return Drawer(
+      width: (MediaQuery.sizeOf(context).width - 44).clamp(0, 360),
+      backgroundColor: Palette.foret,
+      shape: const RoundedRectangleBorder(),
+      semanticLabel: 'Menu',
+      child: CustomPaint(
+        painter: const BubblesPainter(menuBubbles),
+        child: OnTone(
+          tone: CardTone.foret,
+          child: SafeArea(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
+              children: [
+                Row(
+                  children: [
+                    const SizedBox(width: 6),
+                    Expanded(child: Text('Makros', style: display(24))),
+                    IconButton(
+                      tooltip: 'Fermer le menu',
+                      color: Palette.creme,
+                      onPressed: () => Navigator.pop(context),
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+                  ],
                 ),
-                for (final section in sections)
-                  _item(
-                    section.label,
-                    selected: section == current,
-                    onTap: () {
-                      Navigator.pop(context);
-                      onSelected(section);
-                    },
-                  ),
-                if (title == 'Compte') ..._accountItems(context, ref),
-                const SizedBox(height: 8),
+                for (final MapEntry(key: title, value: sections)
+                    in _menu.entries)
+                  if (sections.isNotEmpty || account.isNotEmpty) ...[
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
+                      child: Semantics(
+                        header: true,
+                        child: Text(title, style: body(14, weight: 600)),
+                      ),
+                    ),
+                    for (final section in sections)
+                      _item(
+                        section.label,
+                        selected: section == current,
+                        onTap: () {
+                          Navigator.pop(context);
+                          onSelected(section);
+                        },
+                      ),
+                    if (title == 'Compte') ...account,
+                    const SizedBox(height: 8),
+                  ],
               ],
-            ],
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   List<Widget> _accountItems(BuildContext context, WidgetRef ref) {
     final navigator = Navigator.of(context);

@@ -39,27 +39,48 @@ class SheetFrame extends StatelessWidget {
       top: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 22, 14, 12),
-        child: Column(
-          mainAxisSize: tall ? MainAxisSize.max : MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Semantics(header: true, child: Text(title, style: display(24))),
-            if (subtitle != null) ...[
-              const SizedBox(height: 6),
-              Text(subtitle!),
-            ],
-            const SizedBox(height: 14),
-            Flexible(fit: tall ? FlexFit.tight : FlexFit.loose, child: content),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                for (final (i, action) in actions.indexed) ...[
-                  if (i > 0) const SizedBox(width: 8),
-                  Expanded(child: action),
+        child: LayoutBuilder(
+          builder: (context, constraints) => Column(
+            mainAxisSize: tall ? MainAxisSize.max : MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Défile aussi en gros texte, pour laisser la place au contenu.
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: constraints.maxHeight * .4,
+                ),
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(title, style: display(24)),
+                      ),
+                      if (subtitle != null) ...[
+                        const SizedBox(height: 6),
+                        Text(subtitle!),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Flexible(
+                fit: tall ? FlexFit.tight : FlexFit.loose,
+                child: content,
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  for (final (i, action) in actions.indexed) ...[
+                    if (i > 0) const SizedBox(width: 8),
+                    Expanded(child: action),
+                  ],
                 ],
-              ],
-            ),
-          ],
+              ),
+            ],
+          ),
         ),
       ),
     ),

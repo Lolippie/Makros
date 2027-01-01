@@ -50,7 +50,7 @@ void main() {
     await tester.tap(find.text('Retirer'));
     await tester.pumpAndSettle();
     expect(find.text('Skyr'), findsNothing);
-    await tester.tap(find.text('Tous'));
+    await tester.tap(find.text('Aliments').last);
     await tester.pumpAndSettle();
     expect(find.text('Skyr'), findsOneWidget);
   });
@@ -75,7 +75,9 @@ void main() {
     final handle = tester.ensureSemantics();
     final db = await startApp(tester, filled: false);
     await open(tester, 'Aliments');
-    await tester.tap(find.text('Créer un aliment'));
+    await tester.tap(find.text('Ajouter un aliment'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Créer à la main'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Enregistrer'));
     await tester.pumpAndSettle();
@@ -84,18 +86,18 @@ void main() {
 
     for (final (label, value) in [
       ('Nom', 'Amandes'),
-      ('Calories (kcal)', '610'),
+      ('Énergie (kcal)', '610'),
       ('Protéines (g)', '21'),
       ('Glucides (g)', '9,5'),
-      ('Sucres (g)', '12'),
-      ('Lipides (g)', '52'),
+      ('dont sucres (g)', '12'),
+      ('Matières grasses (g)', '52'),
     ]) {
       await tester.enterText(field(label), value);
     }
     await tester.tap(find.text('Enregistrer'));
     await tester.pumpAndSettle();
     expect(find.text('Plus que les glucides'), findsOneWidget);
-    await tester.enterText(field('Sucres (g)'), '');
+    await tester.enterText(field('dont sucres (g)'), '');
     await tester.tap(find.text('Enregistrer'));
     await tester.pumpAndSettle();
     final saved = (await FoodRepository(db).foods(user)).single;

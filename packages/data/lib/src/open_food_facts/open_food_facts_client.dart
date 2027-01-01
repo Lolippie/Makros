@@ -79,9 +79,8 @@ class OpenFoodFactsClient {
     });
   }
 
-  /// Recherche plein texte (FOOD-01). L'index de recherche ne contient pas
-  /// les valeurs nutritionnelles : il renvoie des candidats ; la fiche
-  /// complète est lue ensuite par [productByBarcode] pour celui choisi.
+  /// Recherche plein texte (FOOD-01), résultats en français d'abord. La
+  /// fiche complète est lue ensuite par [productByBarcode] pour celui choisi.
   Future<List<OffSearchHit>> search(String query, {int pageSize = 20}) async {
     final text = query.trim();
     if (text.length < 2) return const [];
@@ -90,7 +89,8 @@ class OpenFoodFactsClient {
       queryParameters: {
         'q': text,
         'page_size': '${pageSize.clamp(1, 50)}',
-        'fields': 'code,product_name,brands',
+        'langs': 'fr',
+        'fields': 'code,product_name,brands,nutriments',
       },
     );
     final body = await _getJson(uri);
@@ -146,6 +146,21 @@ class OpenFoodFactsClient {
     }
   }
 }
+
+/// Vrai si [raw] passe [normalizeBarcode].
+bool isBarcode(String raw) {
+  try {
+    normalizeBarcode(raw);
+    return true;
+  } on ArgumentError {
+    return false;
+  }
+}
+
+/// Code attribué par un magasin (balance, rayon à la coupe) : le même peut
+/// désigner un autre produit ailleurs, et il contient souvent le prix.
+bool isStoreBarcode(String barcode) =>
+    RegExp(r'^(2\d{12}|02\d{11}|2\d{11}|2\d{7})$').hasMatch(barcode);
 
 /// Code-barres EAN-8, UPC-A (12), EAN-13 ou GTIN-14 avec clé de contrôle
 /// valide ; les espaces sont ignorés. Lève [ArgumentError] sinon, avant

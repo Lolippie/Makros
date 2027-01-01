@@ -8,7 +8,7 @@ import '../theme.dart';
 import '../widgets/fields.dart';
 import '../widgets/page_frame.dart';
 import '../widgets/sheet.dart';
-import 'food_editor.dart';
+import 'add_food.dart';
 
 /// Aliments cochés, et noms écrits à la main s'ils sont permis.
 typedef FoodSelection = ({List<Food> foods, List<String> names});
@@ -81,15 +81,9 @@ class _FoodPickerState extends ConsumerState<FoodPicker> {
   });
 
   Future<void> _create() async {
-    final food = await openFoodEditor(context, name: _query.trim());
-    if (food == null || !mounted) return;
-    final repository = ref.read(foodRepositoryProvider);
-    final userId = ref.read(userIdProvider);
-    await runWithUndo(context, 'Aliment créé', () async {
-      await repository.saveFood(food, userId: userId);
-      if (mounted) setState(() => _selected[food.id] = food);
-      return null;
-    });
+    final food = await addFood(context, ref, name: _query.trim());
+    if (food == null || !mounted || widget.present.contains(food.id)) return;
+    setState(() => _selected[food.id] = food);
   }
 
   @override
@@ -105,7 +99,7 @@ class _FoodPickerState extends ConsumerState<FoodPicker> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PillTabs(
-            labels: const ['Tous', 'Favoris'],
+            labels: const ['Aliments', 'Favoris'],
             selected: _tab,
             onSelected: (i) => setState(() => _tab = i),
           ),
@@ -176,13 +170,13 @@ class _FoodPickerState extends ConsumerState<FoodPicker> {
                   source.isNotEmpty
                       ? 'Aucun résultat.'
                       : _tab == 0
-                      ? 'Aucun aliment. Crée le premier.'
+                      ? 'Aucun aliment. Ajoute le premier.'
                       : 'Aucun favori.',
                 ),
               ),
             OutlinedButton(
               onPressed: _create,
-              child: const Text('Créer un aliment'),
+              child: const Text('Nouvel aliment'),
             ),
           ],
         );

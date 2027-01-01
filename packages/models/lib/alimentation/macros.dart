@@ -29,6 +29,12 @@ class Macros {
 
   bool get hasKnownFiber => fiber != null;
 
+  /// Vrai si les macros apportent nettement plus d'énergie que les calories
+  /// annoncées (4/4/9 kcal par gramme) : erreur de saisie probable.
+  /// L'inverse est normal : alcool et fibres comptent sans être des macros.
+  bool get exceedsCalories =>
+      4 * protein + 4 * carbohydrates + 9 * fat > calories * 1.3 + 20;
+
   // Additionne deux ensembles de macros. Une fibre inconnue rend la somme
   // inconnue : on ne sous-estime pas silencieusement le total.
   Macros operator +(Macros other) {

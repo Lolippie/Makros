@@ -1,6 +1,7 @@
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:makros_app/src/account/account.dart';
 import 'package:makros_app/src/account/auth_gateway.dart';
@@ -68,6 +69,7 @@ Future<MakrosDatabase> startApp(
   AuthGateway Function(MakrosDatabase db)? auth,
   bool emailSignIn = true,
   void Function(Owner owner)? onOwner,
+  List<Override> overrides = const [],
 }) async {
   tester.view
     ..physicalSize = size
@@ -90,6 +92,7 @@ Future<MakrosDatabase> startApp(
         ),
         authGatewayProvider.overrideWithValue(auth?.call(db)),
         emailSignInProvider.overrideWithValue(emailSignIn),
+        ...overrides,
       ],
       child: const MakrosApp(),
     ),

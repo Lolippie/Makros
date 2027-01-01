@@ -4,6 +4,7 @@ import 'package:makros_application/makros_application.dart';
 import 'package:makros_models/models.dart';
 
 import '../data/providers.dart';
+import '../foods/add_food.dart';
 import '../foods/food_picker.dart';
 import '../foods/items_editor.dart';
 import '../nutrients.dart';
@@ -39,14 +40,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     _toggle();
     switch (choice) {
       case QuickChoice.scan:
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            const SnackBar(
-              content: Text('Le scanner arrive bientôt.'),
-              margin: EdgeInsets.fromLTRB(14, 0, 88, 20),
-            ),
-          );
+        final food = await scanFood(context, ref);
+        if (food != null && mounted) await _addQuantities(type, [food]);
       case QuickChoice.food:
         await _addFoods(type);
       case QuickChoice.dish:
@@ -60,6 +55,10 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       subtitle: 'Coche ce que tu as mangé, puis règle les quantités.',
     );
     if (foods == null || !mounted) return;
+    await _addQuantities(type, foods);
+  }
+
+  Future<void> _addQuantities(MealType? type, List<Food> foods) async {
     final result = await openSheet<ItemsResult>(
       context,
       ItemsEditor(

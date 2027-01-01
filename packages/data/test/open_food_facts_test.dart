@@ -317,6 +317,62 @@ void main() {
       expect(offline.onlineError!.code, OffErrorCode.network);
     });
 
+    test('recherche avec marque ; fiche lue sans être enregistrée', () async {
+      respond = (_) => json({'hits': <Object>[]});
+      await service().search('u1', 'skyr', brand: ' danone ');
+      expect(requests.single.url.queryParameters['q'], 'skyr danone');
+      respond = (_) => json({'status': 1, 'product': spreadJson()});
+      final found = await service().lookupBarcode(
+        'u1',
+        '3017620422003',
+        save: false,
+      );
+      expect(found, isA<BarcodeFound>());
+      expect((await service().search('u1', 'tartiner')).result.local, isEmpty);
+    });
+
+    test('classement : fiches vides ou incohérentes retirées, valeurs '
+        'typiques en tête', () {
+      OffSearchHit hit(int i, String name, List<double?> v, [String? brand]) {
+        final body = '30000000000$i';
+        var sum = 0;
+        for (var k = 0; k < 12; k++) {
+          sum += int.parse(body[k]) * (k.isOdd ? 3 : 1);
+        }
+        return OffSearchHit.tryParse({
+          'code': '$body${(10 - sum % 10) % 10}',
+          'product_name': name,
+          'brands': brand,
+          'nutriments': {
+            'energy-kcal_100g': v[0],
+            'proteins_100g': v[1],
+            'carbohydrates_100g': v[2],
+            'fat_100g': v[3],
+          },
+        })!;
+      }
+
+      // Valeurs réelles d'une recherche « pomme » (1er janvier 2027).
+      final ranked = rankSearchHits('pomme', [
+        hit(0, 'Pomme', [455, 7.2, 71, 15]),
+        hit(1, 'Pomme', [0, 15, .1, 0]),
+        hit(2, 'Pomme', [53.3, 0, 14.7, 0]),
+        hit(3, 'Pomme', [null, null, null, null]),
+        hit(4, 'Compote de pommes', [68, .3, 15, .3]),
+        hit(5, 'Pommes', [52, .25, 11.6, .25]),
+        hit(6, 'Pommes', [52, .25, 11.6, .25]),
+        hit(7, 'Pomme', [51.8, .5, 11.2, .5], 'Casino'),
+      ]);
+      // La médiane de [51,8 ; 52 ; 53,3 ; 455] est 53,3.
+      expect(ranked.map((h) => h.macros!.calories), [53.3, 52, 51.8, 455, 68]);
+    });
+
+    test('codes propres à un magasin', () {
+      expect(isStoreBarcode('2000000053363'), isTrue);
+      expect(isStoreBarcode('0201504013323'), isTrue);
+      expect(isStoreBarcode('3017620422003'), isFalse);
+    });
+
     test('recherche trop courte : aucune requête', () async {
       final out = await service().search('u1', ' n ');
       expect(out.result.online, isEmpty);
