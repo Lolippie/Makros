@@ -72,3 +72,42 @@ const mealsOfDay = [
   MealType.snack,
   MealType.dinner,
 ];
+
+const _days = [
+  'Lundi',
+  'Mardi',
+  'Mercredi',
+  'Jeudi',
+  'Vendredi',
+  'Samedi',
+  'Dimanche',
+];
+const _months = [
+  'janvier',
+  'février',
+  'mars',
+  'avril',
+  'mai',
+  'juin',
+  'juillet',
+  'août',
+  'septembre',
+  'octobre',
+  'novembre',
+  'décembre',
+];
+
+/// « Lun ».
+String dayShort(DateTime day) => _days[day.weekday - 1].substring(0, 3);
+
+/// « Lundi 4 ».
+String dayLabel(DateTime day) => '${_days[day.weekday - 1]} ${day.day}';
+
+/// « Du 4 au 10 janvier », « Du 28 janvier au 3 février », « Le 4 janvier ».
+String periodLabel(DateTime from, DateTime to) {
+  final end = '${to.day} ${_months[to.month - 1]}';
+  if (from == to) return 'Le $end';
+  return from.month == to.month
+      ? 'Du ${from.day} au $end'
+      : 'Du ${from.day} ${_months[from.month - 1]} au $end';
+}

@@ -72,6 +72,7 @@ Future<void> runWithUndo(
   String done,
   Future<Future<void> Function()?> Function() action, {
   bool besideButton = false,
+  bool aboveButton = false,
 }) async {
   final messenger = ScaffoldMessenger.of(context);
   void show(String text, [Future<void> Function()? undo]) => messenger
@@ -81,7 +82,12 @@ Future<void> runWithUndo(
         content: Text(text),
         persist: false,
         duration: const Duration(seconds: 6),
-        margin: EdgeInsets.fromLTRB(14, 0, besideButton ? 88 : 14, 20),
+        margin: EdgeInsets.fromLTRB(
+          14,
+          0,
+          besideButton ? 88 : 14,
+          aboveButton ? 84 : 20,
+        ),
         action: undo == null
             ? null
             : SnackBarAction(

@@ -5,13 +5,57 @@ import 'tone.dart';
 
 /// Écran : bulles de fond figées, bouton du menu, titre et contenu défilant.
 class PageFrame extends StatelessWidget {
-  const PageFrame({super.key, required this.title, required this.children});
+  const PageFrame({
+    super.key,
+    required this.title,
+    required this.children,
+    this.action,
+  });
 
   final String title;
   final List<Widget> children;
 
+  /// Bouton principal, fixe en bas de l'écran.
+  final Widget? action;
+
   @override
-  Widget build(BuildContext context) => CustomPaint(
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      _content(context),
+      if (action case final action?)
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: DecoratedBox(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: [0, .22],
+                colors: [Color(0x00F4F0E8), Palette.creme],
+              ),
+            ),
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
+                child: Center(
+                  heightFactor: 1,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 560),
+                    child: SizedBox(width: double.infinity, child: action),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+    ],
+  );
+
+  Widget _content(BuildContext context) => CustomPaint(
     painter: const BubblesPainter(screenBubbles),
     child: SafeArea(
       bottom: false,

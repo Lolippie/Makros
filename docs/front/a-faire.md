@@ -1,6 +1,6 @@
 # Front : à faire
 
-Écrans et flux à brancher sur le back déjà prêt (services de `packages/application`). Écrans faits (31 décembre 2026) : ouverture, accueil, menu, Plats, Aliments. Le back est prêt ; pour la suite, l'écran de séance est conseillé en premier. Charte visuelle retenue : B4 « Bandes » (`docs/front/propositions-charte-2.html`). Détails et décisions dans `AUDIT.md` (section indiquée).
+Écrans et flux à brancher sur le back déjà prêt (services de `packages/application`). Écrans faits (1er janvier 2027) : ouverture, connexion, accueil, menu, Plats, Aliments, Semaine de repas, Garde-manger, Courses. Le back est prêt ; pour la suite, l'écran de séance est conseillé en premier. Charte visuelle retenue : B4 « Bandes » (`docs/front/propositions-charte-2.html`). Détails et décisions dans `AUDIT.md` (section indiquée).
 
 ## Cibles et planning
 
@@ -29,16 +29,18 @@
 
 - [ ] **Semaine de repas par l'IA** : écrans de génération, coffre sécurisé pour la clé, information RGPD avant le premier appel (voir `docs/taches-importantes`). (§ 16)
 - [ ] **Estimer un repas par l'IA** (photo, plat, restaurant), après `v0.1.0`, maquette d'abord : bouton + → « Estimer un repas » ; photo, nom du plat, restaurant et précisions (« sauce à part »), avec au moins la photo ou le plat. Pour une grande chaîne, chercher d'abord les valeurs publiées ou Open Food Facts. Sinon, l'IA propose les aliments et les quantités, et l'app calcule les macros avec des aliments connus. Afficher une fourchette et la mention « estimation » ; rien n'est enregistré sans correction possible et validation. Ne jamais s'en servir pour les allergies. Photo : retirer la localisation, réduire l'image, ne pas la conserver, conseiller d'éviter les visages. À prévoir : package photo (à confirmer), modèle qui lit les images, accord IA et politique de confidentialité à compléter (photo, plat et restaurant envoyés au fournisseur).
-- [ ] **Courses** : génération de la liste, cases cochées, rangement dans le garde-manger ; article indisponible → alternatives (`ShoppingAlternativesService`), recherche en ligne à la demande, et afficher les repas prévus modifiés ou laissés tels quels (recettes, portions inconnues), avec l'écart de calories (`caloriesDeltaKcal`). (§ 17, 25, 26)
+- [x] **Courses** (1er janvier 2027) : liste faite sur les plats prévus d'une période, moins le garde-manger ; ajout d'aliments ou de noms libres, cases cochées, rangement dans le garde-manger, remplaçants d'un article indisponible avec l'écart de calories. Refaire la liste garde les articles ajoutés à la main encore à prendre. (§ 17, 25, 26)
+- [ ] **Remplaçants sur Open Food Facts** : recherche en ligne à la demande depuis un article indisponible ; il faut le package `http` dans l'app (à confirmer).
 - [ ] **Favoris et saisie rapide** : suggestions, recherche, réutilisation d'un repas. (§ 18)
-- [ ] **Repas prévus, garde-manger, recettes faisables.** (§ 13 à 15)
+- [x] **Repas prévus, garde-manger, plats faisables** (1er janvier 2027) : maquette `docs/front/maquette-semaine.html`. « Mangé » n'est proposé que pour aujourd'hui et les jours passés. Garde-manger : ajout depuis la liste des aliments, quantité facultative (sinon « En stock »). (§ 13 à 15)
 
 ## Compte
 
 - [ ] **RGPD (F12)** : export (enregistrer ou partager le fichier, synchroniser avant) et suppression du compte avec double confirmation. (§ 12)
 - [x] **Connexion** (31 décembre 2026) : maquette `docs/front/maquette-connexion.html`, premier écran Forêt, code dans `lib/src/account`. Google toujours proposé, e-mail seulement si `emailSignInEnabled`, codes à 6 chiffres. Données locales rattachées au compte ; synchronisation à la connexion, 5 s après une saisie, à l'ouverture et à la fermeture. Déconnexion depuis le menu : envoi, puis téléphone vidé, avec avertissement si l'envoi échoue. Un téléphone ne garde qu'un compte à la fois. (§ 33)
 - [ ] **Connexion sur le Web** : parcours à part, à maquetter. Le Web est en consultation seule : compte obligatoire, pas de « Continuer sans compte », pas de rattachement de données locales, bouton Google propre au Web. Vérifier la page `web/confidentialite.html` (session du navigateur) quand il sera codé.
-- [ ] **Feuille « Tes données »** : nouveau texte plus rassurant dans la maquette, à valider puis à reprendre dans `policy_sheet.dart`. Quand l'export et la suppression existeront dans l'app, le dire à la place de l'adresse de support.
+- [x] **Feuille « Tes données »** : nouveau texte plus rassurant, repris dans `policy_sheet.dart`.
+- [ ] **Export et suppression dans « Tes données »** : quand ils existeront dans l'app, le dire à la place de l'adresse de support.
 - [ ] **Accord IA** : `consentServiceProvider` utilise un stockage en mémoire ; le passer dans le coffre sécurisé avec les écrans IA.
 - [ ] **Sécurité de l'app** (§ 32) : identifiants créés en UUID v4 aléatoires ; clés IA dans le coffre sécurisé (`flutter_secure_storage`), jamais dans la base ni les journaux ; fait : UUID v4 et Android `android:allowBackup="false"`, pour que la base locale (données de santé) ne parte pas dans la sauvegarde Google.
 
