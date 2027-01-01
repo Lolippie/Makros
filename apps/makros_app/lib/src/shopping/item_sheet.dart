@@ -5,6 +5,7 @@ import 'package:makros_models/models.dart';
 import 'package:makros_nutrition/makros_nutrition.dart';
 
 import '../data/providers.dart';
+import '../foods/add_food.dart';
 import '../text.dart';
 import '../widgets/list_box.dart';
 import '../widgets/page_frame.dart';
@@ -35,6 +36,13 @@ class _ItemSheetState extends ConsumerState<ItemSheet> {
         widget.item.id,
         today: ref.read(todayProvider),
       );
+
+  Future<void> _scan() async {
+    final food = await scanFood(context, ref);
+    if (food != null && mounted) {
+      Navigator.pop<ItemChoice>(context, (replacement: food));
+    }
+  }
 
   String? _quantity(Food food) {
     final replaced = replaceShoppingItem(
@@ -83,6 +91,13 @@ class _ItemSheetState extends ConsumerState<ItemSheet> {
                       Navigator.pop<ItemChoice>(context, (replacement: a.food)),
                 ),
               const SizedBox(height: 2),
+              if (widget.item.isFood) ...[
+                OutlinedButton(
+                  onPressed: _scan,
+                  child: const Text('Scanner un autre produit'),
+                ),
+                const SizedBox(height: 8),
+              ],
               OutlinedButton(
                 onPressed: () =>
                     Navigator.pop<ItemChoice>(context, (replacement: null)),

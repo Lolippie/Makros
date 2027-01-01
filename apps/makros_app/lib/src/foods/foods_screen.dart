@@ -11,7 +11,7 @@ import '../widgets/page_frame.dart';
 import '../widgets/sheet.dart';
 import '../widgets/slide_row.dart';
 import '../widgets/tone.dart';
-import 'food_editor.dart';
+import 'add_food.dart';
 
 class FoodsScreen extends ConsumerStatefulWidget {
   const FoodsScreen({super.key});
@@ -24,17 +24,6 @@ class _FoodsScreenState extends ConsumerState<FoodsScreen> {
   var _query = '';
   var _tab = 0;
 
-  Future<void> _create() async {
-    final food = await openFoodEditor(context);
-    if (food == null || !mounted) return;
-    final repository = ref.read(foodRepositoryProvider);
-    final userId = ref.read(userIdProvider);
-    await runWithUndo(context, 'Aliment créé', () async {
-      await repository.saveFood(food, userId: userId);
-      return () => repository.deleteFood(food.id);
-    });
-  }
-
   void _toggleFavorite(Food food, FavoriteFood? favorite) {
     final repository = ref.read(favoriteRepositoryProvider);
     final userId = ref.read(userIdProvider);
@@ -42,7 +31,7 @@ class _FoodsScreenState extends ConsumerState<FoodsScreen> {
       runWithUndo(context, 'Retiré des favoris', () async {
         await repository.removeFood(userId, food.id);
         return () => repository.addFood(favorite);
-      });
+      }, aboveButton: true);
     } else {
       runWithUndo(context, 'Ajouté aux favoris', () async {
         await repository.addFood(
@@ -53,7 +42,7 @@ class _FoodsScreenState extends ConsumerState<FoodsScreen> {
           ),
         );
         return () => repository.removeFood(userId, food.id);
-      });
+      }, aboveButton: true);
     }
   }
 
@@ -68,7 +57,7 @@ class _FoodsScreenState extends ConsumerState<FoodsScreen> {
         await foods.restoreFood(food.id);
         if (favorite != null) await favorites.addFood(favorite);
       };
-    });
+    }, aboveButton: true);
   }
 
   @override
@@ -76,9 +65,13 @@ class _FoodsScreenState extends ConsumerState<FoodsScreen> {
     final catalog = ref.watch(foodCatalogProvider);
     return PageFrame(
       title: 'Aliments',
+      action: FilledButton(
+        onPressed: () => addFood(context, ref, aboveButton: true),
+        child: const Text('Ajouter un aliment'),
+      ),
       children: [
         PillTabs(
-          labels: const ['Tous', 'Favoris'],
+          labels: const ['Aliments', 'Favoris'],
           selected: _tab,
           onSelected: (i) => setState(() => _tab = i),
         ),
@@ -96,8 +89,6 @@ class _FoodsScreenState extends ConsumerState<FoodsScreen> {
             failed: catalog.hasError,
             onRetry: () => ref.invalidate(foodCatalogProvider),
           ),
-        const SizedBox(height: 14),
-        FilledButton(onPressed: _create, child: const Text('Créer un aliment')),
       ],
     );
   }
@@ -121,7 +112,7 @@ class _FoodsScreenState extends ConsumerState<FoodsScreen> {
               children: [
                 Expanded(
                   child: Text(
-                    favoritesOnly ? 'Aliments favoris' : 'Tous les aliments',
+                    favoritesOnly ? 'Favoris' : 'Tes aliments',
                     style: display(22),
                   ),
                 ),
@@ -136,10 +127,10 @@ class _FoodsScreenState extends ConsumerState<FoodsScreen> {
                 source.isNotEmpty
                     ? 'Aucun résultat.'
                     : favoritesOnly
-                    ? 'Aucun favori. Dans Tous, glisse un aliment et touche '
-                          'Favori.'
-                    : 'Aucun aliment. Crée le premier avec les valeurs de son '
-                          'étiquette.',
+                    ? 'Aucun favori. Touche l’étoile d’un aliment pour le '
+                          'retrouver ici.'
+                    : 'Aucun aliment. Scanne un produit ou cherche-le par '
+                          'son nom.',
               ),
             ),
           SlidableAutoCloseBehavior(
@@ -162,14 +153,6 @@ class _FoodsScreenState extends ConsumerState<FoodsScreen> {
       name: food.name,
       radius: 20,
       actions: [
-        if (!favoritesOnly)
-          SlideAction(
-            label: 'Favori',
-            icon: favorite == null
-                ? Icons.star_outline_rounded
-                : Icons.star_rounded,
-            onPressed: () => _toggleFavorite(food, favorite),
-          ),
         SlideAction(
           label: favoritesOnly ? 'Retirer' : 'Supprimer',
           icon: Icons.delete_outline_rounded,
@@ -190,31 +173,22 @@ class _FoodsScreenState extends ConsumerState<FoodsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(food.name, style: body(15, weight: 700)),
-                    Row(
-                      children: [
-                        if (favorite != null)
-                          const Padding(
-                            padding: EdgeInsets.only(right: 4),
-                            child: Icon(
-                              Icons.star_rounded,
-                              size: 15,
-                              semanticLabel: 'Favori',
-                            ),
-                          ),
-                        Flexible(
-                          child: Text(
-                            'pour 100 ${unitLabel(food.nutritionBasis.unit)}',
-                            style: body(13),
-                          ),
-                        ),
-                      ],
+                    Text(
+                      '${formatNumber(food.macros.calories)} kcal pour 100 '
+                      '${unitLabel(food.nutritionBasis.unit)}',
+                      style: body(13),
                     ),
                   ],
                 ),
               ),
-              Text(
-                '${formatNumber(food.macros.calories)} kcal',
-                style: body(14, weight: 700),
+              IconButton(
+                tooltip: favorite == null
+                    ? 'Ajouter ${food.name} aux favoris'
+                    : 'Retirer ${food.name} des favoris',
+                isSelected: favorite != null,
+                onPressed: () => _toggleFavorite(food, favorite),
+                icon: const Icon(Icons.star_outline_rounded),
+                selectedIcon: const Icon(Icons.star_rounded),
               ),
               menu,
             ],

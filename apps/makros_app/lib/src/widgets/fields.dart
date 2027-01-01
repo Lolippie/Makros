@@ -22,9 +22,11 @@ class LabeledField extends StatelessWidget {
     this.suffix,
     this.helper,
     this.onSubmitted,
+    this.formatters = const [],
   });
 
   final String label;
+  final List<TextInputFormatter> formatters;
   final TextEditingController? controller;
   final ValueChanged<String>? onChanged;
   final FormFieldValidator<String>? validator;
@@ -65,7 +67,7 @@ class LabeledField extends StatelessWidget {
               (decimal
                   ? const TextInputType.numberWithOptions(decimal: true)
                   : TextInputType.text),
-          inputFormatters: [if (decimal) decimalInput],
+          inputFormatters: [if (decimal) decimalInput, ...formatters],
           textInputAction: search
               ? TextInputAction.search
               : autofillHints != null && onSubmitted == null

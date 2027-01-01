@@ -166,7 +166,7 @@ void main() {
     await tapOn(tester, find.text('Favoris'));
     expect(find.text('Pomme'), findsNothing);
     await tapOn(tester, find.text('Skyr'));
-    await tapOn(tester, find.text('Tous'));
+    await tapOn(tester, find.text('Aliments').last);
     await tapOn(tester, find.text('Poulet'));
     await press(tester, 'Continuer (2)');
     await tester.enterText(find.byType(TextField).last, '300');

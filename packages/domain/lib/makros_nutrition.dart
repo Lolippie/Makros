@@ -27,6 +27,7 @@ export 'nutrition/exceptions/daily_nutrition_exception.dart';
 export 'nutrition/macro_calculator_service.dart';
 export 'nutrition/nutrition_calculator_service.dart';
 export 'nutrition/nutrition_calendar.dart';
+export 'nutrition/nutrition_label.dart';
 export 'nutrition/nutrition_macros_validator.dart';
 export 'nutrition/nutrition_planning_service.dart';
 export 'nutrition/nutrition_recommendation_service.dart';

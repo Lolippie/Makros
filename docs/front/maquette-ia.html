@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Makros : maquette Open Food Facts et repas IA</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{--lilas:#E8D9F7;--lavande:#BDA7E3;--sauge:#8FAF8A;--foret:#3F5C4A;--creme:#F4F0E8;--encre:#24382C;--blanc:#FFFDF9}
+*{box-sizing:border-box;margin:0}
+body{font-family:Figtree,"Segoe UI",sans-serif;color:var(--encre);background:var(--blanc);line-height:1.4}
+button,input{font:inherit;color:inherit} button{border:0;background:none;cursor:pointer;padding:0}
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+h1,h2,h3,h4,.t{font-family:"Bricolage Grotesque","Trebuchet MS",sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+header{max-width:1560px;margin:auto;padding:48px 24px 32px} header h1{font-size:34px;margin-bottom:10px} header p{max-width:65ch}
+main{max-width:1560px;margin:auto;padding:0 24px 64px;display:flex;flex-wrap:wrap;gap:32px}
+figure{width:350px;max-width:100%} figcaption{font-size:14px;margin-bottom:12px;min-height:84px} figcaption b{display:block;font-size:16px}
+.tel{position:relative;height:812px;border-radius:38px;border:8px solid #1b2820;overflow:hidden;background:var(--creme)}
+.ecran{height:100%;overflow-y:auto;scrollbar-width:none;padding:24px 14px 96px;background:radial-gradient(circle at 100% 70px,#e8d9f75b 0 95px,#0000 96px),radial-gradient(circle at 0 57%,#8faf8a23 0 74px,#0000 75px),radial-gradient(circle at 96% 92%,#bda7e32a 0 120px,#0000 121px)}
+.ecran::-webkit-scrollbar,.lignes::-webkit-scrollbar{display:none}
+.lilas{background:var(--lilas)} .lavande{background:var(--lavande)} .sauge{background:var(--sauge)} .foret{background:var(--foret);color:var(--creme)}
+svg.i{width:24px;height:24px;stroke:currentColor;stroke-width:2;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.barreh{display:flex;align-items:center;gap:6px;margin:-8px 0 12px -8px} .barreh h2{font-size:28px}
+.ico{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;flex:none}
+.btn{display:block;width:100%;min-height:48px;border-radius:99px;font-weight:700;background:var(--creme);color:var(--encre)} .btn.f{background:var(--encre);color:var(--creme)} .btn.b{background:none;border:1.5px solid var(--encre)} .btn:disabled{opacity:.45}
+/* semaine : chaque jour est le disque aux quatre bandes, rempli repas par repas */
+.sem{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-weight:700}
+.jours{display:flex;gap:2px;margin-bottom:18px}
+.jours button{flex:1;min-width:0;padding:8px 0 10px;border-radius:22px;text-align:center;font-size:13px;font-weight:600} .jours b{display:block;font-size:18px;margin-bottom:6px}
+.jours [aria-pressed=true]{background:var(--encre);color:var(--creme)}
+.disque{display:block;width:30px;height:30px;margin:auto;border-radius:50%;overflow:hidden;border:1.5px solid currentColor;background:var(--blanc)}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 14px} .total h3{font-size:24px} .total span{font-size:14px;font-weight:600}
+.repas{border-radius:30px;padding:20px 10px 10px;margin-bottom:12px}
+.entete{display:flex;justify-content:space-between;gap:8px;padding:0 10px;margin-bottom:16px} .entete h4{font-size:25px} .entete p{font-size:14px;margin-top:3px} .entete .k{font-size:36px;line-height:.95;letter-spacing:-.04em;text-align:right} .k small{display:block;font:600 13px Figtree,"Segoe UI",sans-serif;letter-spacing:0}
+.prevu{display:flex;align-items:center;gap:4px;border-radius:20px;background:#fffdf9c7;padding:7px 6px 7px 14px;margin-bottom:6px;font-size:13px;min-height:58px} .foret .prevu{background:#f4f0e826}
+.prevu div{flex:1;min-width:0} .prevu strong{display:block;font-size:15px;line-height:1.25} .prevu>b{font-size:14px;white-space:nowrap} .prevu .ico{width:44px;height:44px} .prevu .ico svg{width:20px;height:20px}
+.mange{min-height:44px;padding:0 12px;border-radius:99px;border:1.5px solid currentColor;font-size:13px;font-weight:700;display:flex;align-items:center;gap:4px} .mange svg{width:15px;height:15px;stroke-width:3.2;display:none} .on .mange{background:var(--encre);color:var(--creme);border-color:var(--encre)} .foret .on .mange{background:var(--creme);color:var(--encre);border-color:var(--creme)} .on .mange svg{display:block}
+.onglets{display:flex;gap:4px;padding:4px;border-radius:99px;background:var(--blanc);margin-top:14px} .onglets button{flex:1;min-height:44px;border-radius:99px;font-weight:700} .onglets [aria-pressed=true]{background:var(--encre);color:var(--creme)}
+.repas.lilas{background-image:radial-gradient(circle at calc(100% - 34px) 6px,#bda7e338 0 74px,#0000 75px),radial-gradient(circle at 8px 100%,#fffdf946 0 88px,#0000 89px)}
+.repas.lavande{background-image:radial-gradient(circle at 16px 0,#e8d9f746 0 82px,#0000 83px),radial-gradient(circle at 100% 72%,#e8d9f738 0 104px,#0000 105px)}
+.repas.sauge{background-image:radial-gradient(circle at calc(100% - 8px) 78px,#f4f0e82a 0 84px,#0000 85px),radial-gradient(circle at 20px calc(100% - 6px),#f4f0e82a 0 70px,#0000 71px)}
+.repas.foret{background-image:radial-gradient(circle at calc(100% - 22px) 10px,#8faf8a30 0 62px,#0000 63px),radial-gradient(circle at 30px 100%,#24382c3f 0 92px,#0000 93px)}
+/* lignes claires */
+.cherche{display:block;font-size:14px;font-weight:600;margin-bottom:14px} .cherche input{display:block;width:100%;min-height:48px;margin-top:4px;padding:0 16px;border-radius:16px;border:1px solid #7c8a7c;background:var(--blanc);font-size:16px}
+.boite{border-radius:30px;padding:20px 10px 6px;margin-bottom:14px} .boite>h3{font-size:22px;padding:0 8px 12px;display:flex;justify-content:space-between}
+.boite>p{font-size:14px;padding:0 8px 12px;margin-top:-6px}
+.ligne{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:60px;background:var(--blanc);color:var(--encre);border-radius:20px;padding:8px 14px;margin-bottom:6px;font-size:13px} .ligne[hidden]{display:none} .ligne>span{flex:1;min-width:0} .ligne strong{display:block;font-size:15px;line-height:1.25} .ligne>b{font-size:14px;white-space:nowrap}
+.ligne .ico{width:44px;height:44px;margin:-6px -8px -6px 0} .pris strong{text-decoration:line-through;font-weight:600}
+.case{width:28px;height:28px;border-radius:9px;border:2px solid currentColor;display:grid;place-items:center;flex:none} .case svg{width:18px;height:18px;stroke-width:3;opacity:0} .choisi{background:var(--lilas)} .pris .case,.choisi .case{background:var(--encre);color:var(--creme);border-color:var(--encre)} .pris .case svg,.choisi .case svg{opacity:1}
+.coche:disabled{opacity:.55;cursor:default} .pas input::placeholder{font-size:13px;font-weight:600;color:var(--encre)}
+.coche{display:flex;align-items:center;gap:12px;flex:1;min-width:0;min-height:44px;text-align:left}
+.avance{height:10px;border-radius:9px;background:#24382c1f;overflow:hidden;margin:0 4px 16px} .avance i{display:block;height:100%;background:var(--sauge);border-radius:9px}
+.vide{font-size:14px;padding:0 8px 14px}
+.bas{position:absolute;left:0;right:0;bottom:0;padding:12px 14px 16px;background:linear-gradient(#f4f0e800,var(--creme) 22%)}
+/* feuilles, menu, message */
+.voile{position:absolute;inset:0;background:#24382ce0;z-index:2}
+.feuille{position:absolute;inset:auto 0 0;z-index:3;max-height:92%;display:flex;flex-direction:column;background:var(--creme);border-radius:28px 28px 0 0;padding:22px 14px 16px} .feuille h3{font-size:24px;outline:0} .feuille>p{font-size:14px;margin-top:6px}
+.lignes{overflow-y:auto;scrollbar-width:none;margin:14px 0 0;min-height:0} .fin{display:flex;gap:8px;margin-top:12px}
+.pas{display:flex;align-items:center;justify-content:space-between;background:var(--blanc);border-radius:20px;padding:10px 8px 10px 16px;margin-bottom:6px;font-weight:700} .pas div{display:flex;align-items:center} .pas .ico{font-size:24px} .pas input{width:84px;height:44px;border:1px solid #7c8a7c;border-radius:12px;background:none;text-align:center;font-weight:700} .pas output{min-width:40px;text-align:center;font-size:20px}
+.menu{position:absolute;inset:0 44px 0 0;z-index:3;overflow-y:auto;padding:20px 20px;background:var(--foret);color:var(--creme)} .menu p{font-size:14px;font-weight:600;margin-bottom:6px} .menu button{display:block;width:100%;text-align:left;min-height:48px;padding:0 10px;border-radius:14px;font:800 21px/1.1 "Bricolage Grotesque","Trebuchet MS",sans-serif} .menu [aria-current]{background:var(--creme);color:var(--encre)}
+.info{position:absolute;left:14px;right:14px;bottom:84px;z-index:1;padding:4px 6px 4px 16px;border-radius:14px;background:var(--encre);color:var(--creme);font-size:14px;display:flex;justify-content:space-between;align-items:center;min-height:48px} .info button{min-height:44px;padding:0 10px;font-weight:700;text-decoration:underline}
+[hidden]{display:none!important}
+/* ajout rapide à quatre choix */
+.rapide{position:absolute;right:18px;bottom:22px;width:60px;height:60px;z-index:3} .ouvre{position:absolute;inset:0;border-radius:50%;background:var(--encre);color:var(--creme);display:grid;place-items:center;box-shadow:0 0 0 3px var(--creme)}
+.ouvre svg{transition:transform .2s} .on .ouvre svg{transform:rotate(45deg)}
+.choix{position:absolute;left:2px;top:2px;width:56px;color:var(--creme);font-size:13px;font-weight:700;text-align:center;visibility:hidden;opacity:0;transform:scale(.4);transition:transform .22s ease-out,opacity .15s,visibility .22s}
+.choix span{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:var(--encre);margin-bottom:1px} .on .choix{visibility:visible;opacity:1;transform:translate(var(--x),var(--y))}
+.choix:nth-child(1){--x:0px;--y:-164px} .choix:nth-child(2){--x:-82px;--y:-142px} .choix:nth-child(3){--x:-142px;--y:-82px} .choix:nth-child(4){--x:-164px;--y:0px}
+/* créneaux : une colonne par repas, aux couleurs des bandes */
+.grille{display:grid;grid-template-columns:58px repeat(4,1fr);gap:5px;align-items:center;font-size:13px;font-weight:600} .grille>span{text-align:center} .grille>b{font-size:15px}
+.cren{height:44px;border-radius:14px;border:1.5px dashed #24382c8a;display:grid;place-items:center;font-size:12px;font-weight:600} .cren[aria-pressed=true]{border:0;background:var(--c);color:var(--t)} .cren svg{width:20px;height:20px;stroke-width:3;display:none} .cren[aria-pressed=true] svg{display:block} .cren:disabled{border:0;background:#24382c14;cursor:default}
+textarea{font:inherit;color:inherit;display:block;width:100%;min-height:76px;margin-top:4px;padding:10px 16px;border-radius:16px;border:1px solid #7c8a7c;background:var(--blanc);font-size:16px;resize:none}
+.champ{display:block;font-size:14px;font-weight:600;margin:14px 4px 0} .champ input{display:block;width:100%;min-height:48px;margin-top:4px;padding:0 16px;border-radius:16px;border:1px solid #7c8a7c;background:var(--blanc);font-size:16px}
+.ecran>h3{font-size:22px;margin:22px 4px 10px} .ecran>p{font-size:14px;margin:0 4px 12px}
+.macros{display:flex;gap:2px 14px;padding:0 10px 12px;font-size:14px;flex-wrap:wrap} .macros span{white-space:nowrap}
+.deux{display:flex;gap:8px} .deux .btn{flex:1}
+.etapes{margin:0 8px 14px;padding-left:20px;font-size:15px} .etapes li{margin-bottom:8px}
+.puces{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0} .puces button{min-height:44px;padding:0 16px;border-radius:99px;border:1.5px solid var(--encre);font-weight:600;font-size:14px} .puces [aria-pressed=true]{background:var(--encre);color:var(--creme)}
+.attente{display:flex;width:132px;height:132px;border-radius:50%;overflow:hidden;margin:120px auto 28px;border:3px solid var(--encre)} .attente i{flex:1;transform-origin:bottom;animation:monte 1.8s ease-in-out infinite alternate} .attente i:nth-child(2){animation-delay:.2s} .attente i:nth-child(3){animation-delay:.4s} .attente i:nth-child(4){animation-delay:.6s}
+@keyframes monte{from{transform:scaleY(.25)}to{transform:scaleY(1)}} @media(prefers-reduced-motion:reduce){.attente i{animation:none}}
+.photo{width:100%;min-height:150px;border-radius:30px;background:var(--lavande);display:grid;place-content:center;justify-items:center;gap:6px;font-weight:700;margin-bottom:4px} .photo svg{width:40px;height:40px} .photo.prise{background:radial-gradient(circle at 50% 50%,#8FAF8A 0 34px,#FFFDF9 35px 62px,#0000 63px),radial-gradient(circle at 62% 42%,#E8D9F7 0 30px,#0000 31px),var(--foret);color:var(--creme);align-content:end;padding-bottom:10px}
+.boite>.fourch{font-size:38px;margin:0;padding:0 8px 10px;letter-spacing:-.04em} .fourch small{font:600 15px Figtree,sans-serif;letter-spacing:0}
+.info.bas2{bottom:26px;right:92px}
+.viseur{position:relative;display:block;width:100%;height:330px;border-radius:30px;background:#1b2820;color:var(--creme);overflow:hidden} .viseur svg.cb{width:180px;height:100px;background:var(--blanc);border-radius:10px;padding:12px} .viseur::after{content:"";position:absolute;inset:70px 44px;border:3px solid var(--lilas);border-radius:22px} .viseur::before{content:"";position:absolute;left:60px;right:60px;top:50%;height:3px;background:var(--lavande)}
+.demo{margin-top:14px;padding:12px;border:1.5px dashed #24382c8a;border-radius:20px;font-size:13px}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:8px} .photos button{min-height:124px;border-radius:24px;background:var(--lilas);display:grid;place-content:center;justify-items:center;gap:4px;font-weight:700;font-size:15px;padding:8px} .photos small{font-weight:500;font-size:13px} .photos .faite{background:var(--sauge)} .photos svg{width:28px;height:28px}
+.pasapas{display:flex;gap:5px;margin:0 4px 14px} .pasapas i{flex:1;height:8px;border-radius:9px;background:#24382c1f} .pasapas .fait{background:var(--sauge)}
+.pas.sous{padding-left:30px;font-weight:500}
+.menu{scrollbar-width:none}
+.inter{width:52px;height:32px;border-radius:99px;border:2px solid var(--encre);padding:3px;flex:none;background:var(--blanc)} .inter::after{content:"";display:block;width:22px;height:22px;border-radius:50%;background:var(--encre);transition:transform .15s} [aria-checked=true]>.inter{background:var(--sauge)} [aria-checked=true]>.inter::after{transform:translateX(20px)}
+.etoile[aria-pressed=true] svg{fill:currentColor} .avecicone{display:flex;align-items:center;justify-content:center;gap:8px;flex:none}
+.grandchoix{display:flex;align-items:center;gap:14px;width:100%;min-height:92px;text-align:left;border-radius:26px;padding:14px 18px;margin-bottom:8px;font-size:14px} .grandchoix strong{display:block;font-size:20px} .grandchoix svg{width:34px;height:34px;flex:none}
+.lu{border-radius:20px;background:var(--lilas);padding:12px 16px;font-size:14px;margin-bottom:10px} .pas.lue input{background:var(--lilas)}
+.avis{white-space:nowrap;display:inline-block;margin-top:3px;padding:2px 9px;border-radius:99px;background:var(--lilas);font-weight:600;font-size:13px}
+</style>
+</head>
+<body>
+<header><h1>Open Food Facts et repas proposés par l'IA</h1>
+<p>Charte B4 « Bandes ». Tous les téléphones sont manipulables : chaque parcours s'enchaîne jusqu'au bout et le menu passe d'un écran à l'autre. Les produits, plats et quantités sont des exemples.</p></header>
+<main>
+<figure><figcaption><b>1. Aliments et favoris</b>Deux onglets, et une étoile sur chaque aliment.</figcaption><div class="tel" data-vue="aliments"></div></figure>
+<figure><figcaption><b>2. Ajouter un aliment</b>Le code-barres, la recherche par nom quand il n'y en a pas, ou à la main.</figcaption><div class="tel" data-vue="liste"></div></figure>
+<figure><figcaption><b>3. Chercher par nom</b>Sur Open Food Facts, avec le nom et la marque. Les calories se voient avant de choisir.</figcaption><div class="tel" data-vue="base"></div></figure>
+<figure><figcaption><b>4. Scanner un produit</b>Depuis la liste des aliments, les courses, un plat ou le +. Les boutons en pointillés servent à tester les trois cas.</figcaption><div class="tel" data-vue="scan"></div></figure>
+<figure><figcaption><b>5. Produit connu</b>Les valeurs viennent d'Open Food Facts. Le produit rejoint tes aliments et marche ensuite hors ligne.</figcaption><div class="tel" data-vue="fiche"></div></figure>
+<figure><figcaption><b>6. Fiche incomplète</b>Photographie le tableau : Makros remplit, tu vérifies. Ou recopie à la main.</figcaption><div class="tel" data-vue="incomplet"></div></figure>
+<figure><figcaption><b>7. Produit inconnu</b>Tu peux l'ajouter à Open Food Facts, ou seulement à tes aliments.</figcaption><div class="tel" data-vue="inconnu"></div></figure>
+<figure><figcaption><b>8. Ajouter : les photos</b>Trois photos utiles, une facultative. L'emballage seulement, jamais de visage.</figcaption><div class="tel" data-vue="photos"></div></figure>
+<figure><figcaption><b>9. Ajouter : le produit</b>Ce qui est écrit sur l'emballage.</figcaption><div class="tel" data-vue="infos"></div></figure>
+<figure><figcaption><b>10. Ajouter : les valeurs</b>Déjà remplies depuis la photo du tableau (en lilas). Tu compares et tu corriges.</figcaption><div class="tel" data-vue="valeurs"></div></figure>
+<figure><figcaption><b>11. Ajouter : vérifier et publier</b>On dit clairement que c'est public avant l'envoi.</figcaption><div class="tel" data-vue="publier"></div></figure>
+<figure><figcaption><b>12. Article introuvable</b>Dans le magasin, tu scannes ce que tu as trouvé à la place.</figcaption><div class="tel" data-vue="remplacer"></div></figure>
+<figure><figcaption><b>13. Brancher une IA</b>Une seule fois, avec ta propre clé. On dit ce qui part avant le premier envoi.</figcaption><div class="tel" data-vue="cle"></div></figure>
+<figure><figcaption><b>14. Où trouver la clé</b>Les étapes, puis le lien direct.</figcaption><div class="tel" data-vue="aide"></div></figure>
+<figure><figcaption><b>15. Depuis la semaine</b>Un bouton fixe en bas de « Semaine de repas ». Les repas ajoutés reviennent ici.</figcaption><div class="tel" data-vue="semaine"></div></figure>
+<figure><figcaption><b>16. Choisir les repas à remplir</b>Les repas déjà prévus sont bloqués.</figcaption><div class="tel" data-vue="creneaux"></div></figure>
+<figure><figcaption><b>17. Tes goûts</b>Gardés pour les prochaines fois. Les allergies sont toujours exclues.</figcaption><div class="tel" data-vue="gouts"></div></figure>
+<figure><figcaption><b>18. Recherche en cours</b>Le disque Makros se remplit. On peut annuler.</figcaption><div class="tel" data-vue="attente"></div></figure>
+<figure><figcaption><b>19. Propositions</b>Rien n'est prévu avant ta validation. Un plat ne te plaît pas : « Autre idée ».</figcaption><div class="tel" data-vue="propositions"></div></figure>
+<figure><figcaption><b>20. Ajouter à la semaine et aux courses</b>Ce que tu n'as pas chez toi part dans la liste. Un aliment inconnu reste « à compléter ».</figcaption><div class="tel" data-vue="valider"></div></figure>
+<figure><figcaption><b>21. Après l'achat</b>En cochant un aliment à compléter, Makros propose de le scanner, puis recalcule les repas.</figcaption><div class="tel" data-vue="completer"></div></figure>
+<figure><figcaption><b>22. Détail d'un plat</b>Makros calcule les quantités avec tes aliments. Touche une ligne pour changer d'aliment.</figcaption><div class="tel" data-vue="detail"></div></figure>
+<figure><figcaption><b>23. Sans objectif</b>L'IA a besoin de tes calories du jour. Cet écran mène à « Profil et objectifs ».</figcaption><div class="tel" data-vue="sansobjectif"></div></figure>
+<figure><figcaption><b>24. Estimer depuis le +</b>Un quatrième raccourci dans l'ajout rapide. « Scanner » marche aussi.</figcaption><div class="tel" data-vue="plus"></div></figure>
+<figure><figcaption><b>25. Estimer un repas</b>Une photo ou le nom du plat suffit. Le reste affine.</figcaption><div class="tel" data-vue="estimer"></div></figure>
+<figure><figcaption><b>26. Estimation à corriger</b>Une fourchette, jamais un chiffre sûr. Tu corriges avant d'ajouter.</figcaption><div class="tel" data-vue="resultat"></div></figure>
+<figure><figcaption><b>27. Retour à l'accueil</b>Le repas estimé est à sa place, avec la mention « estimation ».</figcaption><div class="tel" data-vue="accueil"></div></figure>
+</main>
+<script>
+const svg=d=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const I={menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',av:'<path d="M15 5l-7 7 7 7"/>',ok:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',poub:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',plus:'<path d="M12 5v14M5 12h14"/>',etoile:'<path d="M12 3.500l2.600 5.500 6 .8-4.400 4.200 1.100 6L12 17.100 6.700 20l1.100-6L3.400 9.800l6-.8z"/>',loupe:'<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>',pts:'<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3.500"/>',photo:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/>',scan:'<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 8v8M12 8v8M16 8v8"/>',al:'<path d="M12 8c-3-3-8-1-7 5 .7 4 3 7 5 7 1 0 1-.5 2-.5s1 .5 2 .5c2 0 4.300-3 5-7 1-6-4-8-7-5zM12 8c0-2 1-4 3-5"/>',plat:'<path d="M3 12h18a9 9 0 0 1-18 0zM8 8c0-2 2-2 2-4M14 8c0-2 2-2 2-4"/>'};
+const n=(x,d=0)=>x.toLocaleString('fr-FR',{maximumFractionDigits:d});
+const sans=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(), propre=x=>x.replace(/[<>&"]/g,'');
+// pour 100 g : kcal, protéines, glucides, lipides
+const A={'Skyr':[61,10.5,3.8,.2],"Flocons d'avoine":[380,13.5,59,7],'Banane':[89,1.1,20.500,.3],'Amandes':[610,21,8,52],'Poulet':[110,23.500,0,1.800],'Riz':[350,7.500,78,.9],'Courgettes':[20,1.300,2.200,.3],"Huile d'olive":[900,0,0,100],'Lentilles':[340,25,50,1.500],'Tomates':[18,.9,2.700,.2],'Lait de coco':[185,1.800,3,18],'Saumon':[200,20.500,0,13],'Pommes de terre':[80,2,17,.1],'Haricots verts':[31,1.900,4,.2],'Fromage blanc':[75,7.500,4,3.200],'Pâtes':[355,12.500,71,1.800],'Thon':[112,26,0,.8],'Pain burger':[275,9,48,4.500],'Steak haché':[220,19,0,16],'Cheddar':[400,24,1,33],'Frites':[290,3.500,36,14],'Sauce burger':[420,1,10,42]};
+// résultats d'exemple : nom, marque, valeurs pour 100 g
+const PRODUITS=[['Pomme','',[53,.3,11.600,.2]],['Pomme golden','',[54,.3,12,.2]],['Pommes bio','Marque A',[52,.3,11.400,.2]],['Compote de pommes','Marque B',[68,.3,15,.3]],['Carottes','',[36,.6,7.600,.2]],['Carottes des sables','Marque C',[38,.8,7,.3]],['Carottes râpées','Marque B',[72,.8,6,4.500]],['Poire conférence','',[55,.4,11,.2]],['Tomates cerises','Marque A',[22,1,3.500,.2]],['Courgettes','',[20,1.300,2.200,.3]],['Cabillaud en filet','Marque D',[78,18,0,.7]],['Œufs plein air','Marque A',[140,12.700,.3,9.800]],['Skyr nature','Marque A',[63,11,4,.2]],['Skyr vanille','Marque B',[78,9.500,8.800,.2]]];
+const CHEZ=new Set(['Riz',"Huile d'olive","Flocons d'avoine",'Banane','Skyr','Courgettes','Lentilles','Tomates']);
+const OFF={connu:['Skyr nature','Marque A',[63,11,4,.2]],incomplet:['Skyr à boire, fruits rouges','Marque C',null]};
+const R=[['Petit-déjeuner','Petit-déj.','lilas'],['Déjeuner','Déj.','lavande'],['Collation','Collat.','sauge'],['Dîner','Dîner','foret']];
+const JOURS=[['Mer 6',[1,1,0,0]],['Jeu 7',[1,0,0,1]],['Ven 8',[0,1,0,0]],['Sam 9',[0,0,0,1]],['Dim 10',[0,0,0,0]]], JL=['Mercredi 6','Jeudi 7','Vendredi 8','Samedi 9','Dimanche 10'];
+// idées par repas : nom, minutes, ingrédients [aliment, g], étapes, ce qui manque
+const IDEES=[
+ [['Porridge banane et amandes',10,[["Flocons d'avoine",60],['Skyr',150],['Banane',100],['Amandes',10]],['Cuire les flocons 5 minutes dans de l\'eau.','Ajouter le skyr, la banane et les amandes.'],'amandes'],['Bol de fromage blanc et avoine',5,[['Fromage blanc',200],["Flocons d'avoine",50],['Banane',100]],['Mélanger le tout dans un bol.'],'fromage blanc']],
+ [['Salade de lentilles au thon',25,[['Lentilles',80],['Thon',100],['Tomates',150],["Huile d'olive",15]],['Cuire les lentilles 20 minutes, puis les laisser refroidir.','Couper les tomates, ajouter le thon et l\'huile.'],'thon'],['Pâtes au poulet et tomates',20,[['Pâtes',90],['Poulet',130],['Tomates',150],["Huile d'olive",10]],['Cuire les pâtes.','Saisir le poulet, ajouter les tomates et mélanger.'],'pâtes'],['Poulet, riz, courgettes',25,[['Poulet',150],['Riz',80],['Courgettes',150],["Huile d'olive",14]],['Cuire le riz.','Saisir le poulet, puis les courgettes.'],'']],
+ [['Skyr et banane',2,[['Skyr',200],['Banane',120]],['Couper la banane dans le skyr.'],''],['Fromage blanc et amandes',2,[['Fromage blanc',200],['Amandes',15]],['Ajouter les amandes au fromage blanc.'],'2 aliments']],
+ [['Saumon, pommes de terre, haricots verts',30,[['Saumon',130],['Pommes de terre',280],['Haricots verts',150],["Huile d'olive",6]],['Cuire les pommes de terre 20 minutes à l\'eau.','Cuire le saumon et les haricots à la poêle.'],'3 aliments'],['Curry de lentilles au poulet',30,[['Lentilles',60],['Poulet',100],['Lait de coco',80],['Tomates',100],['Riz',30]],['Cuire les lentilles et le riz.','Faire mijoter le poulet, les tomates et le lait de coco 15 minutes.'],'poulet'],['Riz sauté au thon et courgettes',20,[['Riz',85],['Thon',130],['Courgettes',200],["Huile d'olive",15]],['Cuire le riz.','Faire sauter le tout à feu vif.'],'thon']]];
+const som=al=>al.reduce((s,[a,g,v])=>(v||A[a]).map((x,i)=>s[i]+x*g/100),[0,0,0,0]);
+const macros=m=>`<div class="macros"><span><b>${n(m[1])} g</b> protéines</span><span><b>${n(m[2])} g</b> glucides</span><span><b>${n(m[3])} g</b> lipides</span></div>`;
+function app(tel){
+ const J=JOURS.map(([d,p])=>[d,[...p]]);
+ const vue=tel.dataset.vue,$=q=>tel.querySelector(q),$$=q=>[...tel.querySelectorAll(q)];
+ const NEUF=new Set(['Saumon','Haricots verts','Thon','Pâtes','Fromage blanc']),FAV=new Set(['Skyr','Banane',"Flocons d'avoine"]),miens=()=>Object.keys(A).filter(a=>!NEUF.has(a));
+ let LISTE=[{nom:'Courgettes',g:375,pour:'Poulet, riz, courgettes'},{nom:'Poulet',g:325,pour:'Poulet, riz, courgettes'}];
+ let relier=['cle','sansobjectif'].includes(vue)?null:'Gemini',voulu=new Set(['0,3','1,1','2,3','3,1']),souhait='',info=null,props=[],minut=null;
+ const gouts={regime:'Tout',allergies:'arachides',exclus:'coriandre',aime:'cuisine italienne',temps:'30 min',budget:'Moyen',portions:1,mat:new Set(['Plaques','Four'])};
+ const proposer=()=>{props=[...voulu].sort().map(k=>{const [j,r]=k.split(',').map(Number),x={j,r,i:(r===3?j%2:0),garde:true};x.al=IDEES[r][x.i][2].map(a=>[...a]);return x})};
+ const manque=x=>x.al.filter(a=>!CHEZ.has(a[0]));
+ const idee=x=>IDEES[x.r][x.i];
+ const poser=(titre,corps,bas,retour,icone)=>{clearTimeout(minut);tel.innerHTML=`<div class="ecran"><div class="barreh"><button class="ico" data-retour aria-label="${icone==='menu'?'Ouvrir le menu':'Retour'}">${svg(I[icone||'av'])}</button><h2>${titre}</h2></div>${corps}</div><div class="bas" ${bas?'':'hidden'}>${bas||''}</div><div class="voile" hidden></div><nav class="menu" aria-label="Menu" hidden></nav><section class="feuille" role="dialog" aria-modal="true" aria-label="Feuille" hidden></section>${info?`<div class="info" role="status">${info}</div>`:''}`;info=null;$('[data-retour]').onclick=icone==='menu'?ouvrirMenu:retour||(()=>{});page=titre;$('.voile').onclick=fermer};
+ let page='';
+ const ouvrirMenu=()=>{
+  const va={"Aujourd'hui":()=>accueil(false),'Aliments':()=>aliments(),'Semaine de repas':semaine,'Courses':()=>courses(false)};
+  $('.menu').innerHTML=[['Nourriture',["Aujourd'hui",'Plats','Aliments','Semaine de repas','Garde-manger','Courses']],['Sport',['Planning','Séances','Progression']],['Suivi',['Tableau de bord','Poids et mensurations']],['Compte',['Profil et objectifs','Réglages et confidentialité']]].map(([g,l])=>`<p>${g}</p>${l.map(x=>`<button data-m="${x}" ${x===page?'aria-current="page"':''}>${x}</button>`).join('')}<div style="height:14px"></div>`).join('');
+  $('.menu').hidden=$('.voile').hidden=false;$('.ecran').inert=$('.bas').inert=true;$('.rapide')?.setAttribute('hidden','');
+  $$('[data-m]').forEach(b=>b.onclick=()=>{fermer();va[b.dataset.m]?va[b.dataset.m]():dire('Écran absent de cette maquette')});$('.menu button').focus({preventScroll:true});
+ };
+ const feuille=h=>{$('.feuille').style.height='';$('.feuille').innerHTML=h;$('.feuille').hidden=$('.voile').hidden=false;$('.ecran').inert=$('.bas').inert=true;$$('[data-non]').forEach(b=>b.onclick=fermer);$('.feuille h3').focus({preventScroll:true})};
+ const fermer=()=>{$('.rapide')?.removeAttribute('hidden');$('.feuille').hidden=$('.menu').hidden=$('.voile').hidden=true;$('.ecran').inert=$('.bas').inert=false};
+ const dire=t=>{$('.info')?.remove();const d=document.createElement('div');d.className='info'+($('.rapide')?' bas2':'');d.role='status';d.textContent=t;tel.append(d)};
+ tel.onkeydown=e=>{if(e.key==='Escape'&&$('.voile')&&!$('.voile').hidden)fermer()};
+ /* --- Open Food Facts --- */
+ const deuxOnglets=(fav,o)=>`<div class="onglets" role="group" aria-label="Liste affichée" style="${o||''}"><button data-o="0" aria-pressed="${!fav}">Aliments</button><button data-o="1" aria-pressed="${fav}">Favoris</button></div>`;
+ function chercher({titre,sous,mot='',choisi,revenir}){
+  let m=mot,fav=false;
+  feuille(`<h3 tabindex="-1">${titre}</h3><p>${sous}</p>${deuxOnglets(false)}<label class="cherche" style="margin:12px 0 0">Rechercher<input type="search" autocomplete="off"></label><div class="lignes" style="flex:1"></div><div class="fin"><button class="btn b" data-non>Retour</button><button class="btn f" data-nv>Nouvel aliment</button></div>`);
+  $('.feuille').style.height='92%';const e=$('.feuille input');e.value=m;
+  const maj=()=>{const s=sans(propre(m)),l=miens().filter(a=>sans(a).includes(s)&&(!fav||FAV.has(a)));
+   $$('[data-o]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.o==='1')===fav));
+   $('.lignes').innerHTML=l.map(a=>`<button class="ligne" data-a="${a}"><span><strong>${a}</strong></span><b>${n(A[a][0])} kcal</b></button>`).join('')||'<p class="vide">Rien ici. « Nouvel aliment » permet de le scanner ou de le chercher par nom.</p>';
+   $$('[data-a]').forEach(b=>b.onclick=()=>choisi(b.dataset.a,A[b.dataset.a]))};
+  $$('[data-o]').forEach(b=>b.onclick=()=>{fav=b.dataset.o==='1';maj()});
+  e.oninput=()=>{m=e.value;maj()};maj();$('[data-nv]').onclick=()=>nouveau(choisi,revenir);
+ }
+ /* --- Nouvel aliment : scan ou aliment de base --- */
+ function nouveau(choisi,revenir){
+  feuille(`<h3 tabindex="-1">Ajouter un aliment</h3><div class="lignes"><button class="grandchoix lavande" data-s>${svg(I.scan)}<span><strong class="t">Scanner un produit</strong>Tout ce qui a un code-barres</span></button><button class="grandchoix sauge" data-b>${svg(I.loupe)}<span><strong class="t">Chercher par nom</strong>Fruits, légumes, ou un produit sans son emballage</span></button><button class="btn b" data-main>Créer à la main</button></div><div class="fin"><button class="btn b" data-non>Retour</button></div>`);
+  $('[data-s]').onclick=()=>scanner(choisi,revenir);$('[data-b]').onclick=()=>parNom(choisi,revenir);$('[data-main]').onclick=()=>contribuer({pub:false,ph:new Set(),nom:'',marque:'',poids:'',type:'Solide',ing:'',v:Array(8).fill(null)},1,choisi,()=>{revenir();});
+ }
+ function parNom(choisi,revenir,nom='',marque='',lance=false){
+  const moi=()=>parNom(choisi,revenir,nom,marque,lance);
+  poser('Chercher par nom',`<label class="champ" style="margin-top:0">Nom<input data-n value="${nom}" placeholder="Pomme golden" autocomplete="off"></label><label class="champ">Marque (facultatif)<input data-q value="${marque}" placeholder="Vide pour un fruit ou un légume" autocomplete="off"></label><button class="btn f avecicone" data-go style="width:100%;margin-top:14px">${svg(I.loupe)}Chercher</button><div data-res></div>`,'',revenir);
+  const montrer=()=>{
+   const s=sans(nom).split(/\s+/).map(x=>x.replace(/s$/,'')),q=sans(marque),l=PRODUITS.filter(([a,b])=>s.every(x=>sans(a).includes(x))&&(!q||sans(b).includes(q)));
+   $('[data-res]').innerHTML=`<section class="boite sauge" style="margin-top:16px"><h3>Résultats<span>${l.length}</span></h3>${l.map((p,i)=>`<button class="ligne" data-p="${i}"><span><strong>${p[0]}</strong>${p[1]||'Sans marque'}<br>${n(p[2][1],1)} g prot., ${n(p[2][2],1)} g gluc., ${n(p[2][3],1)} g lip.</span><b>${n(p[2][0])} kcal</b></button>`).join('')||'<p class="vide">Aucun produit trouvé. Essaie un nom plus court, sans la marque. (Dans la maquette : pomme, carotte, skyr.)</p>'}</section>${l.length?'<p>Pour 100 g, sur Open Food Facts. Les fiches sans valeurs sont masquées.</p>':''}<button class="btn b" data-main>Créer à la main</button>`;
+   $$('[data-p]').forEach(b=>b.onclick=()=>fiche([l[b.dataset.p][0],l[b.dataset.p][1]||'Sans marque',l[b.dataset.p][2]],choisi));
+   $('[data-main]').onclick=()=>contribuer({pub:false,ph:new Set(),nom,marque,poids:'',type:'Solide',ing:'',v:Array(8).fill(null)},1,choisi,moi)};
+  const maj=()=>$('[data-go]').disabled=nom.trim().length<2;maj();
+  $('[data-n]').oninput=e=>{nom=propre(e.target.value);maj()};$('[data-q]').oninput=e=>marque=propre(e.target.value);
+  $('[data-go]').onclick=()=>{lance=true;montrer()};$$('.ecran input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter'&&nom.trim().length>1)$('[data-go]').click()});if(lance)montrer();
+ }
+ /* --- Scanner --- */
+ const barres=`<svg class="cb" viewBox="0 0 60 30" preserveAspectRatio="none" aria-hidden="true">${[0,3,5,9,12,14,18,21,25,27,31,35,37,41,44,48,50,54,57].map((x,i)=>`<path fill="#24382C" d="M${x} 0h${i%3+1}v30h-${i%3+1}z"/>`).join('')}</svg>`;
+ function scanner(choisi,revenir){
+  const moi=()=>scanner(choisi,revenir);
+  poser('Scanner un produit',`<div class="viseur" style="display:grid;place-items:center">${barres}</div><p style="margin-top:12px">Place le code-barres dans le cadre. Seul son numéro est envoyé à Open Food Facts, une base de produits libre et gratuite.</p><button class="btn b" data-taper>Taper le numéro</button>
+  <div class="demo">Pour tester la maquette, le produit scanné est :<div class="puces"><button data-c="connu">Connu</button><button data-c="incomplet">Incomplet</button><button data-c="inconnu">Inconnu</button></div></div>`,'',revenir);
+  const lu=c=>c==='inconnu'?inconnu(choisi,moi):fiche(OFF[c],choisi);
+  $$('[data-c]').forEach(b=>b.onclick=()=>lu(b.dataset.c));
+  $('[data-taper]').onclick=()=>{feuille(`<h3 tabindex="-1">Numéro du code-barres</h3><p>Les 8 ou 13 chiffres sous les barres.</p><div class="lignes"><label class="champ" style="margin-top:0">Numéro<input inputmode="numeric" maxlength="13" autocomplete="off"></label></div><div class="fin"><button class="btn b" data-non>Annuler</button><button class="btn f" data-ok disabled>Chercher</button></div>`);const i=$('.feuille input');i.oninput=()=>$('[data-ok]').disabled=![8,13].includes(i.value.replace(/\D/g,'').length);$('[data-ok]').onclick=()=>{fermer();lu('connu')}};
+ }
+ const VAL=[['Énergie','kcal'],['Matières grasses','g'],['dont acides gras saturés','g'],['Glucides','g'],['dont sucres','g'],['Fibres (si indiquées)','g'],['Protéines','g'],['Sel','g']];
+ const champs=(v,lu)=>VAL.map(([l,u],i)=>`<label class="pas ${l.startsWith('dont')?'sous':''} ${lu&&v[i]!=null?'lue':''}">${l}<div><input type="number" inputmode="decimal" min="0" data-v="${i}" value="${v[i]??''}"><span style="padding:0 8px;min-width:46px">${u}</span></div></label>`).join('');
+ const suffit=v=>[0,1,3,6].every(i=>v[i]!=null), court=v=>[v[0],v[6],v[3],v[1]];
+ const lier=(v,maj)=>$$('[data-v]').forEach(i=>i.oninput=()=>{v[i.dataset.v]=i.value===''?null:+i.value;maj()});
+ function fiche([nom,marque,v],choisi,deja){
+  const pied='<div class="fin"><button class="btn b" data-non>Retour</button><button class="btn f" data-ok>Choisir</button></div>';
+  if(v){feuille(`<h3 tabindex="-1">${nom}</h3><p>${marque}, pour 100 g</p><div class="lignes"><section class="boite lilas" style="margin:0"><p class="t" style="font-size:38px;margin:0">${n(v[0])} <small style="font:600 15px Figtree">kcal</small></p>${[['Protéines',1],['Glucides',2],['Lipides',3]].map(([l,i])=>`<div class="ligne"><span><strong>${l}</strong></span><b>${n(v[i],1)} g</b></div>`).join('')}</section><p style="font-size:13px;padding:12px 4px 0">Fiche Open Food Facts, remplie par des bénévoles : compare avec l'étiquette si un chiffre t'étonne.</p></div>${pied}`);$('[data-ok]').onclick=()=>{A[nom]=v;choisi(nom,v)};return}
+  const x=deja||[58,null,null,8.5,null,null,null,null];
+  feuille(`<h3 tabindex="-1">${nom}</h3><p>Il manque des valeurs. Photographie le tableau de l'étiquette, ou recopie-les.</p><div class="lignes">${deja?'<p class="lu"><b>Lu sur ta photo.</b> Compare chaque valeur avec l\'étiquette.</p>':''}<button class="btn avecicone" data-lire style="background:var(--lavande);margin-bottom:10px">${svg(I.photo)}${deja?'Reprendre la photo':'Photographier le tableau'}</button>${champs(x,deja)}<button class="ligne" role="switch" aria-checked="false" data-part><span><strong>Compléter aussi Open Food Facts</strong>Ces valeurs deviennent publiques</span><i class="inter"></i></button></div>${pied}`);$('.feuille').style.height='92%';
+  const maj=()=>$('[data-ok]').disabled=!suffit(x);maj();lier(x,maj);$('[data-part]').onclick=e=>{const b=e.currentTarget;b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true')};$('[data-lire]').onclick=()=>fiche([nom,marque,v],choisi,[58,.9,.5,8.5,8.1,null,5.2,.09]);
+  $('[data-ok]').onclick=()=>{A[nom]=court(x);choisi(nom,A[nom])};
+ }
+ function inconnu(choisi,retour){
+  feuille(`<h3 tabindex="-1">Produit inconnu</h3><p>Open Food Facts ne connaît pas encore le 3 012 345 678 900. Ajoute-le : il servira aussi aux autres.</p><div class="lignes"><button class="btn f" data-pub style="margin-bottom:8px">Ajouter à Open Food Facts</button><button class="btn" data-moi style="background:var(--lilas)">Ajouter seulement à mes aliments</button><p style="font-size:13px;padding:12px 4px 0">Compte deux minutes et garde l'emballage sous la main.</p></div><div class="fin"><button class="btn b" data-non>Retour</button></div>`);
+  const go=pub=>contribuer({pub,ph:new Set(),nom:'',marque:'',poids:'',type:'Solide',ing:'',v:Array(8).fill(null)},pub?0:1,choisi,retour);$('[data-pub]').onclick=()=>go(true);$('[data-moi]').onclick=()=>go(false);
+ }
+ const PH=[['Face avant','Nom et marque'],['Ingrédients','La liste entière'],['Valeurs','Le tableau'],['Recyclage','Facultatif']];
+ function contribuer(p,etape,choisi,retour){
+  const va=e=>contribuer(p,e,choisi,retour),prec=()=>etape===(p.pub?0:1)?retour():va(etape-1),unite=p.type==='Liquide'?'100 ml':'100 g';
+  const barre=`<div class="pasapas" role="img" aria-label="Étape ${etape+(p.pub?1:0)} sur ${p.pub?4:2}">${Array.from({length:p.pub?4:2},(_,i)=>`<i class="${i<etape+(p.pub?1:0)?'fait':''}"></i>`).join('')}</div>`;
+  if(etape===0){poser('Les photos',barre+`<p>L'emballage seul, à plat et bien éclairé. Évite les visages et ce qu'il y a autour.</p><div class="photos">${PH.map(([a,b],i)=>`<button data-p="${i}" class="${p.ph.has(i)?'faite':''}" aria-label="${p.ph.has(i)?'Reprendre':'Prendre'} la photo : ${a}">${svg(p.ph.has(i)?I.ok:I.photo)}${a}<small>${p.ph.has(i)?'Reprendre':b}</small></button>`).join('')}</div>`,`<button class="btn f" data-ok ${[0,1,2].every(i=>p.ph.has(i))?'':'disabled'}>Continuer</button>`,prec);
+   $$('[data-p]').forEach(b=>b.onclick=()=>{p.ph.add(+b.dataset.p);va(0)})}
+  if(etape===1){poser('Le produit',barre+[['Nom','nom','Skyr à la myrtille'],['Marque','marque','Celle de l\'emballage'],['Quantité du paquet','poids','450 g']].map(([l,k,h])=>`<label class="champ">${l}<input data-t="${k}" value="${p[k]}" placeholder="${h}" autocomplete="off"></label>`).join('')+`<p style="font-weight:600;margin:14px 4px 0">C'est un produit</p><div class="puces" role="group" aria-label="Type">${['Solide','Liquide'].map(x=>`<button data-k="${x}" aria-pressed="${x===p.type}">${x}</button>`).join('')}</div>${p.pub?`<label class="champ">Ingrédients (facultatif)<textarea data-t="ing" placeholder="La photo suffit, d'autres peuvent recopier">${p.ing}</textarea></label>`:''}`,'<button class="btn f" data-ok>Continuer</button>',prec);
+   const maj=()=>$('[data-ok]').disabled=!p.nom.trim()||(p.pub&&!p.marque.trim());maj();$$('[data-t]').forEach(i=>i.oninput=()=>{p[i.dataset.t]=propre(i.value);maj()});$$('[data-k]').forEach(b=>b.onclick=()=>{p.type=b.dataset.k;va(1)})}
+  if(etape===2){if(p.ph.has(2)&&!p.lu&&p.v.every(x=>x==null)){p.lu=true;p.v=[82,.2,.1,11,10,null,8.9,.1]}
+   poser('Les valeurs',barre+(p.lu?`<p class="lu" style="margin:0 0 10px"><b>Lu sur ta photo.</b> Compare chaque valeur avec la colonne « pour ${unite} ». Une case vide n'a pas été lue.</p>`:`<p>Recopie la colonne « pour ${unite} ».</p><button class="btn avecicone" data-lire style="background:var(--lavande);margin-bottom:10px">${svg(I.photo)}Photographier le tableau</button>`)+champs(p.v,p.lu),`<button class="btn f" data-ok>${p.pub?'Continuer':'Ajouter à mes aliments'}</button>`,prec);const maj=()=>$('[data-ok]').disabled=!suffit(p.v);maj();lier(p.v,maj);if($('[data-lire]'))$('[data-lire]').onclick=()=>{p.ph.add(2);p.v=Array(8).fill(null);va(2)}}
+  const fin=()=>{const v=court(p.v);A[p.nom]=v;choisi(p.nom,v);if(p.pub)dire('Merci ! Produit envoyé à Open Food Facts')};
+  if(etape===3){poser('Vérifier',barre+`<section class="boite lilas"><h3>${p.nom}</h3><p>${[p.marque,p.poids,p.ph.size+' photos'].filter(Boolean).join(', ')}</p>${VAL.map(([l,u],i)=>p.v[i]==null?'':`<div class="ligne" style="min-height:46px"><span>${l}</span><b>${n(p.v[i],1)} ${u}</b></div>`).join('')}</section><p><b>Ce sera public.</b> Les photos et les informations du produit seront visibles et réutilisables par tous, sous licence libre. Ni ton nom ni ton e-mail ne sont envoyés.</p><button class="btn b" data-moi>Garder seulement pour moi</button>`,'<button class="btn f" data-ok>Publier</button>',prec);$('[data-moi]').onclick=()=>{p.pub=false;fin()}}
+  $('[data-ok]').onclick=()=>etape===3||(etape===2&&!p.pub)?fin():va(etape+1);
+ }
+ let favoris=false;
+ function aliments(ouvre){
+  const l=miens().filter(a=>!favoris||FAV.has(a)).reverse();
+  poser('Aliments',`${deuxOnglets(favoris,'margin:0 0 12px')}<label class="cherche">Rechercher<input type="search" autocomplete="off"></label><section class="boite sauge"><h3>${favoris?'Favoris':'Tes aliments'}<span>${l.length}</span></h3>${l.map(a=>`<div class="ligne" data-nom="${sans(a)}"><span><strong>${a}</strong>${n(A[a][0])} kcal pour 100 g</span><button class="ico etoile" data-f="${a}" aria-pressed="${FAV.has(a)}" aria-label="${FAV.has(a)?'Retirer des favoris':'Ajouter aux favoris'} : ${a}">${svg(I.etoile)}</button></div>`).join('')||'<p class="vide">Touche l\'étoile d\'un aliment pour le retrouver ici.</p>'}</section>`,'<button class="btn f" data-go>Ajouter un aliment</button>',null,'menu');
+  $$('[data-o]').forEach(b=>b.onclick=()=>{favoris=b.dataset.o==='1';aliments()});
+  $('.ecran input').oninput=e=>$$('[data-nom]').forEach(x=>x.hidden=!x.dataset.nom.includes(sans(e.target.value)));
+  $$('[data-f]').forEach(b=>b.onclick=()=>{const a=b.dataset.f,y=$('.ecran').scrollTop;FAV.has(a)?FAV.delete(a):FAV.add(a);aliments();$('.ecran').scrollTop=y});
+  const go=()=>nouveau(ajoute,()=>aliments());$('[data-go]').onclick=go;if(ouvre)go();
+ }
+ const ajoute=x=>{fermer();aliments();dire(`${x} est dans tes aliments`)};
+ function courses(ouvre){
+  const reste=LISTE.filter(x=>!x.pris),pris=LISTE.filter(x=>x.pris);
+  const ligne=x=>{const i=LISTE.indexOf(x);return `<div class="ligne ${x.pris?'pris':''}"><button class="coche" role="checkbox" aria-checked="${!!x.pris}" data-k="${i}"><span class="case">${svg(I.ok)}</span><span><strong>${x.nom}</strong>${x.pour}${NEUF.has(x.nom)?'<br><i class="avis" style="font-style:normal">Valeurs à compléter</i>':''}</span></button><b>${n(x.g)} g</b>${x.pris?(NEUF.has(x.nom)?`<button class="ico" data-cp="${i}" aria-label="Compléter ${x.nom}">${svg(I.scan)}</button>`:''):`<button class="ico" data-it="${i}" aria-label="Options pour ${x.nom}">${svg(I.pts)}</button>`}</div>`};
+  poser('Courses',`<section class="boite lavande"><h3>À prendre<span>${reste.length}</span></h3>${reste.map(ligne).join('')||'<p class="vide">Tout est pris.</p>'}</section>${pris.length?`<section class="boite sauge"><h3>Dans le panier<span>${pris.length}</span></h3>${pris.map(ligne).join('')}</section>`:''}`,'',null,'menu');
+  const completer=i=>{const x=LISTE[i],fini=(nom,v)=>{NEUF.delete(x.nom);if(nom!==x.nom)x.pour+=`, à la place de ${x.nom.toLowerCase()}`;x.nom=nom;courses();dire('Valeurs complétées, repas recalculés')};
+   feuille(`<h3 tabindex="-1">${x.nom} : complète ses valeurs</h3><p>Tes repas utilisent les valeurs d'un produit proche pour l'instant. Scanne ce que tu as pris pour avoir les vraies.</p><div class="lignes"><button class="btn f avecicone" data-sc style="width:100%;margin-bottom:8px">${svg(I.scan)}Scanner le produit</button><button class="btn" data-moy style="background:var(--lilas)">Garder les valeurs actuelles</button></div><div class="fin"><button class="btn b" data-non>Plus tard</button></div>`);
+   $('[data-sc]').onclick=()=>scanner(fini,()=>courses());$('[data-moy]').onclick=()=>fini(x.nom)};
+  $$('[data-k]').forEach(b=>b.onclick=()=>{const i=+b.dataset.k,x=LISTE[i];x.pris=!x.pris;courses();if(x.pris&&NEUF.has(x.nom))completer(i)});$$('[data-cp]').forEach(b=>b.onclick=()=>completer(+b.dataset.cp));
+  const art=i=>{const x=LISTE[i];feuille(`<h3 tabindex="-1">${x.nom}</h3><p>Introuvable en magasin ? Choisis un remplaçant proche. Tes plats enregistrés ne changent pas.</p><div class="lignes">${x.nom==='Courgettes'?'<button class="ligne" data-r="Tomates"><span><strong>Tomates</strong>18 kcal pour 100 g</span><b>Choisir</b></button>':''}<button class="btn" data-off style="margin:8px 0;background:var(--lilas)">Scanner un autre produit</button><button class="btn b" data-oter>Retirer de la liste</button></div><div class="fin"><button class="btn b" data-non>Retour</button></div>`);
+   const met=nom=>{const a=x.nom;x.nom=nom;courses();dire(`${a} remplacé par ${nom}`)};
+   if($('[data-r]'))$('[data-r]').onclick=()=>met('Tomates');$('[data-oter]').onclick=()=>{LISTE.splice(i,1);courses();dire(`${x.nom} retiré`)};$('[data-off]').onclick=()=>scanner(met,()=>courses(true))};
+  $$('[data-it]').forEach(b=>b.onclick=()=>art(+b.dataset.it));if(ouvre)art(0);
+ }
+ /* --- Brancher l'IA --- */
+ function cle(suite){
+  let f=relier||'Gemini';const voir=()=>{
+   poser('Brancher une IA',`<p>Makros passe par ton propre compte. La clé est un code que le fournisseur te donne.</p><div class="onglets" role="group" aria-label="Fournisseur">${['Gemini','OpenRouter'].map(x=>`<button data-f="${x}" aria-pressed="${x===f}">${x}</button>`).join('')}</div>
+   <p style="margin-top:12px">${f==='Gemini'?'Celui de Google. Il existe une offre gratuite, avec un nombre limité de demandes.':'Un seul compte pour plusieurs IA. La plupart sont payantes, à la demande.'}</p>
+   <button class="btn b" data-aide>Où trouver ma clé ?</button><label class="champ">Ta clé<input type="password" autocomplete="off" placeholder="Colle ta clé ici"></label>
+   <section class="boite lilas" style="margin-top:18px"><h3>Ce qui est envoyé</h3><p>Tes calories et macros pour les repas demandés, tes goûts et allergies, ton garde-manger, les plats déjà proposés et ta demande écrite.</p><p><b>Jamais</b> ton nom, ton e-mail, ton poids ni ton âge.</p><p>L'envoi part directement de ton téléphone. Ta clé y reste. ${f==='Gemini'?"Avec l'offre gratuite, Google peut utiliser ce contenu pour améliorer ses produits.":"OpenRouter transmet la demande à l'IA choisie, selon leurs conditions."}</p></section>`,'<button class="btn f" data-ok disabled>Accepter et brancher</button>',()=>suite(false));
+   $$('[data-f]').forEach(b=>b.onclick=()=>{f=b.dataset.f;voir()});const c=$('.champ input');c.oninput=()=>$('[data-ok]').disabled=!c.value.trim();$('[data-aide]').onclick=()=>aide(f);$('[data-ok]').onclick=()=>{relier=f;info=`${f} est branché`;suite(true)}};voir();
+ }
+ function aide(f){
+  const g=f==='Gemini',e=g?['Ouvre Google AI Studio avec le bouton ci-dessous.','Connecte-toi avec ton compte Google et accepte les conditions.','Va dans « API Keys » (« Clés API »). Une clé est souvent déjà créée ; sinon, touche « Create API key ».','Copie la clé, reviens ici et colle-la.']:['Ouvre OpenRouter avec le bouton ci-dessous et crée un compte.','Va dans « Keys », puis crée une clé. Tu peux lui fixer une limite de dépense.','Copie-la tout de suite : elle ne s\'affiche qu\'une fois.','Reviens ici et colle-la.'];
+  feuille(`<h3 tabindex="-1">Où trouver ma clé ${f} ?</h3><div class="lignes"><ol class="etapes" style="padding-left:24px">${e.map(x=>`<li>${x}</li>`).join('')}</ol><section class="boite lilas" style="margin-bottom:10px;padding-bottom:8px"><p style="margin:0"><b>Garde ta clé pour toi.</b> Elle donne accès à ton compte ${f}, comme un mot de passe. Tu peux la supprimer là-bas quand tu veux.</p></section>${g?'<p style="font-size:13px;padding:0 4px">Une clé toute neuve peut mettre une minute à marcher.</p>':''}</div><div class="fin"><button class="btn b" data-non>Retour</button><button class="btn f" data-non>Ouvrir ${g?'AI Studio':'OpenRouter'}</button></div>`);
+ }
+ /* --- Semaine --- */
+ let jourVu=0;const PREVUS=[['Porridge à la banane',394],['Poulet, riz, courgettes',615],['Skyr',122],['Curry de lentilles',538]];
+ function semaine(){
+  const l=J[jourVu][1],nom=i=>l[i]===1?PREVUS[i]:l[i],tot=R.reduce((s,_,i)=>s+(l[i]?nom(i)[1]:0),0);
+  poser('Semaine de repas',`<div class="jours" role="group" aria-label="Jour affiché">${J.map(([d,p],j)=>`<button data-j="${j}" aria-pressed="${j===jourVu}" aria-label="${JL[j]}">${d.split(' ')[0]}<b class="t">${d.split(' ')[1]}</b><svg class="disque" viewBox="0 0 4 4" preserveAspectRatio="none" aria-hidden="true">${R.map((r,i)=>p[i]?`<path fill="var(--${r[2]})" d="M${i} 0h1v4h-1z"/>`:'').join('')}</svg></button>`).join('')}</div><div class="total"><h3>${JL[jourVu]}</h3><span>${tot?n(tot)+' kcal prévues':'Rien de prévu'}</span></div>${R.map((r,i)=>`<article class="repas ${r[2]}"><div class="entete"><div><h4>${r[0]}</h4>${l[i]?'':'<p>Rien de prévu.</p>'}</div>${l[i]?`<div class="t k">${n(nom(i)[1])}<small>kcal</small></div>`:''}</div>${l[i]?`<div class="prevu"><div><strong>${nom(i)[0]}</strong>1 portion</div></div>`:''}<button class="btn">Ajouter un élément</button></article>`).join('')}`,'<button class="btn f" data-ia>Proposer des repas</button>',null,'menu');
+  $$('[data-j]').forEach(b=>b.onclick=()=>{jourVu=+b.dataset.j;semaine()});$('[data-ia]').onclick=()=>relier?creneaux():cle(ok=>ok?creneaux():semaine());
+ }
+ function creneaux(){
+  const g=gouts;poser('Proposer des repas',`<p>Touche les repas à remplir. Makros répartit ce qu'il te reste de calories chaque jour.</p>
+  <div class="grille"><span></span>${R.map(r=>`<span aria-hidden="true">${r[1]}</span>`).join('')}${J.map(([d,p],j)=>`<b class="t">${d}</b>${R.map((r,i)=>p[i]?`<button class="cren" disabled aria-label="${JL[j]}, ${r[0]} : déjà prévu">Prévu</button>`:`<button class="cren" data-c="${j},${i}" aria-pressed="${voulu.has(j+','+i)}" aria-label="${JL[j]}, ${r[0]}" style="--c:var(--${r[2]});--t:var(--${r[2]==='foret'?'creme':'encre'})">${svg(I.ok)}</button>`).join('')}`).join('')}</div>
+  <h3>Tes goûts</h3><button class="ligne" data-g><span><strong>${g.regime==='Tout'?'Je mange de tout':g.regime}</strong>${g.allergies?`Sans ${g.allergies}. `:''}${g.temps} max, budget ${g.budget.toLowerCase()}</span><b>Modifier</b></button>
+  <label class="champ">Une envie ? (facultatif)<textarea maxlength="500" placeholder="Des plats rapides le midi, je mange au bureau">${souhait}</textarea></label>
+  <p style="margin-top:12px">Avec ${relier}. <button data-cle style="text-decoration:underline;font-weight:700;min-height:44px">Changer d'IA ou de clé</button></p>`,'<button class="btn f" data-ok></button>',semaine);
+  const maj=()=>{$('[data-ok]').disabled=!voulu.size;$('[data-ok]').textContent=voulu.size?`Proposer ${voulu.size} repas`:'Choisis au moins un repas'};maj();
+  $$('[data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c;voulu.has(c)?voulu.delete(c):voulu.add(c);b.setAttribute('aria-pressed',voulu.has(c));maj()});
+  $('textarea').oninput=e=>souhait=propre(e.target.value);$('[data-g]').onclick=mesgouts;$('[data-cle]').onclick=()=>cle(creneaux);$('[data-ok]').onclick=()=>attente('Je cherche tes repas',()=>{proposer();propositions()},creneaux);
+ }
+ function mesgouts(){
+  const g=gouts,puces=(t,k,l)=>`<p style="font-size:14px;font-weight:600;margin:14px 4px 0">${t}</p><div class="puces" role="group" aria-label="${t}">${l.map(x=>`<button data-k="${k}" data-v="${x}" aria-pressed="${g[k] instanceof Set?g[k].has(x):g[k]===x}">${x}</button>`).join('')}</div>`,ch=(l,k,p)=>`<label class="champ">${l}<input data-t="${k}" value="${g[k]}" placeholder="${p}" autocomplete="off"></label>`;
+  feuille(`<h3 tabindex="-1">Tes goûts</h3><div class="lignes" style="flex:1">${puces('Je mange','regime',['Tout','Pescétarien','Végétarien','Végan'])}${ch('Allergies et intolérances','allergies','Arachides, lactose')}${ch("Je n'aime pas",'exclus','Coriandre')}${ch("J'aime",'aime','Cuisine italienne')}${puces('Temps de préparation','temps',['15 min','30 min','45 min','Libre'])}${puces('Budget','budget',['Serré','Moyen','Libre'])}${puces("J'ai sous la main",'mat',['Plaques','Four','Micro-ondes','Airfryer','Mixeur'])}<div class="pas" style="margin-top:16px">Portions par repas<div><button class="ico" data-d="-1" aria-label="Moins">−</button><output>${g.portions}</output><button class="ico" data-d="1" aria-label="Plus">+</button></div></div></div><div class="fin"><button class="btn b" data-non>Annuler</button><button class="btn f" data-ok>Enregistrer</button></div>`);
+  $('.feuille').style.height='92%';const br={...g,mat:new Set(g.mat)};
+  $$('[data-k]').forEach(b=>b.onclick=()=>{const {k,v}=b.dataset;if(br[k] instanceof Set)br[k].has(v)?br[k].delete(v):br[k].add(v);else br[k]=v;$$(`[data-k=${k}]`).forEach(x=>x.setAttribute('aria-pressed',br[k] instanceof Set?br[k].has(x.dataset.v):br[k]===x.dataset.v))});
+  $$('[data-t]').forEach(i=>i.oninput=()=>br[i.dataset.t]=propre(i.value));$$('[data-d]').forEach(b=>b.onclick=()=>{br.portions=Math.min(8,Math.max(1,br.portions+ +b.dataset.d));$('output').textContent=br.portions});
+  $('[data-ok]').onclick=()=>{Object.assign(g,br);creneaux()};
+ }
+ function attente(t,suite,annule,fige){
+  poser(' ',`<div class="attente" aria-hidden="true">${R.map(r=>`<i class="${r[2]}"></i>`).join('')}</div><h3 style="text-align:center;font-size:26px" role="status">${t}</h3><p style="text-align:center">Cela peut prendre une minute.</p>`,'<button class="btn b" data-an>Annuler</button>',annule);$('[data-an]').onclick=annule;if(!fige)minut=setTimeout(suite,2200);
+ }
+ function propositions(){
+  const nb=props.filter(x=>x.garde).length;let jour=-1;
+  poser('Tes propositions',`<p>Décoche ce que tu ne veux pas. En cas d'allergie, vérifie toujours les ingrédients.</p>${props.map((x,k)=>{const d=idee(x),m=som(x.al),r=R[x.r],t=x.j!==jour?`<h3 class="t" style="font-size:22px;margin:16px 4px 10px">${JL[x.j]}</h3>`:'';jour=x.j;
+   return `${t}<article class="repas ${r[2]}" style="${x.garde?'':'opacity:.6'}"><div class="entete"><div><p style="margin:0 0 3px;font-weight:600">${r[0]}</p><h4 style="font-size:21px">${d[0]}</h4></div><div class="t k">${n(m[0])}<small>kcal</small></div></div>${macros(m)}<div class="ligne" style="min-height:52px"><button class="coche" role="checkbox" aria-checked="${x.garde}" data-g="${k}"><span class="case" style="${x.garde?'background:var(--encre);color:var(--creme)':''}"><svg class="i" viewBox="0 0 24 24" style="opacity:${x.garde?1:0}">${I.ok}</svg></span><span><strong>${x.garde?'Je le garde':'Je ne le garde pas'}</strong>${manque(x).length?`À acheter : ${manque(x).length>2?manque(x).length+' aliments':manque(x).map(a=>a[0].toLowerCase()).join(' et ')}`:'Tu as tout'}, ${d[1]} min</span></button></div><div class="deux"><button class="btn" data-v="${k}">Voir</button><button class="btn" data-a="${k}">Autre idée</button></div></article>`}).join('')}`,`<button class="btn f" data-ok ${nb?'':'disabled'}>Ajouter à ma semaine (${nb})</button>`,creneaux);
+  $$('[data-g]').forEach(b=>b.onclick=()=>{const y=$('.ecran').scrollTop;props[b.dataset.g].garde^=1;props[b.dataset.g].garde=!!props[b.dataset.g].garde;propositions();$('.ecran').scrollTop=y});
+  $$('[data-v]').forEach(b=>b.onclick=()=>detail(+b.dataset.v));
+  $$('[data-a]').forEach(b=>b.onclick=()=>{const y=$('.ecran').scrollTop,x=props[b.dataset.a];x.i=(x.i+1)%IDEES[x.r].length;x.al=idee(x)[2].map(a=>[...a]);x.garde=true;propositions();$('.ecran').scrollTop=y});
+  $('[data-ok]').onclick=valider;
+ }
+ function valider(){
+  const g=props.filter(x=>x.garde),c=new Map();let avec=true;
+  g.forEach(x=>manque(x).forEach(a=>{const y=c.get(a[0])||{nom:a[0],g:0,pour:[]};y.g+=a[1];if(!y.pour.includes(idee(x)[0]))y.pour.push(idee(x)[0]);c.set(a[0],y)}));
+  const l=[...c.values()],nv=l.filter(x=>NEUF.has(x.nom)).length;
+  feuille(`<h3 tabindex="-1">Ajouter ${g.length} repas</h3><p>Ils vont dans ta semaine de repas.</p><div class="lignes">${l.length?`<button class="ligne" role="switch" aria-checked="true" data-sw><span><strong>Ajouter aussi aux courses</strong>${l.length} article${l.length>1?'s':''} que tu n'as pas chez toi</span><i class="inter"></i></button><section class="boite lilas" style="margin:8px 0 0"><h3>À acheter<span>${l.length}</span></h3>${l.map(x=>`<div class="ligne" style="min-height:52px"><span><strong>${x.nom}</strong>${NEUF.has(x.nom)?'Valeurs à compléter après l\'achat':'Dans tes aliments'}</span><b>${n(x.g)} g</b></div>`).join('')}</section>${nv?'<p style="font-size:13px;padding:10px 4px 0">Pour les aliments que tu n\'as pas encore, Makros prend les valeurs d\'un produit proche sur Open Food Facts. Tu scannes le produit une fois acheté et tes repas sont recalculés.</p>':''}`:'<p style="padding:0 4px">Tu as déjà tout chez toi.</p>'}</div><div class="fin"><button class="btn b" data-non>Retour</button><button class="btn f" data-ok2>Ajouter</button></div>`);
+  if($('[data-sw]'))$('[data-sw]').onclick=e=>{avec=!avec;e.currentTarget.setAttribute('aria-checked',avec)};
+  $('[data-ok2]').onclick=()=>{g.forEach(x=>{J[x.j][1][x.r]=[idee(x)[0],som(x.al)[0]];voulu.delete(x.j+','+x.r)});
+   if(avec)l.forEach(x=>{const d=LISTE.find(y=>y.nom===x.nom&&!y.pris);d?d.g+=x.g:LISTE.push({...x,pour:x.pour.join(', ')})});
+   info=`${g.length} repas ajouté${g.length>1?'s':''}${avec&&l.length?`, ${l.length} article${l.length>1?'s':''} aux courses`:''}`;jourVu=g[0].j;semaine()};
+ }
+ function detail(k){
+  const x=props[k],d=idee(x),m=som(x.al),r=R[x.r];
+  poser('Le plat',`<article class="repas ${r[2]}"><div class="entete"><div><p style="margin:0 0 3px;font-weight:600">${JL[x.j]}, ${r[0].toLowerCase()}</p><h4>${d[0]}</h4></div><div class="t k">${n(m[0])}<small>kcal</small></div></div>${macros(m)}${x.al.map((a,i)=>`<button class="ligne" data-i="${i}"><span><strong>${a[0]}</strong>${a[3]?'Choisi par toi':NEUF.has(a[0])?'Produit proche, à compléter après l\'achat':'Dans tes aliments'}</span><b>${n(a[1])} g</b></button>`).join('')}</article><h3>Préparation, ${d[1]} min</h3><ol class="etapes">${d[3].map(e=>`<li>${e}</li>`).join('')}</ol>`,'<button class="btn f" data-ok>Garder ce plat</button>',propositions);
+  $$('[data-i]').forEach(b=>b.onclick=()=>{const a=x.al[b.dataset.i];chercher({titre:'Changer d\'aliment',sous:`À la place de : ${a[0].toLowerCase()}. Makros recalcule les calories.`,revenir:()=>detail(k),choisi:(nom,v)=>{x.al[b.dataset.i]=[nom,a[1],v,1];detail(k)}})});
+  $('[data-ok]').onclick=()=>{x.garde=true;propositions()};
+ }
+ function sansobjectif(){poser('Proposer des repas',`<section class="boite lavande"><h3>Il manque ton objectif</h3><p>Pour proposer des repas à ta mesure, Makros doit connaître tes calories du jour.</p><button class="btn f" data-o style="margin-bottom:6px">Définir mon objectif</button></section><p>Ensuite, tu choisis les repas à remplir et l'IA propose des plats.</p>`,'',()=>{});$('[data-o]').onclick=()=>dire('Ouvre « Profil et objectifs »')}
+ /* --- Estimer --- */
+ let est={photo:false,plat:'',resto:'',plusde:''},res=null,repas=1;
+ const JOURNAL=[[['Porridge à la banane',394,'1 portion'],['Skyr',122,'200 g']],[],[],[]];
+ function accueil(on){
+  const k=l=>l.reduce((s,x)=>s+x[1],0);
+  poser("Aujourd'hui",`<section class="boite lilas" style="padding-bottom:18px"><h3>Calories</h3><p class="t" style="font-size:44px;margin:0;padding-bottom:0">${n(k(JOURNAL.flat()))} <small style="font:600 15px Figtree">kcal, sans objectif</small></p></section>${R.map((r,i)=>`<article class="repas ${r[2]}"><div class="entete"><div><h4>${r[0]}</h4>${JOURNAL[i].length?'':'<p>Rien pour l\'instant.</p>'}</div>${JOURNAL[i].length?`<div class="t k">${n(k(JOURNAL[i]))}<small>kcal</small></div>`:''}</div>${JOURNAL[i].map(x=>`<div class="prevu"><div><strong>${x[0]}</strong>${x[2]}</div><b style="padding-right:8px">${n(x[1])} kcal</b></div>`).join('')}<button class="btn">Ajouter un élément</button></article>`).join('')}`,'',null,'menu');
+  const d=document.createElement('div');d.className='rapide';d.innerHTML=[['Scanner','lavande',I.scan],['Aliment','sauge',I.al],['Plat','lilas',I.plat],['Estimer','creme',I.photo]].map(([l,c,i])=>`<button class="choix"><span style="background:var(--${c})">${svg(i)}</span>${l}</button>`).join('')+`<button class="ouvre" aria-label="Ajouter à ma journée">${svg(I.plus)}</button>`;tel.append(d);
+  const b=v=>{d.classList.toggle('on',v);$('.voile').hidden=!v;$('.ecran').inert=v;$$('.choix').forEach(c=>c.inert=!v)};b(on);$('.ouvre').onclick=()=>b(!d.classList.contains('on'));$('.voile').onclick=()=>{b(false);fermer()};
+  $$('.choix').forEach((c,i)=>c.onclick=()=>{if(i===3){est={photo:false,plat:'',resto:'',plusde:''};estimer()}else if(!i)scanner((nom,v)=>quelRepas([nom,v[0],'100 g']),()=>accueil(false));else{b(false);dire('Comme aujourd\'hui, inchangé')}});
+ }
+ function quelRepas(x){
+  feuille(`<h3 tabindex="-1">À quel repas l'ajouter ?</h3><p>${x[0]}, ${n(x[1])} kcal</p><div class="lignes">${R.map((r,i)=>`<button class="ligne" data-r="${i}" style="background:var(--${r[2]});${i===3?'color:var(--creme)':''}"><span class="t" style="font-size:20px">${r[0]}</span></button>`).join('')}</div><div class="fin"><button class="btn b" data-non>Retour</button></div>`);
+  $$('[data-r]').forEach(b=>b.onclick=()=>{const i=+b.dataset.r;JOURNAL[i].push(x);accueil(false);$('.ecran').scrollTop=Math.max(0,$$('.repas')[i].offsetTop-20);dire('Ajouté : '+R[i][0].toLowerCase())});
+ }
+ function estimer(){
+  poser('Estimer un repas',`<button class="photo ${est.photo?'prise':''}" data-ph>${est.photo?'Changer la photo':svg(I.photo)+'Prendre ou choisir une photo'}</button><p style="margin-top:8px">Évite les visages. La photo est envoyée à ${relier||'ton IA'}, sans sa localisation, et Makros ne la garde pas.</p>${[['Nom du plat','plat','Burger frites'],['Restaurant (facultatif)','resto','Le nom, ou « fait maison »'],['Précisions (facultatif)','plusde','Sauce à part, moitié des frites']].map(([l,k,p])=>`<label class="champ">${l}<input data-t="${k}" value="${est[k]}" placeholder="${p}" autocomplete="off"></label>`).join('')}`,'<button class="btn f" data-ok>Estimer</button>',()=>accueil(false));
+  const maj=()=>$('[data-ok]').disabled=!est.photo&&!est.plat.trim();maj();$$('[data-t]').forEach(i=>i.oninput=()=>{est[i.dataset.t]=propre(i.value);maj()});$('[data-ph]').onclick=()=>{est.photo=!est.photo;estimer()};
+  $('[data-ok]').onclick=()=>attente("J'estime ton repas",()=>{res=[['Pain burger',80],['Steak haché',120],['Cheddar',20],['Sauce burger',20],['Frites',150]];resultat()},estimer);
+ }
+ function resultat(){
+  const m=som(res),a=x=>Math.round(x/10)*10;
+  poser('Estimation',`<section class="boite lavande"><h3>${est.plat||'Burger frites'}</h3><p class="t fourch">${n(a(m[0]*.8))} à ${n(a(m[0]*1.25))} <small>kcal</small></p><p>Ordre de grandeur : la cuisson, l'huile et les portions changent beaucoup. Retenu : <b>${n(a(m[0]))} kcal</b>.</p>${macros(m)}${res.map((x,i)=>`<button class="ligne" data-i="${i}"><span><strong>${x[0]}</strong>${n((x[2]||A[x[0]])[0]*x[1]/100)} kcal</span><b>${n(x[1])} g</b></button>`).join('')}<button class="btn" data-plus style="margin:8px 0 6px">Ajouter un aliment</button></section><p>Touche un aliment pour corriger sa quantité. Ne t'y fie jamais pour une allergie.</p>`,'<button class="btn f" data-ok>Ajouter à ma journée</button>',estimer);
+  $('[data-ok]').disabled=!res.length;
+  $('[data-plus]').onclick=()=>chercher({titre:'Ajouter un aliment',sous:'Ce que l\'estimation a oublié.',revenir:resultat,choisi:(nom,v)=>{res.push([nom,50,v]);resultat()}});
+  $$('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;feuille(`<h3 tabindex="-1">${res[i][0]}</h3><div class="lignes"><label class="pas">Quantité<div><input type="number" inputmode="decimal" min="1" value="${res[i][1]}"><span style="padding:0 10px">g</span></div></label><button class="btn b" data-oter>Retirer de l'estimation</button></div><div class="fin"><button class="btn b" data-non>Annuler</button><button class="btn f" data-ok2>Enregistrer</button></div>`);$('[data-ok2]').onclick=()=>{const v=+$('.feuille input').value;if(v>0)res[i][1]=v;resultat()};$('[data-oter]').onclick=()=>{res.splice(i,1);resultat()}});
+  $('[data-ok]').onclick=()=>quelRepas([est.plat||'Burger frites',a(m[0]),'Estimation']);
+ }
+ const exemple=()=>({pub:true,ph:new Set([0,1,2]),nom:'Skyr à la myrtille',marque:'Marque D',poids:'450 g',type:'Solide',ing:'',v:Array(8).fill(null)});
+ const scan=()=>scanner(ajoute,()=>aliments(true)),contrib=(e,p)=>contribuer({...exemple(),...p},e,ajoute,scan);
+ ({scan,fiche:()=>{scan();fiche(OFF.connu,ajoute)},incomplet:()=>{scan();fiche(OFF.incomplet,ajoute)},inconnu:()=>{scan();inconnu(ajoute,scan)},photos:()=>contrib(0,{ph:new Set([0])}),infos:()=>contrib(1),valeurs:()=>contrib(2),publier:()=>contrib(3,{v:[82,.2,.1,11,10,null,8.9,.1]}),aliments:()=>aliments(),liste:()=>aliments(true),base:()=>parNom(ajoute,()=>aliments(true),'pomme','',true),valider:()=>{proposer();propositions();valider()},completer:()=>{LISTE=[{nom:'Saumon',g:130,pour:'Saumon, pommes de terre, haricots verts'},{nom:'Thon',g:200,pour:'Salade de lentilles au thon'},{nom:'Poulet',g:100,pour:'Curry de lentilles au poulet'}];courses();$('[data-k="0"]').click()},accueil:()=>{JOURNAL[1].push(['Burger frites',1080,'Estimation']);accueil(false);dire('Ajouté : déjeuner')},aide:()=>{cle(ok=>ok?creneaux():semaine());aide('Gemini')},remplacer:()=>courses(true),semaine,cle:()=>cle(ok=>ok?creneaux():semaine()),creneaux,gouts:()=>{creneaux();mesgouts()},attente:()=>attente('Je cherche tes repas',null,()=>creneaux(),true),propositions:()=>{proposer();propositions()},detail:()=>{proposer();detail(0)},sansobjectif,plus:()=>accueil(true),estimer,resultat:()=>{est.plat='Burger frites';res=[['Pain burger',80],['Steak haché',120],['Cheddar',20],['Sauce burger',20],['Frites',150]];resultat()}})[vue]();
+}
+document.querySelectorAll('.tel').forEach(app);
+</script>
+</body>
+</html>

@@ -53,10 +53,12 @@ class OpenFoodFactsService {
   final OpenFoodFactsClient _client;
   final FoodRepository _foods;
 
+  /// [save] : faux pour montrer la fiche avant de l'ajouter aux aliments.
   Future<BarcodeLookup> lookupBarcode(
     String userId,
     String barcode, {
     bool forceRefresh = false,
+    bool save = true,
   }) async {
     final code = normalizeBarcode(barcode);
     if (!forceRefresh) {
@@ -67,19 +69,22 @@ class OpenFoodFactsService {
     if (product == null) return BarcodeNotFound(code);
     final food = product.toFood();
     if (food == null) return BarcodeIncomplete(product);
-    await _foods.saveFood(food, source: FoodSource.openFoodFacts);
+    if (save) await _foods.saveFood(food, source: FoodSource.openFoodFacts);
     return BarcodeFound(food, fromCache: false);
   }
 
   /// Recherche locale d'abord (instantanée, hors ligne), puis en ligne si
   /// possible. Un échec réseau ne masque pas les résultats locaux : il est
-  /// signalé par [onlineError].
+  /// signalé par [onlineError]. [brand] ne sert qu'à la recherche en ligne.
   Future<({FoodSearchResult result, OpenFoodFactsException? onlineError})>
-  search(String userId, String query) async {
+  search(String userId, String query, {String? brand}) async {
     final local = await _foods.search(userId, query);
     final localBarcodes = {for (final f in local) f.barcode};
     try {
-      final hits = await _client.search(query);
+      final hits = await _client.search(
+        [query, ?brand].map((t) => t.trim()).join(' ').trim(),
+        pageSize: 50,
+      );
       return (
         result: FoodSearchResult(
           local: local,

@@ -10,6 +10,7 @@ class PageFrame extends StatelessWidget {
     required this.title,
     required this.children,
     this.action,
+    this.back = false,
   });
 
   final String title;
@@ -17,6 +18,9 @@ class PageFrame extends StatelessWidget {
 
   /// Bouton principal, fixe en bas de l'écran.
   final Widget? action;
+
+  /// Écran ouvert par-dessus : retour à la place du menu.
+  final bool back;
 
   @override
   Widget build(BuildContext context) => Stack(
@@ -75,9 +79,13 @@ class PageFrame extends StatelessWidget {
                 Row(
                   children: [
                     IconButton(
-                      tooltip: 'Ouvrir le menu',
-                      onPressed: () => Scaffold.of(context).openDrawer(),
-                      icon: const Icon(Icons.menu_rounded),
+                      tooltip: back ? 'Retour' : 'Ouvrir le menu',
+                      onPressed: () => back
+                          ? Navigator.maybePop(context)
+                          : Scaffold.of(context).openDrawer(),
+                      icon: Icon(
+                        back ? Icons.arrow_back_rounded : Icons.menu_rounded,
+                      ),
                     ),
                     const SizedBox(width: 6),
                     Expanded(
