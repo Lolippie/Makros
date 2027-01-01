@@ -108,7 +108,7 @@ void main() {
   testWidgets('le retour ramène à Aujourd’hui', (tester) async {
     await startApp(tester);
     await open(tester, 'Courses');
-    expect(find.text('Cet écran arrive bientôt.'), findsOneWidget);
+    expect(find.text('Aucune liste'), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text('Mes repas'), findsOneWidget);

@@ -7,7 +7,10 @@ import '../account/policy_sheet.dart';
 import '../account/sign_out_sheet.dart';
 import '../account/welcome_screen.dart';
 import '../foods/foods_screen.dart';
+import '../pantry/pantry_screen.dart';
+import '../planning/week_screen.dart';
 import '../recipes/recipes_screen.dart';
+import '../shopping/shopping_screen.dart';
 import '../theme.dart';
 import '../today/today_screen.dart';
 import '../widgets/page_frame.dart';
@@ -95,6 +98,13 @@ class _ShellState extends ConsumerState<Shell> {
           Section.today => const TodayScreen(),
           Section.recipes => const RecipesScreen(),
           Section.foods => const FoodsScreen(),
+          Section.mealWeek => WeekScreen(
+            onShopping: () => _go(Section.shopping),
+          ),
+          Section.pantry => PantryScreen(
+            onPlanned: () => _go(Section.mealWeek),
+          ),
+          Section.shopping => const ShoppingScreen(),
           _ => PageFrame(
             title: _section.label,
             children: const [Text('Cet écran arrive bientôt.')],

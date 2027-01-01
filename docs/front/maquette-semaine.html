@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Makros : maquette semaine, garde-manger et courses</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{--lilas:#E8D9F7;--lavande:#BDA7E3;--sauge:#8FAF8A;--foret:#3F5C4A;--creme:#F4F0E8;--encre:#24382C;--blanc:#FFFDF9}
+*{box-sizing:border-box;margin:0}
+body{font-family:Figtree,"Segoe UI",sans-serif;color:var(--encre);background:var(--blanc);line-height:1.4}
+button,input{font:inherit;color:inherit} button{border:0;background:none;cursor:pointer;padding:0}
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+h1,h2,h3,h4,.t{font-family:"Bricolage Grotesque","Trebuchet MS",sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+header{max-width:1560px;margin:auto;padding:48px 24px 32px} header h1{font-size:34px;margin-bottom:10px} header p{max-width:65ch}
+main{max-width:1560px;margin:auto;padding:0 24px 64px;display:flex;flex-wrap:wrap;gap:32px}
+figure{width:350px;max-width:100%} figcaption{font-size:14px;margin-bottom:12px;min-height:84px} figcaption b{display:block;font-size:16px}
+.tel{position:relative;height:812px;border-radius:38px;border:8px solid #1b2820;overflow:hidden;background:var(--creme)}
+.ecran{height:100%;overflow-y:auto;scrollbar-width:none;padding:24px 14px 96px;background:radial-gradient(circle at 100% 70px,#e8d9f75b 0 95px,#0000 96px),radial-gradient(circle at 0 57%,#8faf8a23 0 74px,#0000 75px),radial-gradient(circle at 96% 92%,#bda7e32a 0 120px,#0000 121px)}
+.ecran::-webkit-scrollbar,.lignes::-webkit-scrollbar{display:none}
+.lilas{background:var(--lilas)} .lavande{background:var(--lavande)} .sauge{background:var(--sauge)} .foret{background:var(--foret);color:var(--creme)}
+svg.i{width:24px;height:24px;stroke:currentColor;stroke-width:2;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.barreh{display:flex;align-items:center;gap:6px;margin:-8px 0 12px -8px} .barreh h2{font-size:28px}
+.ico{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;flex:none}
+.btn{display:block;width:100%;min-height:48px;border-radius:99px;font-weight:700;background:var(--creme);color:var(--encre)} .btn.f{background:var(--encre);color:var(--creme)} .btn.b{background:none;border:1.5px solid var(--encre)} .btn:disabled{opacity:.45}
+/* semaine : chaque jour est le disque aux quatre bandes, rempli repas par repas */
+.sem{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-weight:700}
+.jours{display:flex;gap:2px;margin-bottom:18px}
+.jours button{flex:1;min-width:0;padding:8px 0 10px;border-radius:22px;text-align:center;font-size:13px;font-weight:600} .jours b{display:block;font-size:18px;margin-bottom:6px}
+.jours [aria-pressed=true]{background:var(--encre);color:var(--creme)}
+.disque{display:block;width:30px;height:30px;margin:auto;border-radius:50%;overflow:hidden;border:1.5px solid currentColor;background:var(--blanc)}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 14px} .total h3{font-size:24px} .total span{font-size:14px;font-weight:600}
+.repas{border-radius:30px;padding:20px 10px 10px;margin-bottom:12px}
+.entete{display:flex;justify-content:space-between;gap:8px;padding:0 10px;margin-bottom:16px} .entete h4{font-size:25px} .entete p{font-size:14px;margin-top:3px} .entete .k{font-size:36px;line-height:.95;letter-spacing:-.04em;text-align:right} .k small{display:block;font:600 13px Figtree,"Segoe UI",sans-serif;letter-spacing:0}
+.prevu{display:flex;align-items:center;gap:4px;border-radius:20px;background:#fffdf9c7;padding:7px 6px 7px 14px;margin-bottom:6px;font-size:13px;min-height:58px} .foret .prevu{background:#f4f0e826}
+.prevu div{flex:1;min-width:0} .prevu strong{display:block;font-size:15px;line-height:1.25} .prevu>b{font-size:14px;white-space:nowrap} .prevu .ico{width:44px;height:44px} .prevu .ico svg{width:20px;height:20px}
+.mange{min-height:44px;padding:0 12px;border-radius:99px;border:1.5px solid currentColor;font-size:13px;font-weight:700;display:flex;align-items:center;gap:4px} .mange svg{width:15px;height:15px;stroke-width:3.2;display:none} .on .mange{background:var(--encre);color:var(--creme);border-color:var(--encre)} .foret .on .mange{background:var(--creme);color:var(--encre);border-color:var(--creme)} .on .mange svg{display:block}
+.onglets{display:flex;gap:4px;padding:4px;border-radius:99px;background:var(--blanc);margin-top:14px} .onglets button{flex:1;min-height:44px;border-radius:99px;font-weight:700} .onglets [aria-pressed=true]{background:var(--encre);color:var(--creme)}
+.repas.lilas{background-image:radial-gradient(circle at calc(100% - 34px) 6px,#bda7e338 0 74px,#0000 75px),radial-gradient(circle at 8px 100%,#fffdf946 0 88px,#0000 89px)}
+.repas.lavande{background-image:radial-gradient(circle at 16px 0,#e8d9f746 0 82px,#0000 83px),radial-gradient(circle at 100% 72%,#e8d9f738 0 104px,#0000 105px)}
+.repas.sauge{background-image:radial-gradient(circle at calc(100% - 8px) 78px,#f4f0e82a 0 84px,#0000 85px),radial-gradient(circle at 20px calc(100% - 6px),#f4f0e82a 0 70px,#0000 71px)}
+.repas.foret{background-image:radial-gradient(circle at calc(100% - 22px) 10px,#8faf8a30 0 62px,#0000 63px),radial-gradient(circle at 30px 100%,#24382c3f 0 92px,#0000 93px)}
+/* lignes claires */
+.cherche{display:block;font-size:14px;font-weight:600;margin-bottom:14px} .cherche input{display:block;width:100%;min-height:48px;margin-top:4px;padding:0 16px;border-radius:16px;border:1px solid #7c8a7c;background:var(--blanc);font-size:16px}
+.boite{border-radius:30px;padding:20px 10px 6px;margin-bottom:14px} .boite>h3{font-size:22px;padding:0 8px 12px;display:flex;justify-content:space-between}
+.boite>p{font-size:14px;padding:0 8px 12px;margin-top:-6px}
+.ligne{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:60px;background:var(--blanc);color:var(--encre);border-radius:20px;padding:8px 14px;margin-bottom:6px;font-size:13px} .ligne[hidden]{display:none} .ligne>span{flex:1;min-width:0} .ligne strong{display:block;font-size:15px;line-height:1.25} .ligne>b{font-size:14px;white-space:nowrap}
+.ligne .ico{width:44px;height:44px;margin:-6px -8px -6px 0} .pris strong{text-decoration:line-through;font-weight:600}
+.case{width:28px;height:28px;border-radius:9px;border:2px solid currentColor;display:grid;place-items:center;flex:none} .case svg{width:18px;height:18px;stroke-width:3;opacity:0} .choisi{background:var(--lilas)} .pris .case,.choisi .case{background:var(--encre);color:var(--creme);border-color:var(--encre)} .pris .case svg,.choisi .case svg{opacity:1}
+.coche:disabled{opacity:.55;cursor:default} .pas input::placeholder{font-size:13px;font-weight:600;color:var(--encre)}
+.coche{display:flex;align-items:center;gap:12px;flex:1;min-width:0;min-height:44px;text-align:left}
+.avance{height:10px;border-radius:9px;background:#24382c1f;overflow:hidden;margin:0 4px 16px} .avance i{display:block;height:100%;background:var(--sauge);border-radius:9px}
+.vide{font-size:14px;padding:0 8px 14px}
+.bas{position:absolute;left:0;right:0;bottom:0;padding:12px 14px 16px;background:linear-gradient(#f4f0e800,var(--creme) 22%)}
+/* feuilles, menu, message */
+.voile{position:absolute;inset:0;background:#24382ce0;z-index:2}
+.feuille{position:absolute;inset:auto 0 0;z-index:3;max-height:92%;display:flex;flex-direction:column;background:var(--creme);border-radius:28px 28px 0 0;padding:22px 14px 16px} .feuille h3{font-size:24px;outline:0} .feuille>p{font-size:14px;margin-top:6px}
+.lignes{overflow-y:auto;scrollbar-width:none;margin:14px 0 0;min-height:0} .fin{display:flex;gap:8px;margin-top:12px}
+.pas{display:flex;align-items:center;justify-content:space-between;background:var(--blanc);border-radius:20px;padding:10px 8px 10px 16px;margin-bottom:6px;font-weight:700} .pas div{display:flex;align-items:center} .pas .ico{font-size:24px} .pas input{width:84px;height:44px;border:1px solid #7c8a7c;border-radius:12px;background:none;text-align:center;font-weight:700} .pas output{min-width:40px;text-align:center;font-size:20px}
+.menu{position:absolute;inset:0 44px 0 0;z-index:3;overflow-y:auto;padding:20px 20px;background:var(--foret);color:var(--creme)} .menu p{font-size:14px;font-weight:600;margin-bottom:6px} .menu button{display:block;width:100%;text-align:left;min-height:48px;padding:0 10px;border-radius:14px;font:800 21px/1.1 "Bricolage Grotesque","Trebuchet MS",sans-serif} .menu [aria-current]{background:var(--creme);color:var(--encre)}
+.info{position:absolute;left:14px;right:14px;bottom:84px;z-index:1;padding:4px 6px 4px 16px;border-radius:14px;background:var(--encre);color:var(--creme);font-size:14px;display:flex;justify-content:space-between;align-items:center;min-height:48px} .info button{min-height:44px;padding:0 10px;font-weight:700;text-decoration:underline}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>Semaine de repas, garde-manger et courses</h1>
+<p>Charte B4 « Bandes ». Tous les téléphones sont manipulables et reliés : prévois un plat, fais la liste de courses, coche, range au garde-manger. Le menu passe d'un écran à l'autre. Les plats et quantités sont des exemples.</p></header>
+<main>
+<figure><figcaption><b>1. Semaine de repas</b>Un disque par jour : chaque bande se remplit quand un repas est prévu. « Mangé » copie le repas dans le journal.</figcaption><div class="tel" data-vue="semaine"></div></figure>
+<figure><figcaption><b>2. Prévoir un élément</b>Un plat ou un aliment seul. La liste dit ce qu'il te manque.</figcaption><div class="tel" data-vue="choisir"></div></figure>
+<figure><figcaption><b>3. Nombre de portions</b>Une portion par défaut, par demi-portion. En grammes pour un aliment seul.</figcaption><div class="tel" data-vue="portions"></div></figure>
+<figure><figcaption><b>4. Garde-manger</b>Ce que tu as chez toi, et les plats faisables avec. La quantité est facultative.</figcaption><div class="tel" data-vue="garde"></div></figure>
+<figure><figcaption><b>5. Ajouter au garde-manger</b>Ta liste d'aliments, avec la recherche et les favoris.</figcaption><div class="tel" data-vue="ajout-garde"></div></figure>
+<figure><figcaption><b>6. Quantités</b>Facultatives : un champ vide donne « En stock ».</figcaption><div class="tel" data-vue="doses"></div></figure>
+<figure><figcaption><b>7. Modifier un aliment du stock</b>On touche un aliment pour changer sa quantité ou le retirer.</figcaption><div class="tel" data-vue="stock"></div></figure>
+<figure><figcaption><b>8. Créer la liste</b>Depuis les plats prévus des jours choisis, moins ce que tu as déjà.</figcaption><div class="tel" data-vue="periode"></div></figure>
+<figure><figcaption><b>9. Courses</b>Chaque article dit pour quel plat il est. On coche, puis on range au garde-manger.</figcaption><div class="tel" data-vue="courses"></div></figure>
+<figure><figcaption><b>10. Ajouter des articles</b>Tes aliments, ou un nom libre s'il n'est pas dans ta liste.</figcaption><div class="tel" data-vue="ajout-courses"></div></figure>
+<figure><figcaption><b>11. Article introuvable</b>Des remplaçants proches. Un aliment prévu seul est remplacé aussi dans la semaine, un plat enregistré ne change pas.</figcaption><div class="tel" data-vue="remplacer"></div></figure>
+</main>
+<script>
+const svg=d=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const I={menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',ok:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',poub:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',av:'<path d="M15 5l-7 7 7 7"/>',ap:'<path d="M9 5l7 7-7 7"/>',pts:'<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3.500"/>'};
+const n=x=>x.toLocaleString('fr-FR',{maximumFractionDigits:x<10?1:0});
+const sans=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+// plats : pour une portion
+const PLATS=[
+ {nom:'Porridge à la banane',kcal:394,al:[["Flocons d'avoine",60,'g'],['Banane',120,'g'],["Boisson à l'avoine",130,'ml']]},
+ {nom:'Poulet, riz, courgettes',kcal:615,al:[['Poulet',130,'g'],['Riz',70,'g'],['Courgettes',150,'g'],["Huile d'olive",13,'g']]},
+ {nom:'Curry de lentilles',kcal:538,al:[['Lentilles',80,'g'],['Riz',35,'g'],['Lait de coco',60,'ml'],['Tomates',100,'g'],['Oignon',50,'g']]},
+ {nom:'Omelette aux champignons',kcal:412,al:[['Œufs',3,'pièces'],['Champignons',120,'g'],["Huile d'olive",8,'g']]},
+ {nom:'Banane',kcal:107,al:[['Banane',120,'g']],seul:true},{nom:'Pomme',kcal:78,al:[['Pomme',150,'g']],seul:true},{nom:'Skyr',kcal:122,al:[['Skyr',200,'g']],seul:true}];
+const REPAS=[['Petit-déjeuner','lilas'],['Déjeuner','lavande'],['Collation','sauge'],['Dîner','foret']];
+const AU=['au petit-déjeuner','au déjeuner','à la collation','au dîner'];
+const J=[['Lun','lundi'],['Mar','mardi'],['Mer','mercredi'],['Jeu','jeudi'],['Ven','vendredi'],['Sam','samedi'],['Dim','dimanche']],D0=4;
+const CAT=[['Amandes','g',610],['Aubergine','g',22],['Banane','g',89,1],["Boisson à l'avoine",'ml',45],['Brocoli','g',34],['Champignons','g',22],['Courgettes','g',20],["Flocons d'avoine",'g',380,1],["Huile d'olive",'g',900],['Lait de coco','ml',185],['Lentilles','g',350],['Œufs','pièces',0],['Oignon','g',40],['Pomme','g',52],['Poulet','g',158],['Riz','g',350],['Skyr','g',61,1],['Tomates','g',18]].sort((a,b)=>a[0].localeCompare(b[0],'fr'));
+const REMPL={Courgettes:[['Aubergine','22 kcal pour 100 g, même famille',180],['Haricots verts','31 kcal pour 100 g',130],['Brocoli','34 kcal pour 100 g',120]]};
+function app(tel){
+ const vue=tel.dataset.vue,$=q=>tel.querySelector(q),$$=q=>[...tel.querySelectorAll(q)];
+ let ecran=['garde','stock','ajout-garde','doses'].includes(vue)?'Garde-manger':vue==='courses'||vue==='ajout-courses'||vue==='remplacer'||vue==='periode'?'Courses':'Semaine de repas',jour=2,info=null;
+ const P=(p,portions=1,mange=false)=>({nom:PLATS[p].nom,p,portions,mange});
+ // plan[jour][repas]
+ const plan=[[[P(0,1,true)],[P(1,1,true)],[],[P(2,1,true)]],[[P(0,1,true)],[P(2,1,true)],[],[P(3,1,true)]],[[P(0)],[P(1)],[],[]],[[P(0)],[],[],[P(2)]],[[],[P(1,1.5)],[],[]],[[],[],[],[P(3)]],[[],[],[],[]]];
+ let stock=[["Flocons d'avoine",500,'g'],['Riz',null,'g'],["Huile d'olive",null,'g'],['Œufs',6,'pièces'],['Oignon',200,'g'],['Lentilles',400,'g'],['Banane',360,'g']];
+ let liste=vue==='periode'?null:{titre:'Du 6 au 10 janvier',al:[['Poulet',325,'g',1],['Courgettes',375,'g',0],["Boisson à l'avoine",260,'ml',1],['Champignons',120,'g',0],['Lait de coco',60,'ml',0],['Tomates',100,'g',1],['Sacs congélation',null,'',0]],sur:['Riz',"Huile d'olive"]};
+ const q=(x,u)=>x==null?'':`${n(x)} ${u==='pièces'&&x<2?'pièce':u}`;
+ const part=(p,x)=>PLATS[p].seul?q(PLATS[p].al[0][1]*x,PLATS[p].al[0][2]):`${n(x)} portion${x>=2?'s':''}`,date=d=>`${J[d][1][0].toUpperCase()+J[d][1].slice(1)} ${D0+d}`;
+ const manque=p=>PLATS[p].al.filter(([a,b])=>{const s=stock.find(s=>s[0]===a);return !s||(s[1]!=null&&s[1]<b)}).map(a=>a[0]);
+ const etat=p=>{const m=manque(p);return m.length?`Il manque : ${m.length>2?m.length+' aliments':m.join(' et ').toLowerCase()}`:'Tu as tout'};
+ const kcal=l=>l.reduce((s,x)=>s+PLATS[x.p].kcal*x.portions,0);
+ const disque=d=>`<svg class="disque" viewBox="0 0 4 4" preserveAspectRatio="none" aria-hidden="true">${REPAS.map(([,c],i)=>plan[d][i].length?`<path fill="var(--${c})" d="M${i} 0h1v4h-1z"/>`:'').join('')}</svg>`;
+ function semaine(){
+  const d=plan[jour],nb=d.filter(r=>r.length).length;
+  return `<div class="sem"><button class="ico" aria-label="Semaine précédente">${svg(I.av)}</button>Du 4 au 10 janvier<button class="ico" aria-label="Semaine suivante">${svg(I.ap)}</button></div>
+  <div class="jours" role="group" aria-label="Jour affiché">${J.map(([c,l],i)=>`<button data-j="${i}" aria-pressed="${i===jour}" aria-label="${l} ${D0+i}, ${plan[i].filter(r=>r.length).length} repas prévus sur 4">${c}<b class="t">${D0+i}</b>${disque(i)}</button>`).join('')}</div>
+  <div class="total"><h3>${date(jour)}</h3><span>${nb?n(kcal(d.flat()))+' kcal prévues':'Rien de prévu'}</span></div>
+  ${REPAS.map(([r,c],i)=>{const l=d[i];return `<article class="repas ${c}"><div class="entete"><div><h4>${r}</h4>${l.length?'':'<p>Rien de prévu.</p>'}</div>${l.length?`<div class="t k">${n(kcal(l))}<small>kcal</small></div>`:''}</div>
+   ${l.map((x,k)=>`<div class="prevu ${x.mange?'on':''}"><div><strong>${x.nom}</strong>${part(x.p,x.portions)}</div><button class="mange" data-mange="${i},${k}" aria-pressed="${x.mange}" aria-label="${x.mange?'Annuler : mangé':'Marquer comme mangé'} : ${x.nom}">${svg(I.ok)}Mangé</button><button class="ico" data-oter="${i},${k}" aria-label="Retirer ${x.nom}">${svg(I.poub)}</button></div>`).join('')}
+   <button class="btn" data-ajout="${i}" aria-label="Ajouter un élément : ${r}">Ajouter un élément</button></article>`}).join('')}`}
+ function garde(){
+  const fais=PLATS.map((p,i)=>[p,i,manque(i)]).filter(x=>!x[0].seul&&x[2].length<2).sort((a,b)=>a[2].length-b[2].length);
+  return `<section class="boite lilas"><h3>Plats faisables<span>${fais.length}</span></h3>${fais.map(([p,i])=>`<button class="ligne" data-prevoir="${i}"><span><strong>${p.nom}</strong>${etat(i)}</span><b>Prévoir</b></button>`).join('')||'<p class="vide">Aucun plat pour l\'instant.</p>'}</section>
+  <label class="cherche">Rechercher un aliment<input type="search" autocomplete="off"></label>
+  <section class="boite sauge"><h3>Chez toi<span>${stock.length}</span></h3>${[...stock].sort((a,b)=>a[0].localeCompare(b[0],'fr')).map(s=>`<button class="ligne" data-stock="${s[0]}"><span><strong>${s[0]}</strong></span><b>${q(s[1],s[2])||'En stock'}</b></button>`).join('')||'<p class="vide">Rien pour l\'instant. Ajoute ce que tu as chez toi.</p>'}</section>`}
+ function courses(){
+  if(!liste)return `<section class="boite lavande"><h3>Aucune liste</h3><p>Makros la prépare depuis tes plats prévus et enlève ce que tu as déjà chez toi. Tu peux ensuite ajouter ce que tu veux.</p><button class="btn f" data-periode style="margin-bottom:8px">Préparer ma liste</button><button class="btn" data-libre style="margin-bottom:6px">Partir d'une liste vide</button></section>`;
+  const a=liste.al,pris=a.filter(x=>x[3]),reste=a.filter(x=>!x[3]);
+  const pour=x=>x[4]||[...new Set(plan.slice(2).flat(2).filter(y=>!y.mange&&PLATS[y.p].al.some(z=>z[0]===x[0])).map(y=>PLATS[y.p].nom))].join(', ')||'Ajouté par toi';
+  const ligne=x=>{const i=a.indexOf(x);return `<div class="ligne ${x[3]?'pris':''}"><button class="coche" data-coche="${i}" role="checkbox" aria-checked="${!!x[3]}"><span class="case">${svg(I.ok)}</span><span><strong>${x[0]}</strong>${pour(x)}</span></button><b>${q(x[1],x[2])}</b>${x[3]?'':`<button class="ico" data-plus="${i}" aria-label="Options pour ${x[0]}">${svg(I.pts)}</button>`}</div>`};
+  return `<div class="total"><h3>${liste.titre}</h3><span>${pris.length} sur ${a.length}</span></div><div class="avance" role="img" aria-label="${pris.length} articles pris sur ${a.length}"><i style="width:${a.length?pris.length/a.length*100:0}%"></i></div>
+  <section class="boite lavande"><h3>À prendre<span>${reste.length}</span></h3>${reste.map(ligne).join('')||'<p class="vide">Tout est pris.</p>'}<button class="btn" data-article style="margin:8px 0 6px">Ajouter des articles</button></section>
+  ${pris.length?`<section class="boite sauge"><h3>Dans le panier<span>${pris.length}</span></h3>${pris.map(ligne).join('')}</section>`:''}
+  ${liste.sur.length?`<section class="boite lilas"><h3>À vérifier chez toi</h3><p>En stock, mais sans quantité connue. S'il n'y en a plus assez, ajoute-les.</p>${liste.sur.map(s=>`<button class="ligne" data-sur="${s}"><span><strong>${s}</strong></span><b>Ajouter</b></button>`).join('')}</section>`:''}`}
+ function feuille(h){$('.feuille').style.height='';$('.feuille').innerHTML=h;$('.feuille').hidden=$('.voile').hidden=false;$('.ecran').inert=true;$('.bas').inert=true;$$('[data-non]').forEach(b=>b.onclick=fermer);$('.feuille h3').focus({preventScroll:true})}
+ const fermer=()=>{$('.feuille').hidden=$('.voile').hidden=$('.menu').hidden=true;$('.ecran').inert=$('.bas').inert=false};
+ const dire=(txt,annule)=>{info={txt,annule};rendre()};
+ function prevoir(repas,seul=false){
+  feuille(`<h3 tabindex="-1">Prévoir ${seul?'un aliment':'un plat'}</h3><p>${date(jour)}, ${REPAS[repas][0].toLowerCase()}</p><div class="onglets" role="group" aria-label="Type d'élément"><button data-s="0" aria-pressed="${!seul}">Plats</button><button data-s="1" aria-pressed="${seul}">Aliments</button></div><div class="lignes">${PLATS.map((p,i)=>!!p.seul!==seul?'':`<button class="ligne" data-p="${i}"><span><strong>${p.nom}</strong>${etat(i)}</span><b>${p.kcal} kcal</b></button>`).join('')}</div><div class="fin"><button class="btn b" data-non>Retour</button><button class="btn f" data-non>Créer ${seul?'un aliment':'un plat'}</button></div>`);
+  $$('[data-s]').forEach(b=>b.onclick=()=>prevoir(repas,b.dataset.s==='1'));
+  $$('[data-p]').forEach(b=>b.onclick=()=>portions(+b.dataset.p,jour,repas,()=>prevoir(repas,seul)));
+ }
+ function portions(p,d,repas,retour){
+  let x=1;const voir=()=>{$('output').textContent=PLATS[p].seul?part(p,x):n(x);$('.k2').textContent=n(PLATS[p].kcal*x)+' kcal'};
+  feuille(`<h3 tabindex="-1">${PLATS[p].nom}</h3><p>${date(d)}, ${REPAS[repas][0].toLowerCase()}</p><div class="lignes"><div class="pas">${PLATS[p].seul?'Quantité':'Portions'}<div><button class="ico" data-d="-.5" aria-label="Moins">−</button><output></output><button class="ico" data-d=".5" aria-label="Plus">+</button></div></div><p class="t k2" style="font-size:26px;padding:6px 4px"></p><p style="font-size:14px;padding:0 4px">${etat(p)}. Ce qui manque ira dans ta liste de courses.</p></div><div class="fin"><button class="btn b" data-ret>Retour</button><button class="btn f" data-ok>Prévoir</button></div>`);voir();
+  $$('[data-d]').forEach(b=>b.onclick=()=>{const pas=PLATS[p].seul?20/PLATS[p].al[0][1]:1;x=Math.max(.5*pas,x+b.dataset.d*pas);voir()});$('[data-ret]').onclick=retour;
+  $('[data-ok]').onclick=()=>{const e=P(p,x);plan[d][repas].push(e);jour=d;ecran='Semaine de repas';fermer();dire(`Prévu ${AU[repas]} de ${J[d][1]}`,()=>plan[d][repas].splice(plan[d][repas].indexOf(e),1))};
+ }
+ function quand(p){
+  let d=jour;const f=()=>{feuille(`<h3 tabindex="-1">Quand le manger ?</h3><p>${PLATS[p].nom}</p><div class="lignes"><div class="jours">${J.map(([c],i)=>`<button data-d="${i}" aria-pressed="${i===d}">${c}<b class="t">${D0+i}</b>${disque(i)}</button>`).join('')}</div>${REPAS.map(([r,c],i)=>`<button class="ligne ${c}" data-r="${i}" style="background:var(--${c});${c==='foret'?'color:var(--creme)':''}"><span class="t" style="font-size:20px">${r}</span>${plan[d][i].length?n(kcal(plan[d][i]))+' kcal':'Rien de prévu'}</button>`).join('')}</div><div class="fin"><button class="btn b" data-non>Retour</button></div>`);
+   $$('.feuille [data-d]').forEach(b=>b.onclick=()=>{d=+b.dataset.d;f()});$$('[data-r]').forEach(b=>b.onclick=()=>portions(p,d,+b.dataset.r,f))};f();
+ }
+ function quantite(nom){
+  const s=stock.find(s=>s[0]===nom);
+  feuille(`<h3 tabindex="-1">${nom}</h3><p>Laisse vide si tu ne sais pas : « en stock » suffit.</p><div class="lignes"><label class="pas">Quantité<div><input type="number" inputmode="decimal" min="0" value="${s[1]??''}"><span style="padding:0 10px">${s[2]}</span></div></label><button class="btn b" data-oter-stock>Retirer du garde-manger</button></div><div class="fin"><button class="btn b" data-non>Annuler</button><button class="btn f" data-ok>Enregistrer</button></div>`);
+  $('[data-ok]').onclick=()=>{const avant=s[1],v=$('.feuille input').value;s[1]=v===''?null:+v;fermer();dire('Quantité modifiée',()=>{s[1]=avant})};
+  $('[data-oter-stock]').onclick=()=>{const i=stock.indexOf(s);stock.splice(i,1);fermer();dire(`${nom} retiré`,()=>stock.splice(i,0,s))};
+ }
+ // La liste des aliments (recherche, favoris), puis les quantités facultatives. libre : accepte un nom hors liste.
+ function choisir({titre,sous,deja,libre,suite}){
+  const pris=new Map();let fav=false,mot='';
+  const liste=()=>{
+   feuille(`<h3 tabindex="-1">${titre}</h3><p>${sous}</p><div class="onglets" role="group" aria-label="Liste affichée"><button data-o="0">Tous</button><button data-o="1">Favoris</button></div><label class="cherche" style="margin:12px 0 0">${libre?'Rechercher, ou écrire un autre nom':'Rechercher un aliment'}<input type="search" autocomplete="off"></label><div class="lignes" style="flex:1"></div><div class="fin"><button class="btn b" data-non>Retour</button><button class="btn f" data-ok></button></div>`);
+   $('.feuille').style.height='92%';const e=$('.feuille input');e.value=mot;
+   const maj=()=>{
+    const m=mot.trim().replace(/[<>&"]/g,''),vus=CAT.filter(a=>sans(a[0]).includes(sans(m))&&(!fav||a[3])),hors=[...pris.values()].filter(x=>x.libre);
+    const l=(nom,txt,non)=>`<div class="ligne ${pris.has(nom)?'choisi':''}"><button class="coche" role="checkbox" aria-checked="${pris.has(nom)}" data-x="${nom}" ${non?'disabled':''}><span class="case">${svg(I.ok)}</span><span><strong>${nom}</strong>${txt}</span></button></div>`;
+    $('.lignes').innerHTML=hors.map(x=>l(x.nom,'Hors de tes aliments')).join('')+(libre&&m&&!CAT.some(a=>sans(a[0])===sans(m))&&!pris.has(m)?`<button class="ligne lilas" data-nom="${m}" style="background:var(--lilas)"><span><strong>Ajouter « ${m} »</strong>Un nom libre, sans valeurs nutritionnelles</span></button>`:'')+(vus.map(a=>l(a[0],deja.has(a[0])?'Déjà dans la liste':a[2]?`${a[2]} kcal pour 100 ${a[1]}`:'70 kcal par pièce',deja.has(a[0]))).join('')||(hors.length?'':'<p class="vide">Aucun aliment trouvé.</p>'));
+    $$('[data-o]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.o==='1')===fav));
+    $('[data-ok]').disabled=!pris.size;$('[data-ok]').textContent=pris.size?`Continuer (${pris.size})`:'Continuer';
+    $$('[data-x]').forEach(b=>b.onclick=()=>{const x=b.dataset.x;pris.has(x)?pris.delete(x):pris.set(x,{nom:x,u:CAT.find(a=>a[0]===x)[1],v:null});maj()});
+    if($('[data-nom]'))$('[data-nom]').onclick=()=>{pris.set(m,{nom:m,u:'',v:null,libre:true});mot=e.value='';maj();e.focus()};
+   };
+   e.oninput=()=>{mot=e.value;maj()};$$('[data-o]').forEach(b=>b.onclick=()=>{fav=b.dataset.o==='1';maj()});$('[data-ok]').onclick=doses;maj();
+  };
+  const doses=()=>{
+   feuille(`<h3 tabindex="-1">Quantités</h3><p>${libre?'Facultatif : laisse vide si tu ne sais pas.':'Laisse vide si tu ne sais pas : l\'aliment sera « en stock ».'}</p><div class="lignes">${[...pris.values()].map((x,i)=>`<label class="pas">${x.nom}<div>${x.libre?'<span style="font-weight:400;font-size:13px;padding:12px 10px">Sans quantité</span>':`<input type="number" inputmode="decimal" min="0" data-v="${i}" placeholder="${libre?'':'En stock'}" value="${x.v??''}"><span style="padding:0 10px;min-width:58px">${x.u}</span>`}</div></label>`).join('')}</div><div class="fin"><button class="btn b" data-ret>Retour</button><button class="btn f" data-ok>Ajouter</button></div>`);
+   const l=[...pris.values()];$$('[data-v]').forEach(e=>e.oninput=()=>{l[e.dataset.v].v=+e.value>0?+e.value:null});$('[data-ret]').onclick=liste;$('[data-ok]').onclick=()=>{fermer();suite(l)};
+  };
+  liste();
+ }
+ const ajouterStock=()=>choisir({titre:'Ajouter au garde-manger',sous:'Coche ce que tu as chez toi.',deja:new Set(stock.map(s=>s[0])),suite:l=>{const avant=stock;stock=[...stock,...l.map(x=>[x.nom,x.v,x.u])];dire(l.length>1?`${l.length} aliments ajoutés`:'Aliment ajouté',()=>{stock=avant})}});
+ function besoins(de,a){
+  const t=new Map(),sur=new Set(),al=[];
+  for(let d=de;d<=a;d++)plan[d].flat().filter(x=>!x.mange).forEach(x=>PLATS[x.p].al.forEach(([nom,v,u])=>t.set(nom,[(t.get(nom)?.[0]||0)+v*x.portions,u])));
+  t.forEach(([v,u],nom)=>{const s=stock.find(s=>s[0]===nom);if(s&&s[1]==null)sur.add(nom);else{const r=v-(s?.[1]||0);if(r>0)al.push([nom,u==='pièces'?Math.ceil(r):Math.ceil(r/5)*5,u,0])}});
+  return {titre:`Du ${D0+de} au ${D0+a} janvier`,al,sur:[...sur]};
+ }
+ function periode(){
+  let de=2,a=6;const f=()=>{const b=besoins(de,a),nb=plan.slice(de,a+1).flat(2).filter(x=>!x.mange).length;
+   feuille(`<h3 tabindex="-1">Préparer ma liste</h3><p>Pour quels jours ?</p><div class="lignes"><div class="jours">${J.map(([c,l],i)=>`<button data-d="${i}" aria-pressed="${i>=de&&i<=a}" aria-label="${l} ${D0+i}">${c}<b class="t">${D0+i}</b>${disque(i)}</button>`).join('')}</div><p style="font-size:14px;padding:0 4px">Touche le premier jour, puis le dernier.</p><p class="t" style="font-size:22px;padding:14px 4px 4px">${nb} repas prévu${nb>1?'s':''}, ${b.al.length} article${b.al.length>1?'s':''} à acheter</p></div><div class="fin"><button class="btn b" data-non>Annuler</button><button class="btn f" data-ok ${b.al.length||b.sur.length?'':'disabled'}>Créer la liste</button></div>`);
+   $$('.feuille [data-d]').forEach(x=>x.onclick=()=>{const i=+x.dataset.d;if(de===a&&i>de)a=i;else de=a=i;f()});$('[data-ok]').onclick=()=>{liste=b;ecran='Courses';fermer();info=null;rendre()}};f();
+ }
+ function options(i){
+  const x=liste.al[i],r=REMPL[x[0]]||[];
+  feuille(`<h3 tabindex="-1">${x[0]}</h3><p>${r.length?'Introuvable en magasin ? Choisis un remplaçant proche. Tes plats enregistrés ne changent pas.':'Pas de remplaçant proche parmi tes aliments.'}</p><div class="lignes">${r.map(([a,t,v],k)=>`<button class="ligne" data-k="${k}"><span><strong>${a}</strong>${t}</span><b>${v*Math.ceil(x[1]/150)} g</b></button>`).join('')}<button class="btn b" style="margin-top:8px">Chercher sur Open Food Facts</button><button class="btn b" data-oter-art style="margin-top:8px">Retirer de la liste</button></div><div class="fin"><button class="btn b" data-non>Retour</button></div>`);
+  $$('[data-k]').forEach(b=>b.onclick=()=>{const [a,,v]=r[b.dataset.k],avant=liste.al[i];liste.al[i]=[a,v*Math.ceil(x[1]/150),'g',0,`Remplace ${x[0].toLowerCase()}`];fermer();dire('Article remplacé',()=>{liste.al[i]=avant})});
+  $('[data-oter-art]').onclick=()=>{liste.al.splice(i,1);fermer();dire('Article retiré',()=>liste.al.splice(i,0,x))};
+ }
+ const article=()=>choisir({titre:'Ajouter à mes courses',sous:'Tes aliments, ou ce que tu veux : sel, essuie-tout…',deja:new Set(liste.al.map(x=>x[0])),libre:true,suite:l=>{const avant=liste;liste={...liste,al:[...liste.al,...l.map(x=>[x.nom,x.v,x.u,0])],sur:liste.sur.filter(x=>!l.some(y=>y.nom===x))};dire(l.length>1?`${l.length} articles ajoutés`:'Article ajouté',()=>{liste=avant})}});
+ function ranger(){
+  const pris=liste.al.filter(x=>x[3]),avantS=stock,avantL=liste;
+  stock=stock.map(s=>[...s]);pris.forEach(([a,v,u])=>{if(!u)return;const s=stock.find(s=>s[0]===a);s?(s[1]!=null&&v!=null?s[1]+=v:s[1]=null):stock.push([a,v,u])});
+  const reste=liste.al.filter(x=>!x[3]);liste=reste.length?{...liste,al:reste}:null;dire('Rangé au garde-manger',()=>{stock=avantS;liste=avantL});
+ }
+ tel.innerHTML=`<div class="ecran"></div><div class="info" role="status" hidden></div><div class="bas"></div><div class="voile" hidden></div><section class="feuille" role="dialog" aria-modal="true" hidden></section><nav class="menu" aria-label="Menu" hidden><p>Nourriture</p>${['Semaine de repas','Garde-manger','Courses'].map(e=>`<button data-e="${e}">${e}</button>`).join('')}</nav>`;
+ $('.voile').onclick=fermer;tel.onkeydown=e=>{if(e.key==='Escape')fermer()};
+ $$('[data-e]').forEach(b=>b.onclick=()=>{ecran=b.dataset.e;info=null;fermer();rendre();$('.ecran').scrollTop=0});
+ function rendre(){
+  const h=$('.ecran').scrollTop;
+  $('.ecran').innerHTML=`<div class="barreh"><button class="ico" data-menu aria-label="Ouvrir le menu">${svg(I.menu)}</button><h2>${ecran}</h2></div>${ecran==='Courses'?courses():ecran==='Garde-manger'?garde():semaine()}`;$('.ecran').scrollTop=h;
+  const pris=liste?.al.filter(x=>x[3]).length||0;
+  $('.bas').innerHTML=ecran==='Courses'?(liste?`<button class="btn f" data-ranger ${pris?'':'disabled'}>Ranger au garde-manger${pris?` (${pris})`:''}</button>`:''):ecran==='Garde-manger'?'<button class="btn f" data-stocker>Ajouter des aliments</button>':'<button class="btn f" data-periode>Préparer mes courses</button>';$('.bas').hidden=!$('.bas').innerHTML;
+  $('.info').hidden=!info;if(info){$('.info').innerHTML=`<span>${info.txt}</span><button>Annuler</button>`;$('.info button').onclick=()=>{info.annule();info=null;rendre()}}
+  $('[data-menu]').onclick=()=>{$('.menu').hidden=$('.voile').hidden=false;$$('[data-e]').forEach(b=>b.dataset.e===ecran?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))};
+  $$('.ecran [data-j]').forEach(b=>b.onclick=()=>{jour=+b.dataset.j;info=null;rendre()});
+  $$('[data-ajout]').forEach(b=>b.onclick=()=>prevoir(+b.dataset.ajout));
+  const cible=b=>(b.dataset.mange||b.dataset.oter).split(',').map(Number);
+  $$('[data-mange]').forEach(b=>b.onclick=()=>{const [i,k]=cible(b),x=plan[jour][i][k];x.mange=!x.mange;dire(x.mange?'Ajouté à ton journal':'Retiré de ton journal',()=>{x.mange=!x.mange})});
+  $$('[data-oter]').forEach(b=>b.onclick=()=>{const [i,k]=cible(b),l=plan[jour][i],x=l.splice(k,1)[0];dire('Plat retiré',()=>l.splice(k,0,x))});
+  $$('[data-prevoir]').forEach(b=>b.onclick=()=>quand(+b.dataset.prevoir));$$('[data-stock]').forEach(b=>b.onclick=()=>quantite(b.dataset.stock));
+  if($('.ecran .cherche'))$('.ecran .cherche input').oninput=e=>$$('[data-stock]').forEach(b=>b.hidden=!sans(b.dataset.stock).includes(sans(e.target.value)));
+  $$('[data-periode]').forEach(b=>b.onclick=periode);if($('[data-stocker]'))$('[data-stocker]').onclick=ajouterStock;if($('[data-ranger]'))$('[data-ranger]').onclick=ranger;
+  if($('[data-libre]'))$('[data-libre]').onclick=()=>{liste={titre:'Ma liste',al:[],sur:[]};rendre()};if($('[data-article]'))$('[data-article]').onclick=article;
+  $$('[data-coche]').forEach(b=>b.onclick=()=>{const x=liste.al[b.dataset.coche];x[3]=x[3]?0:1;info=null;rendre()});$$('[data-plus]').forEach(b=>b.onclick=()=>options(+b.dataset.plus));
+  $$('[data-sur]').forEach(b=>b.onclick=()=>{const s=b.dataset.sur,avant=liste;liste={...liste,sur:liste.sur.filter(x=>x!==s),al:[...liste.al,[s,null,'g',0]]};dire(`${s} ajouté à la liste`,()=>{liste=avant})});
+ }
+ rendre();
+ if(vue==='choisir')prevoir(3);if(vue==='portions')portions(2,2,3,()=>prevoir(3));if(vue==='stock')quantite("Flocons d'avoine");if(vue==='periode')periode();if(vue==='remplacer')options(1);
+ const coche=x=>$$('[data-x]').find(b=>b.dataset.x===x).click(),ecrire=x=>{const e=$('.feuille input');e.value=x;e.oninput()};
+ if(vue==='ajout-garde'||vue==='doses'){ajouterStock();coche('Courgettes');coche('Amandes');if(vue==='doses'){$('[data-ok]').click();const e=$('[data-v]');e.value=300;e.oninput()}}
+ if(vue==='ajout-courses'){article();coche('Amandes');ecrire('essuie-tout')}
+ document.activeElement.blur();
+}
+document.querySelectorAll('.tel').forEach(app);scrollTo(0,0);
+</script>
+</body>
+</html>

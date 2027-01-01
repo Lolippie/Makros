@@ -49,6 +49,37 @@ final journalServiceProvider = Provider(
       JournalService(meals: ref.watch(mealRepositoryProvider), newId: newUuid),
 );
 
+final plannedMealRepositoryProvider = Provider(
+  (ref) => PlannedMealRepository(ref.watch(databaseProvider)),
+);
+final pantryRepositoryProvider = Provider(
+  (ref) => PantryRepository(ref.watch(databaseProvider)),
+);
+final shoppingRepositoryProvider = Provider(
+  (ref) => ShoppingRepository(ref.watch(databaseProvider)),
+);
+final shoppingServiceProvider = Provider(
+  (ref) => ShoppingService(
+    shopping: ref.watch(shoppingRepositoryProvider),
+    plans: ref.watch(plannedMealRepositoryProvider),
+    recipes: ref.watch(recipeRepositoryProvider),
+    pantry: ref.watch(pantryRepositoryProvider),
+    newId: newUuid,
+  ),
+);
+final shoppingAlternativesProvider = Provider(
+  (ref) => ShoppingAlternativesService(
+    shopping: ref.watch(shoppingRepositoryProvider),
+    plans: ref.watch(plannedMealRepositoryProvider),
+    recipes: ref.watch(recipeRepositoryProvider),
+    foods: ref.watch(foodRepositoryProvider),
+    favorites: ref.watch(favoriteRepositoryProvider),
+    pantry: ref.watch(pantryRepositoryProvider),
+    meals: ref.watch(mealRepositoryProvider),
+    newId: newUuid,
+  ),
+);
+
 /// Change à chaque écriture en base : les lectures ci-dessous se refont.
 final _revisionProvider = StreamProvider<int>((ref) {
   var revision = 0;
@@ -130,5 +161,43 @@ final foodCatalogProvider = FutureProvider<FoodCatalog>((ref) async {
         if (!known.contains(f.foodId)) f.toFood(),
     ]..sort((a, b) => searchKey(a.name).compareTo(searchKey(b.name))),
     favorites: {for (final f in favorites) f.foodId: f},
+  );
+});
+
+/// Repas prévus des sept jours qui commencent à la date donnée.
+final plansProvider = FutureProvider.family<List<PlannedMeal>, DateTime>((
+  ref,
+  from,
+) {
+  ref.watch(_revisionProvider);
+  return ref
+      .watch(plannedMealRepositoryProvider)
+      .plansBetween(
+        ref.watch(userIdProvider),
+        from,
+        from.add(const Duration(days: 6)),
+      );
+});
+
+final pantryProvider = FutureProvider<List<PantryItem>>((ref) {
+  ref.watch(_revisionProvider);
+  return ref.watch(pantryRepositoryProvider).items(ref.watch(userIdProvider));
+});
+
+/// Liste de courses en cours (la plus récente) et repas prévus de sa période.
+typedef CurrentShopping = ({ShoppingList? list, List<PlannedMeal> plans});
+
+final shoppingProvider = FutureProvider<CurrentShopping>((ref) async {
+  ref.watch(_revisionProvider);
+  final userId = ref.watch(userIdProvider);
+  final plans = ref.watch(plannedMealRepositoryProvider);
+  final lists = await ref.watch(shoppingRepositoryProvider).lists(userId);
+  final list = lists.firstOrNull;
+  final from = list?.fromDate;
+  return (
+    list: list,
+    plans: from == null
+        ? const <PlannedMeal>[]
+        : await plans.plansBetween(userId, from, list!.toDate!),
   );
 });
