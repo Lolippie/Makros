@@ -24,6 +24,8 @@ class ProfileRepository {
       gender: row.gender,
       activityLevel: row.activityLevel,
       pregnantOrBreastfeeding: row.pregnantOrBreastfeeding,
+      maintenanceKcal: row.maintenanceKcal,
+      variesWithSport: row.variesWithSport,
       firstName: row.firstName,
       lastName: row.lastName,
       createdAt: row.createdAt,
@@ -34,6 +36,12 @@ class ProfileRepository {
   Future<void> saveProfile(UserProfile profile) => _db.transaction(() async {
     if (!profile.height.isFinite || profile.height <= 0) {
       throw ArgumentError.value(profile.height, 'height');
+    }
+    final maintenance = profile.maintenanceKcal;
+    if (maintenance != null &&
+        !(maintenance >= UserProfile.minimumMaintenanceKcal &&
+            maintenance <= UserProfile.maximumMaintenanceKcal)) {
+      throw ArgumentError.value(maintenance, 'maintenanceKcal');
     }
     final now = _clock();
     final existing = await (_db.select(
@@ -49,6 +57,8 @@ class ProfileRepository {
             gender: profile.gender,
             activityLevel: profile.activityLevel,
             pregnantOrBreastfeeding: Value(profile.pregnantOrBreastfeeding),
+            maintenanceKcal: Value(maintenance),
+            variesWithSport: Value(profile.variesWithSport),
             firstName: Value(profile.firstName),
             lastName: Value(profile.lastName),
             createdAt: existing?.createdAt ?? now,
@@ -130,6 +140,18 @@ class ProfileRepository {
         return next;
       });
 
+  /// Supprime logiquement un objectif (remplacé ou arrêté le jour même).
+  Future<void> deleteGoal(String goalId) =>
+      (_db.update(
+        _db.userGoals,
+      )..where((g) => g.id.equals(goalId) & g.deletedAt.isNull())).write(
+        UserGoalsCompanion.custom(
+          deletedAt: Constant(_clock()),
+          updatedAt: Constant(_clock()),
+          version: _db.userGoals.version + const Constant(1),
+        ),
+      );
+
   UserGoalsCompanion _goalCompanion(
     UserGoal goal, {
     required DateTime createdAt,
@@ -153,6 +175,8 @@ class ProfileRepository {
     startDate: goal.startDate,
     endDate: Value(goal.endDate),
     calorieAdjustmentPercentage: Value(goal.calorieAdjustmentPercentage),
+    proteinGramsPerKg: Value(goal.proteinGramsPerKg),
+    fatGramsPerKg: Value(goal.fatGramsPerKg),
     dietBreakStartDate: Value(goal.dietBreakStartDate),
     createdAt: createdAt,
     updatedAt: updatedAt,
@@ -174,6 +198,8 @@ class ProfileRepository {
     startDate: row.startDate,
     endDate: row.endDate,
     calorieAdjustmentPercentage: row.calorieAdjustmentPercentage,
+    proteinGramsPerKg: row.proteinGramsPerKg,
+    fatGramsPerKg: row.fatGramsPerKg,
     dietBreakStartDate: row.dietBreakStartDate,
   );
 }

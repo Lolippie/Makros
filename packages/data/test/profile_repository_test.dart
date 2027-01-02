@@ -59,6 +59,48 @@ void main() {
     expect(await repo.profile('u2'), isNull);
   });
 
+  test('maintien indiqué, cible égale et macros choisies', () async {
+    await repo.saveProfile(
+      UserProfile(
+        userId: 'u1',
+        birthDate: DateTime.utc(1995, 5, 10),
+        height: 170,
+        gender: Gender.female,
+        activityLevel: ActivityLevel.lightlyActive,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    final before = (await repo.profile('u1'))!;
+    expect(before.maintenanceKcal, isNull);
+    expect(before.variesWithSport, isTrue);
+    await repo.saveProfile(
+      before.copyWith(
+        maintenanceKcal: const SetField<double?>(2300),
+        variesWithSport: false,
+      ),
+    );
+    final after = (await repo.profile('u1'))!;
+    expect(after.maintenanceKcal, 2300);
+    expect(after.variesWithSport, isFalse);
+    expect(after.height, 170);
+    await expectLater(
+      repo.saveProfile(
+        after.copyWith(maintenanceKcal: const SetField<double?>(500)),
+      ),
+      throwsArgumentError,
+    );
+
+    final chosen = goal().copyWith(
+      proteinGramsPerKg: const SetField<double?>(1.6),
+      fatGramsPerKg: const SetField<double?>(1),
+    );
+    await repo.createGoal(chosen);
+    expect((await repo.goals('u1')).single.value, chosen);
+    await repo.deleteGoal('g1');
+    expect(await repo.goals('u1'), isEmpty);
+  });
+
   test('objectif : aller-retour fidèle (égalité du modèle)', () async {
     await repo.createGoal(goal());
     final read = (await repo.goals('u1')).single;

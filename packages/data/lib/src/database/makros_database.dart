@@ -56,8 +56,9 @@ class MakrosDatabase extends _$MakrosDatabase {
   /// v13 : accords datés et versionnés (avertissement médical).
   /// v14 : sucres, graisses saturées et sel figés dans les ingrédients.
   /// v15 : réglages du suivi des charges. v16 : exercices renommés.
+  /// v17 : maintien indiqué, cible égale ou variable, macros choisies.
   @override
-  int get schemaVersion => 16;
+  int get schemaVersion => 17;
 
   /// Tables synchronisées avec Supabase, dans un ordre compatible avec les
   /// clés étrangères (parents avant enfants).
@@ -132,6 +133,12 @@ class MakrosDatabase extends _$MakrosDatabase {
           exerciseSettingsTable,
           exerciseSettingsTable.renamedTo,
         );
+      }
+      if (from < 17) {
+        await m.addColumn(userProfiles, userProfiles.maintenanceKcal);
+        await m.addColumn(userProfiles, userProfiles.variesWithSport);
+        await m.addColumn(userGoals, userGoals.proteinGramsPerKg);
+        await m.addColumn(userGoals, userGoals.fatGramsPerKg);
       }
     },
     beforeOpen: (details) async {

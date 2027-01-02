@@ -98,10 +98,25 @@ const _months = [
 ];
 
 /// « Lun ».
-String dayShort(DateTime day) => _days[day.weekday - 1].substring(0, 3);
+String dayShort(DateTime day) => weekdayShort(day.weekday);
+
+/// Jour de 1 (lundi) à 7.
+String weekdayLong(int weekday) => _days[weekday - 1];
+String weekdayShort(int weekday) => weekdayLong(weekday).substring(0, 3);
 
 /// « Lundi 4 ».
 String dayLabel(DateTime day) => '${_days[day.weekday - 1]} ${day.day}';
+
+/// « 17 janvier ».
+String dateLabel(DateTime day) => '${day.day} ${_months[day.month - 1]}';
+
+/// « 14/03/1998 ».
+String shortDate(DateTime day) =>
+    '${'${day.day}'.padLeft(2, '0')}/${'${day.month}'.padLeft(2, '0')}/'
+    '${day.year}';
+
+/// Calories à la dizaine : une cible au kcal près serait une fausse précision.
+double round10(double kcal) => (kcal / 10).round() * 10;
 
 /// « Du 4 au 10 janvier », « Du 28 janvier au 3 février », « Le 4 janvier ».
 String periodLabel(DateTime from, DateTime to) {

@@ -33,6 +33,15 @@ class UserGoal {
   final DateTime? endDate;
   final double? calorieAdjustmentPercentage;
 
+  /// Protéines et lipides choisis par l'utilisateur, en g par kilo ; null
+  /// tous les deux : valeurs conseillées pour l'objectif.
+  final double? proteinGramsPerKg;
+  final double? fatGramsPerKg;
+
+  /// Bornes des valeurs choisies.
+  static const proteinRange = (min: 1.2, max: 3.0);
+  static const fatRange = (min: 0.6, max: 2.0);
+
   /// Premier jour d'un diet break (sèche seulement, décision du 20 décembre
   /// 2026) : pendant [dietBreakDurationDays] jours, les cibles passent au
   /// maintien. Seul le dernier diet break est gardé.
@@ -52,6 +61,8 @@ class UserGoal {
     required this.startDate,
     this.endDate,
     this.calorieAdjustmentPercentage,
+    this.proteinGramsPerKg,
+    this.fatGramsPerKg,
     this.dietBreakStartDate,
   });
 
@@ -94,6 +105,14 @@ class UserGoal {
     if (calorieAdjustmentPercentage != null &&
         !calorieAdjustmentPercentage!.isFinite) {
       issues.add(UserGoalValidationIssue.invalidCalorieAdjustment);
+    }
+    final protein = proteinGramsPerKg;
+    final fat = fatGramsPerKg;
+    if ((protein == null) != (fat == null) ||
+        (protein != null &&
+            !(protein >= proteinRange.min && protein <= proteinRange.max)) ||
+        (fat != null && !(fat >= fatRange.min && fat <= fatRange.max))) {
+      issues.add(UserGoalValidationIssue.invalidMacroRatios);
     }
     if (targetBodyFatMeasurementMethod != null &&
         normalizeMeasurementMethod(targetBodyFatMeasurementMethod) == null) {
@@ -352,6 +371,8 @@ class UserGoal {
     FieldUpdate<DateTime?> endDate = const KeepField<DateTime?>(),
     FieldUpdate<double?> calorieAdjustmentPercentage =
         const KeepField<double?>(),
+    FieldUpdate<double?> proteinGramsPerKg = const KeepField<double?>(),
+    FieldUpdate<double?> fatGramsPerKg = const KeepField<double?>(),
     FieldUpdate<DateTime?> dietBreakStartDate = const KeepField<DateTime?>(),
   }) {
     final requestedMethod = switch (targetBodyFatMeasurementMethod) {
@@ -405,6 +426,14 @@ class UserGoal {
         KeepField<double?>() => this.calorieAdjustmentPercentage,
         SetField<double?>(:final value) => value,
       },
+      proteinGramsPerKg: switch (proteinGramsPerKg) {
+        KeepField<double?>() => this.proteinGramsPerKg,
+        SetField<double?>(:final value) => value,
+      },
+      fatGramsPerKg: switch (fatGramsPerKg) {
+        KeepField<double?>() => this.fatGramsPerKg,
+        SetField<double?>(:final value) => value,
+      },
       dietBreakStartDate: switch (dietBreakStartDate) {
         KeepField<DateTime?>() => this.dietBreakStartDate,
         SetField<DateTime?>(:final value) => value,
@@ -432,6 +461,8 @@ class UserGoal {
           other.startDate == startDate &&
           other.endDate == endDate &&
           other.calorieAdjustmentPercentage == calorieAdjustmentPercentage &&
+          other.proteinGramsPerKg == proteinGramsPerKg &&
+          other.fatGramsPerKg == fatGramsPerKg &&
           other.dietBreakStartDate == dietBreakStartDate;
 
   @override
@@ -449,6 +480,8 @@ class UserGoal {
     startDate,
     endDate,
     calorieAdjustmentPercentage,
+    proteinGramsPerKg,
+    fatGramsPerKg,
     dietBreakStartDate,
   ]);
 
@@ -465,5 +498,7 @@ class UserGoal {
       'targetBodyFatPercentageAchievedAt: $targetBodyFatPercentageAchievedAt, '
       'startDate: $startDate, endDate: $endDate, '
       'calorieAdjustmentPercentage: $calorieAdjustmentPercentage, '
+      'proteinGramsPerKg: $proteinGramsPerKg, '
+      'fatGramsPerKg: $fatGramsPerKg, '
       'dietBreakStartDate: $dietBreakStartDate)';
 }

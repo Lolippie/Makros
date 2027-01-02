@@ -80,8 +80,34 @@ final shoppingAlternativesProvider = Provider(
   ),
 );
 
+final targetServiceProvider = Provider((ref) {
+  final db = ref.watch(databaseProvider);
+  return TargetService(
+    profiles: ProfileRepository(db),
+    measurements: MeasurementRepository(db),
+    weeks: WeekPlanRepository(db),
+    targets: DailyTargetRepository(db),
+    transitions: TransitionRepository(db),
+    meals: ref.watch(mealRepositoryProvider),
+    consents: ConsentRepository(db),
+    newId: newUuid,
+  );
+});
+final goalServiceProvider = Provider((ref) {
+  final targets = ref.watch(targetServiceProvider);
+  return GoalService(
+    targets: targets,
+    planning: PlanningService(
+      weeks: targets.weeks,
+      targets: targets,
+      newId: newUuid,
+    ),
+    newId: newUuid,
+  );
+});
+
 /// Change à chaque écriture en base : les lectures ci-dessous se refont.
-final _revisionProvider = StreamProvider<int>((ref) {
+final revisionProvider = StreamProvider<int>((ref) {
   var revision = 0;
   return ref.watch(databaseProvider).tableUpdates().map((_) => ++revision);
 });
@@ -103,7 +129,7 @@ final todayProvider = NotifierProvider<TodayNotifier, DateTime>(
 );
 
 final journalProvider = FutureProvider<List<Meal>>((ref) {
-  ref.watch(_revisionProvider);
+  ref.watch(revisionProvider);
   return ref
       .watch(mealRepositoryProvider)
       .mealsOn(ref.watch(userIdProvider), ref.watch(todayProvider));
@@ -111,14 +137,22 @@ final journalProvider = FutureProvider<List<Meal>>((ref) {
 
 /// Cible du jour ; null tant qu'aucune n'est calculée.
 final targetProvider = FutureProvider<DailyTargetSnapshot?>((ref) {
-  ref.watch(_revisionProvider);
+  ref.watch(revisionProvider);
   return DailyTargetRepository(ref.watch(databaseProvider))
       .targetOn(ref.watch(userIdProvider), ref.watch(todayProvider));
 });
 
+/// Objectif en cours ; null si aucun.
+final goalProvider = FutureProvider<UserGoal?>((ref) {
+  ref.watch(revisionProvider);
+  return ref
+      .watch(goalServiceProvider)
+      .current(ref.watch(userIdProvider), ref.watch(todayProvider));
+});
+
 /// Dernière pesée (kg) ; null si aucune.
 final weightProvider = FutureProvider<double?>((ref) async {
-  ref.watch(_revisionProvider);
+  ref.watch(revisionProvider);
   final weights = await MeasurementRepository(ref.watch(databaseProvider))
       .weights(ref.watch(userIdProvider));
   if (weights.isEmpty) return null;
@@ -128,7 +162,7 @@ final weightProvider = FutureProvider<double?>((ref) async {
 });
 
 final recipesProvider = FutureProvider<List<Recipe>>((ref) {
-  ref.watch(_revisionProvider);
+  ref.watch(revisionProvider);
   return ref.watch(recipeRepositoryProvider).recipes(ref.watch(userIdProvider));
 });
 
@@ -148,7 +182,7 @@ class FoodCatalog {
 }
 
 final foodCatalogProvider = FutureProvider<FoodCatalog>((ref) async {
-  ref.watch(_revisionProvider);
+  ref.watch(revisionProvider);
   final userId = ref.watch(userIdProvider);
   final foods = await ref.watch(foodRepositoryProvider).foods(userId);
   final favorites = await ref.watch(favoriteRepositoryProvider).foods(userId);
@@ -169,7 +203,7 @@ final plansProvider = FutureProvider.family<List<PlannedMeal>, DateTime>((
   ref,
   from,
 ) {
-  ref.watch(_revisionProvider);
+  ref.watch(revisionProvider);
   return ref
       .watch(plannedMealRepositoryProvider)
       .plansBetween(
@@ -180,7 +214,7 @@ final plansProvider = FutureProvider.family<List<PlannedMeal>, DateTime>((
 });
 
 final pantryProvider = FutureProvider<List<PantryItem>>((ref) {
-  ref.watch(_revisionProvider);
+  ref.watch(revisionProvider);
   return ref.watch(pantryRepositoryProvider).items(ref.watch(userIdProvider));
 });
 
@@ -188,7 +222,7 @@ final pantryProvider = FutureProvider<List<PantryItem>>((ref) {
 typedef CurrentShopping = ({ShoppingList? list, List<PlannedMeal> plans});
 
 final shoppingProvider = FutureProvider<CurrentShopping>((ref) async {
-  ref.watch(_revisionProvider);
+  ref.watch(revisionProvider);
   final userId = ref.watch(userIdProvider);
   final plans = ref.watch(plannedMealRepositoryProvider);
   final lists = await ref.watch(shoppingRepositoryProvider).lists(userId);

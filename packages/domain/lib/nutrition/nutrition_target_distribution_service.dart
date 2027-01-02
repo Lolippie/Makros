@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:makros_core/makros_core.dart';
 import 'package:makros_models/models.dart';
 
@@ -13,6 +15,10 @@ import 'results/nutrition_target_distribution_result.dart';
 /// La dépense de chaque séance remplace cette moyenne, elle ne s'y ajoute pas.
 /// Une modulation high/low carb redistribue ensuite uniquement de l'énergie
 /// glucidique, sans changer les totaux hebdomadaires.
+///
+/// Aucun jour ne descend sous minimumCaloriesKcal (plancher de santé) à cause
+/// de cette redistribution. Sans variesWithSport, rien n'est redistribué :
+/// chaque jour reçoit ses calories moyennes.
 class NutritionTargetDistributionService {
   const NutritionTargetDistributionService({
     this.recommendations = const NutritionRecommendationService(),
@@ -28,8 +34,11 @@ class NutritionTargetDistributionService {
     required List<PlannedActiveDay> plannedDays,
     required double Function(DateTime date) caloriesForDate,
     required double Function(PlannedActiveDay day) exerciseCaloriesForDay,
+    double minimumCaloriesKcal = 0,
+    bool variesWithSport = true,
   }) {
     _positive(weightKg, 'weightKg');
+    _nonNegative(minimumCaloriesKcal, 'minimumCaloriesKcal');
     preferences.validate();
     final recommendation = recommendations.resolve(
       goal: goal,
@@ -81,6 +90,11 @@ class NutritionTargetDistributionService {
     _positive(fat, 'fatGrams');
     final fixedCalories = 4 * protein + 9 * fat;
     _positive(fixedCalories, 'fixedMacroCalories');
+    // Ce qu'un jour garde toujours : protéines, lipides et plancher de santé.
+    final keptCalories = max(fixedCalories, minimumCaloriesKcal);
+    final carbAmplitude = variesWithSport
+        ? preferences.carbCyclingAmplitudePercentage
+        : 0.0;
     final weeklyBudget = _sum(base, 'weeklyEnergyBudget');
     final issues = <NutritionDistributionIssue>{};
 
@@ -91,7 +105,10 @@ class NutritionTargetDistributionService {
 
     // 1. Redistribution sportive à somme nulle : chaque séance remplace la
     // moyenne hebdomadaire. Un coefficient global unique la réduit si besoin.
-    final shift = [for (final value in exercise) value - averageExercise];
+    final shift = [
+      for (final value in exercise)
+        variesWithSport ? value - averageExercise : 0.0,
+    ];
     var exerciseScale = 1.0;
     for (var i = 0; i < 7; i++) {
       if (shift[i] >= -_shiftEpsilon) continue;
@@ -100,7 +117,7 @@ class NutritionTargetDistributionService {
         exerciseScale = 0;
         break;
       }
-      final maxScale = (base[i] - fixedCalories) / -shift[i];
+      final maxScale = (base[i] - keptCalories) / -shift[i];
       if (!maxScale.isFinite) {
         throw StateError('Plafond de redistribution sportive non fini.');
       }
@@ -136,7 +153,7 @@ class NutritionTargetDistributionService {
     final restCount = 7 - activeCount;
     final activeFraction = activeCount / 7;
     final hasContrast = activeCount > 0 && restCount > 0;
-    if (!hasContrast && preferences.carbCyclingAmplitudePercentage > 0) {
+    if (!hasContrast && carbAmplitude > 0) {
       issues.add(NutritionDistributionIssue.noCarbCyclingContrast);
     }
     final feasibleCarbs = [
@@ -144,13 +161,9 @@ class NutritionTargetDistributionService {
         if (value >= 0) value,
     ];
     var transfer = 0.0;
-    if (hasContrast &&
-        feasibleCarbs.isNotEmpty &&
-        preferences.carbCyclingAmplitudePercentage > 0) {
+    if (hasContrast && feasibleCarbs.isNotEmpty && carbAmplitude > 0) {
       final minimumCarbEnergy = feasibleCarbs.reduce((a, b) => a < b ? a : b);
-      transfer =
-          minimumCarbEnergy *
-          (preferences.carbCyclingAmplitudePercentage / 100);
+      transfer = minimumCarbEnergy * (carbAmplitude / 100);
       final restDays = [
         for (var i = 0; i < 7; i++)
           if (!activity[i]) i,
@@ -162,8 +175,9 @@ class NutritionTargetDistributionService {
       } else {
         // Le prélèvement d'un jour de repos ne dépasse pas sa propre réserve.
         final restCapacity = restDays
-            .map((i) => carbsEnergy[i] / activeFraction)
-            .reduce((a, b) => a < b ? a : b);
+            .map((i) => max(0.0, dailyEnergy[i] - keptCalories))
+            .map((reserve) => reserve / activeFraction)
+            .reduce(min);
         if (transfer > restCapacity) {
           transfer = restCapacity;
           issues.add(NutritionDistributionIssue.carbCyclingAmplitudeLimited);

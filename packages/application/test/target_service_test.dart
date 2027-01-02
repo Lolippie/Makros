@@ -237,11 +237,11 @@ void main() {
   test('dépense mesurée : le maintien est corrigé (borné)', () async {
     await setUpUser(); // poids stable à 70 kg sur 28 jours
     for (var d = 1; d <= 28; d++) {
-      await eat(d, 2300);
+      await eat(d, 2600);
     }
     final r = await service.recalculate(user, today: today);
     // Poids stable : la dépense réelle vaut l'apport saisi.
-    expect(r.measured!.kcalPerDay, closeTo(2300, 30));
+    expect(r.measured!.kcalPerDay, closeTo(2600, 30));
     expect(r.maintenanceCorrectionKcal, greaterThan(200));
     final calc = r.weeks.first.planning.calculation;
     expect(calc.maintenanceCorrectionKcal, greaterThan(200));

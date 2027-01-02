@@ -65,7 +65,9 @@ class LightRow extends StatelessWidget {
     this.onTap,
     this.leading,
     this.trailing,
+    this.mark,
     this.struck = false,
+    this.color = Palette.blanc,
   });
 
   final String title;
@@ -74,13 +76,17 @@ class LightRow extends StatelessWidget {
   final VoidCallback? onTap;
   final Widget? leading;
   final Widget? trailing;
+
+  /// À droite de la valeur, dans la zone touchable.
+  final Widget? mark;
   final bool struck;
+  final Color color;
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 6),
     child: Material(
-      color: Palette.blanc,
+      color: color,
       borderRadius: BorderRadius.circular(20),
       clipBehavior: Clip.antiAlias,
       child: OnTone(
@@ -123,8 +129,18 @@ class LightRow extends StatelessWidget {
                       ),
                       if (value != null) ...[
                         const SizedBox(width: 10),
-                        Text(value!, style: body(14, weight: 700)),
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: MediaQuery.sizeOf(context).width * .4,
+                          ),
+                          child: Text(
+                            value!,
+                            textAlign: TextAlign.end,
+                            style: body(14, weight: 700),
+                          ),
+                        ),
                       ],
+                      if (mark != null) ...[const SizedBox(width: 10), mark!],
                     ],
                   ),
                 ),

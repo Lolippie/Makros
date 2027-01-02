@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Makros : maquette Profil et objectifs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{--lilas:#E8D9F7;--lavande:#BDA7E3;--sauge:#8FAF8A;--foret:#3F5C4A;--creme:#F4F0E8;--encre:#24382C;--blanc:#FFFDF9}
+*{box-sizing:border-box;margin:0}
+body{font-family:Figtree,"Segoe UI",sans-serif;color:var(--encre);background:var(--blanc);line-height:1.4}
+button,input{font:inherit;color:inherit} button{border:0;background:none;cursor:pointer;padding:0}
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+h1,h2,h3,h4,.t{font-family:"Bricolage Grotesque","Trebuchet MS",sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+header{max-width:1560px;margin:auto;padding:48px 24px 32px} header h1{font-size:34px;margin-bottom:10px} header p{max-width:65ch}
+main{max-width:1560px;margin:auto;padding:0 24px 64px;display:flex;flex-wrap:wrap;gap:32px}
+figure{width:350px;max-width:100%} figcaption{font-size:14px;margin-bottom:12px;min-height:84px} figcaption b{display:block;font-size:16px}
+.tel{position:relative;height:812px;border-radius:38px;border:8px solid #1b2820;overflow:hidden;background:var(--creme)}
+.ecran{height:100%;overflow-y:auto;scrollbar-width:none;padding:24px 14px 96px;background:radial-gradient(circle at 100% 70px,#e8d9f75b 0 95px,#0000 96px),radial-gradient(circle at 0 57%,#8faf8a23 0 74px,#0000 75px),radial-gradient(circle at 96% 92%,#bda7e32a 0 120px,#0000 121px)}
+.ecran::-webkit-scrollbar,.lignes::-webkit-scrollbar{display:none}
+.lilas{background:var(--lilas)} .lavande{background:var(--lavande)} .sauge{background:var(--sauge)} .foret{background:var(--foret);color:var(--creme)}
+svg.i{width:24px;height:24px;stroke:currentColor;stroke-width:2;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.barreh{display:flex;align-items:center;gap:6px;margin:-8px 0 12px -8px} .barreh h2{font-size:28px}
+.ico{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;flex:none}
+.btn{display:block;width:100%;min-height:48px;border-radius:99px;font-weight:700;background:var(--creme);color:var(--encre)} .btn.f{background:var(--encre);color:var(--creme)} .btn.b{background:none;border:1.5px solid var(--encre)} .btn:disabled{opacity:.45}
+/* semaine : chaque jour est le disque aux quatre bandes, rempli repas par repas */
+.sem{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-weight:700}
+.jours{display:flex;gap:2px;margin-bottom:18px}
+.jours button{flex:1;min-width:0;padding:8px 0 10px;border-radius:22px;text-align:center;font-size:13px;font-weight:600} .jours b{display:block;font-size:18px;margin-bottom:6px}
+.jours [aria-pressed=true]{background:var(--encre);color:var(--creme)}
+.disque{display:block;width:30px;height:30px;margin:auto;border-radius:50%;overflow:hidden;border:1.5px solid currentColor;background:var(--blanc)}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 14px} .total h3{font-size:24px} .total span{font-size:14px;font-weight:600}
+.repas{border-radius:30px;padding:20px 10px 10px;margin-bottom:12px}
+.entete{display:flex;justify-content:space-between;gap:8px;padding:0 10px;margin-bottom:16px} .entete h4{font-size:25px} .entete p{font-size:14px;margin-top:3px} .entete .k{font-size:36px;line-height:.95;letter-spacing:-.04em;text-align:right} .k small{display:block;font:600 13px Figtree,"Segoe UI",sans-serif;letter-spacing:0}
+.prevu{display:flex;align-items:center;gap:4px;border-radius:20px;background:#fffdf9c7;padding:7px 6px 7px 14px;margin-bottom:6px;font-size:13px;min-height:58px} .foret .prevu{background:#f4f0e826}
+.prevu div{flex:1;min-width:0} .prevu strong{display:block;font-size:15px;line-height:1.25} .prevu>b{font-size:14px;white-space:nowrap} .prevu .ico{width:44px;height:44px} .prevu .ico svg{width:20px;height:20px}
+.mange{min-height:44px;padding:0 12px;border-radius:99px;border:1.5px solid currentColor;font-size:13px;font-weight:700;display:flex;align-items:center;gap:4px} .mange svg{width:15px;height:15px;stroke-width:3.2;display:none} .on .mange{background:var(--encre);color:var(--creme);border-color:var(--encre)} .foret .on .mange{background:var(--creme);color:var(--encre);border-color:var(--creme)} .on .mange svg{display:block}
+.onglets{display:flex;gap:4px;padding:4px;border-radius:99px;background:var(--blanc);margin-top:14px} .onglets button{flex:1;min-height:44px;border-radius:99px;font-weight:700} .onglets [aria-pressed=true]{background:var(--encre);color:var(--creme)}
+.repas.lilas{background-image:radial-gradient(circle at calc(100% - 34px) 6px,#bda7e338 0 74px,#0000 75px),radial-gradient(circle at 8px 100%,#fffdf946 0 88px,#0000 89px)}
+.repas.lavande{background-image:radial-gradient(circle at 16px 0,#e8d9f746 0 82px,#0000 83px),radial-gradient(circle at 100% 72%,#e8d9f738 0 104px,#0000 105px)}
+.repas.sauge{background-image:radial-gradient(circle at calc(100% - 8px) 78px,#f4f0e82a 0 84px,#0000 85px),radial-gradient(circle at 20px calc(100% - 6px),#f4f0e82a 0 70px,#0000 71px)}
+.repas.foret{background-image:radial-gradient(circle at calc(100% - 22px) 10px,#8faf8a30 0 62px,#0000 63px),radial-gradient(circle at 30px 100%,#24382c3f 0 92px,#0000 93px)}
+/* lignes claires */
+.cherche{display:block;font-size:14px;font-weight:600;margin-bottom:14px} .cherche input{display:block;width:100%;min-height:48px;margin-top:4px;padding:0 16px;border-radius:16px;border:1px solid #7c8a7c;background:var(--blanc);font-size:16px}
+.boite{border-radius:30px;padding:20px 10px 6px;margin-bottom:14px} .boite>h3{font-size:22px;padding:0 8px 12px;display:flex;justify-content:space-between}
+.boite>p{font-size:14px;padding:0 8px 12px;margin-top:-6px}
+.ligne{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:60px;background:var(--blanc);color:var(--encre);border-radius:20px;padding:8px 14px;margin-bottom:6px;font-size:13px} .ligne[hidden]{display:none} .ligne>span{flex:1;min-width:0} .ligne strong{display:block;font-size:15px;line-height:1.25} .ligne>b{font-size:14px;white-space:nowrap}
+.ligne .ico{width:44px;height:44px;margin:-6px -8px -6px 0} .pris strong{text-decoration:line-through;font-weight:600}
+.case{width:28px;height:28px;border-radius:9px;border:2px solid currentColor;display:grid;place-items:center;flex:none} .case svg{width:18px;height:18px;stroke-width:3;opacity:0} .choisi{background:var(--lilas)} .pris .case,.choisi .case{background:var(--encre);color:var(--creme);border-color:var(--encre)} .pris .case svg,.choisi .case svg{opacity:1}
+.coche:disabled{opacity:.55;cursor:default} .pas input::placeholder{font-size:13px;font-weight:600;color:var(--encre)}
+.coche{display:flex;align-items:center;gap:12px;flex:1;min-width:0;min-height:44px;text-align:left}
+.avance{height:10px;border-radius:9px;background:#24382c1f;overflow:hidden;margin:0 4px 16px} .avance i{display:block;height:100%;background:var(--sauge);border-radius:9px}
+.vide{font-size:14px;padding:0 8px 14px}
+.bas{position:absolute;left:0;right:0;bottom:0;padding:12px 14px 16px;background:linear-gradient(#f4f0e800,var(--creme) 22%)}
+/* feuilles, menu, message */
+.voile{position:absolute;inset:0;background:#24382ce0;z-index:2}
+.feuille{position:absolute;inset:auto 0 0;z-index:3;max-height:92%;display:flex;flex-direction:column;background:var(--creme);border-radius:28px 28px 0 0;padding:22px 14px 16px} .feuille h3{font-size:24px;outline:0} .feuille>p{font-size:14px;margin-top:6px}
+.lignes{overflow-y:auto;scrollbar-width:none;margin:14px 0 0;min-height:0} .fin{display:flex;gap:8px;margin-top:12px}
+.pas{display:flex;align-items:center;justify-content:space-between;background:var(--blanc);border-radius:20px;padding:10px 8px 10px 16px;margin-bottom:6px;font-weight:700} .pas div{display:flex;align-items:center} .pas .ico{font-size:24px} .pas input{width:84px;height:44px;border:1px solid #7c8a7c;border-radius:12px;background:none;text-align:center;font-weight:700} .pas output{min-width:40px;text-align:center;font-size:20px}
+.menu{position:absolute;inset:0 44px 0 0;z-index:3;overflow-y:auto;padding:20px 20px;background:var(--foret);color:var(--creme)} .menu p{font-size:14px;font-weight:600;margin-bottom:6px} .menu button{display:block;width:100%;text-align:left;min-height:48px;padding:0 10px;border-radius:14px;font:800 21px/1.1 "Bricolage Grotesque","Trebuchet MS",sans-serif} .menu [aria-current]{background:var(--creme);color:var(--encre)}
+.info{position:absolute;left:14px;right:14px;bottom:84px;z-index:1;padding:4px 6px 4px 16px;border-radius:14px;background:var(--encre);color:var(--creme);font-size:14px;display:flex;justify-content:space-between;align-items:center;min-height:48px} .info button{min-height:44px;padding:0 10px;font-weight:700;text-decoration:underline}
+[hidden]{display:none!important}
+/* ajout rapide à quatre choix */
+.rapide{position:absolute;right:18px;bottom:22px;width:60px;height:60px;z-index:3} .ouvre{position:absolute;inset:0;border-radius:50%;background:var(--encre);color:var(--creme);display:grid;place-items:center;box-shadow:0 0 0 3px var(--creme)}
+.ouvre svg{transition:transform .2s} .on .ouvre svg{transform:rotate(45deg)}
+.choix{position:absolute;left:2px;top:2px;width:56px;color:var(--creme);font-size:13px;font-weight:700;text-align:center;visibility:hidden;opacity:0;transform:scale(.4);transition:transform .22s ease-out,opacity .15s,visibility .22s}
+.choix span{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:var(--encre);margin-bottom:1px} .on .choix{visibility:visible;opacity:1;transform:translate(var(--x),var(--y))}
+.choix:nth-child(1){--x:0px;--y:-164px} .choix:nth-child(2){--x:-82px;--y:-142px} .choix:nth-child(3){--x:-142px;--y:-82px} .choix:nth-child(4){--x:-164px;--y:0px}
+/* créneaux : une colonne par repas, aux couleurs des bandes */
+.grille{display:grid;grid-template-columns:58px repeat(4,1fr);gap:5px;align-items:center;font-size:13px;font-weight:600} .grille>span{text-align:center} .grille>b{font-size:15px}
+.cren{height:44px;border-radius:14px;border:1.5px dashed #24382c8a;display:grid;place-items:center;font-size:12px;font-weight:600} .cren[aria-pressed=true]{border:0;background:var(--c);color:var(--t)} .cren svg{width:20px;height:20px;stroke-width:3;display:none} .cren[aria-pressed=true] svg{display:block} .cren:disabled{border:0;background:#24382c14;cursor:default}
+textarea{font:inherit;color:inherit;display:block;width:100%;min-height:76px;margin-top:4px;padding:10px 16px;border-radius:16px;border:1px solid #7c8a7c;background:var(--blanc);font-size:16px;resize:none}
+.champ{display:block;font-size:14px;font-weight:600;margin:14px 4px 0} .champ input{display:block;width:100%;min-height:48px;margin-top:4px;padding:0 16px;border-radius:16px;border:1px solid #7c8a7c;background:var(--blanc);font-size:16px}
+.ecran>h3{font-size:22px;margin:22px 4px 10px} .ecran>p{font-size:14px;margin:0 4px 12px}
+.macros{display:flex;gap:2px 14px;padding:0 10px 12px;font-size:14px;flex-wrap:wrap} .macros span{white-space:nowrap}
+.deux{display:flex;gap:8px} .deux .btn{flex:1}
+.etapes{margin:0 8px 14px;padding-left:20px;font-size:15px} .etapes li{margin-bottom:8px}
+.puces{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0} .puces button{min-height:44px;padding:0 16px;border-radius:99px;border:1.5px solid var(--encre);font-weight:600;font-size:14px} .puces [aria-pressed=true]{background:var(--encre);color:var(--creme)}
+.attente{display:flex;width:132px;height:132px;border-radius:50%;overflow:hidden;margin:120px auto 28px;border:3px solid var(--encre)} .attente i{flex:1;transform-origin:bottom;animation:monte 1.8s ease-in-out infinite alternate} .attente i:nth-child(2){animation-delay:.2s} .attente i:nth-child(3){animation-delay:.4s} .attente i:nth-child(4){animation-delay:.6s}
+@keyframes monte{from{transform:scaleY(.25)}to{transform:scaleY(1)}} @media(prefers-reduced-motion:reduce){.attente i{animation:none}}
+.photo{width:100%;min-height:150px;border-radius:30px;background:var(--lavande);display:grid;place-content:center;justify-items:center;gap:6px;font-weight:700;margin-bottom:4px} .photo svg{width:40px;height:40px} .photo.prise{background:radial-gradient(circle at 50% 50%,#8FAF8A 0 34px,#FFFDF9 35px 62px,#0000 63px),radial-gradient(circle at 62% 42%,#E8D9F7 0 30px,#0000 31px),var(--foret);color:var(--creme);align-content:end;padding-bottom:10px}
+.boite>.fourch{font-size:38px;margin:0;padding:0 8px 10px;letter-spacing:-.04em} .fourch small{font:600 15px Figtree,sans-serif;letter-spacing:0}
+.info.bas2{bottom:26px;right:92px}
+.viseur{position:relative;display:block;width:100%;height:330px;border-radius:30px;background:#1b2820;color:var(--creme);overflow:hidden} .viseur svg.cb{width:180px;height:100px;background:var(--blanc);border-radius:10px;padding:12px} .viseur::after{content:"";position:absolute;inset:70px 44px;border:3px solid var(--lilas);border-radius:22px} .viseur::before{content:"";position:absolute;left:60px;right:60px;top:50%;height:3px;background:var(--lavande)}
+.demo{margin-top:14px;padding:12px;border:1.5px dashed #24382c8a;border-radius:20px;font-size:13px}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:8px} .photos button{min-height:124px;border-radius:24px;background:var(--lilas);display:grid;place-content:center;justify-items:center;gap:4px;font-weight:700;font-size:15px;padding:8px} .photos small{font-weight:500;font-size:13px} .photos .faite{background:var(--sauge)} .photos svg{width:28px;height:28px}
+.pasapas{display:flex;gap:5px;margin:0 4px 14px} .pasapas i{flex:1;height:8px;border-radius:9px;background:#24382c1f} .pasapas .fait{background:var(--sauge)}
+.pas.sous{padding-left:30px;font-weight:500}
+.menu{scrollbar-width:none}
+.inter{width:52px;height:32px;border-radius:99px;border:2px solid var(--encre);padding:3px;flex:none;background:var(--blanc)} .inter::after{content:"";display:block;width:22px;height:22px;border-radius:50%;background:var(--encre);transition:transform .15s} [aria-checked=true]>.inter{background:var(--sauge)} [aria-checked=true]>.inter::after{transform:translateX(20px)}
+.etoile[aria-pressed=true] svg{fill:currentColor} .avecicone{display:flex;align-items:center;justify-content:center;gap:8px;flex:none}
+.grandchoix{display:flex;align-items:center;gap:14px;width:100%;min-height:92px;text-align:left;border-radius:26px;padding:14px 18px;margin-bottom:8px;font-size:14px} .grandchoix strong{display:block;font-size:20px} .grandchoix svg{width:34px;height:34px;flex:none}
+.lu{border-radius:20px;background:var(--lilas);padding:12px 16px;font-size:14px;margin-bottom:10px} .pas.lue input{background:var(--lilas)}
+.avis{white-space:nowrap;display:inline-block;margin-top:3px;padding:2px 9px;border-radius:99px;background:var(--lilas);font-weight:600;font-size:13px}
+/* profil et objectifs */
+.cal{border-radius:30px;padding:22px 10px 12px;margin-bottom:12px;background:radial-gradient(circle at calc(100% - 26px) 34px,#e8d9f78c 0 78px,#0000 79px),radial-gradient(circle at calc(100% - 40px) 146px,#0000 0 13px,#bda7e362 14px 22px,#0000 23px),var(--blanc)} .cal>p{padding:0 12px;font-size:16px} .cal>.gros{font-size:72px;line-height:1;letter-spacing:-.045em;padding:4px 10px 6px}
+.tri{display:flex;border-radius:22px;overflow:hidden;margin-top:18px;font-size:14px} .tri div{flex:1;padding:14px 4px 14px 12px} .tri b{display:block;font-size:19px;white-space:nowrap}
+.repas .btn{margin:0}
+.points{margin:0 4px 16px;padding-left:20px;font-size:16px} .points li{margin-bottom:8px}
+.lab{font-weight:600} .ecran>.lab{margin:16px 4px 4px} .deuxp{margin:0 0 8px} .deuxp button{flex:1;background:var(--blanc);min-height:48px}
+.ecran>.aide{font-size:13px} .erreur{font-size:14px;font-weight:700} .erreur:empty{display:none} .ecran>.erreur{margin:8px 4px 12px}
+.ligne[role=radio],.ligne[role=switch]{min-height:64px} .ligne.choisi{background:var(--lilas)}
+.rondc{width:24px;height:24px;border-radius:50%;border:2px solid var(--encre);flex:none!important} [aria-checked=true]>.rondc{border-width:8px}
+.grandchoix:disabled{opacity:.45;cursor:default} .grandchoix[aria-checked=true]{box-shadow:inset 0 0 0 3px var(--encre)}
+.curs input{min-height:44px;padding:0;border:0;background:none;accent-color:var(--encre)}
+.calc{background:var(--blanc);border-radius:20px;padding:6px 16px;margin-bottom:8px} .calc div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;font-size:15px} .calc div+div{border-top:1px solid #24382c24} .calc dd{margin:0;font-weight:700;white-space:nowrap}
+.boite.blanche{background:#fffdf9a6;padding-bottom:8px} .ligne>svg.i{width:18px;height:18px;flex:none;margin-left:-4px} .ligne>b{text-align:right}
+.passe{display:flex;align-items:center;gap:10px;margin:16px 0 4px;font-size:15px;font-weight:600} .passe .t{font-size:38px;letter-spacing:-.04em}
+.val{min-width:44px;text-align:center;font-size:18px}
+.pas{gap:12px}
+.lignes>.lab{font-size:14px;margin:14px 4px 6px} .lignes>.lab:first-child{margin-top:0} .lignes .puces{margin:0} .lignes .puces button{background:var(--blanc);border-color:#24382c55} .lignes .puces [aria-pressed=true]{background:var(--encre)}
+.sept{display:flex;gap:4px} .sept button{flex:1;min-width:0;min-height:48px;border-radius:16px;background:var(--blanc);font-size:14px;font-weight:700} .sept [aria-pressed=true]{background:var(--encre);color:var(--creme)}
+.barres{display:flex;gap:5px;align-items:flex-end;background:var(--blanc);border-radius:20px;padding:14px 10px 10px;text-align:center;font-size:12px;font-weight:600} .barres div{flex:1;min-width:0} .barres b{font-size:12px} .barres i{display:block;border-radius:9px;background:var(--lilas);margin:4px 0 6px} .barres .act,.leg .act{background:var(--sauge)}
+.ecran>.leg{display:flex;align-items:center;gap:6px;margin:8px 6px 10px;font-size:13px} .leg i{width:14px;height:14px;border-radius:5px;background:var(--lilas)} .leg i+i,.leg i:last-of-type{margin-left:10px}
+.liensrc{display:block;min-height:44px;margin:0 4px 8px;font-size:14px;font-weight:700;text-decoration:underline} .src p{font-size:14px;margin:0 4px 12px}
+</style>
+</head>
+<body>
+<header><h1>Profil et objectifs</h1>
+<p>Charte B4 « Bandes ». Tous les téléphones sont manipulables et font le vrai calcul de Makros : change l'âge, le poids ou le rythme et regarde le résultat. La personne affichée est un exemple.</p></header>
+<main>
+<figure><figcaption><b>1. Accueil sans objectif</b>Un seul bouton, dans la carte des calories. On peut l'ignorer et continuer à noter ses repas.</figcaption><div class="tel" data-vue="accueil0"></div></figure>
+<figure><figcaption><b>2. Avant de commencer</b>L'avertissement médical, une seule fois, avant toute question. Refuser ne bloque rien d'autre.</figcaption><div class="tel" data-vue="avert"></div></figure>
+<figure><figcaption><b>3. Toi</b>Seulement ce que le calcul utilise. La question sur la grossesse n'apparaît que pour une femme.</figcaption><div class="tel" data-vue="toi"></div></figure>
+<figure><figcaption><b>4. Ta journée, hors sport</b>Décrite avec des pas et des exemples, sans le sport. Qui connaît déjà son maintien peut le saisir.</figcaption><div class="tel" data-vue="journee"></div></figure>
+<figure><figcaption><b>5. Ton sport</b>Une semaine habituelle, répétée jusqu'à ce que tu la changes. L'effet sur tes calories se voit tout de suite.</figcaption><div class="tel" data-vue="sport"></div></figure>
+<figure><figcaption><b>6. Ajouter un sport</b>Sport, jours, durée, effort. L'effort se juge à la parole, pas au ressenti.</figcaption><div class="tel" data-vue="seance"></div></figure>
+<figure><figcaption><b>7. Ton objectif</b>Trois choix. Le poids visé est vide : on le remplit seulement si on veut.</figcaption><div class="tel" data-vue="but"></div></figure>
+<figure><figcaption><b>8. Ton rythme</b>Modéré par défaut. L'effet par semaine se voit avant de choisir, et « Autre » laisse régler au pour cent près.</figcaption><div class="tel" data-vue="rythme"></div></figure>
+<figure><figcaption><b>9. Résultat</b>La moyenne, puis chaque jour : un peu plus les jours de sport, un peu moins les jours de repos.</figcaption><div class="tel" data-vue="resultat"></div></figure>
+<figure><figcaption><b>10. Accueil avec objectif</b>La carte dit ce qu'il reste. Mercredi est un jour de sport, la cible est donc plus haute.</figcaption><div class="tel" data-vue="accueil1"></div></figure>
+<figure><figcaption><b>11. Profil et objectifs</b>Depuis le menu. Toucher une ligne la modifie. L'interrupteur donne la même cible tous les jours.</figcaption><div class="tel" data-vue="profil"></div></figure>
+<figure><figcaption><b>12. Maintien connu</b>Le tien remplace l'estimation, partout dans le calcul.</figcaption><div class="tel" data-vue="maint"></div></figure>
+<figure><figcaption><b>13. Les sources</b>Depuis le résultat ou le profil. Chaque étape du calcul dit d'où elle vient.</figcaption><div class="tel" data-vue="sources"></div></figure>
+<figure><figcaption><b>14. Après une modification</b>Le recalcul est proposé, jamais imposé. Il s'applique dès demain.</figcaption><div class="tel" data-vue="recalcul"></div></figure>
+<figure><figcaption><b>15. Changer d'objectif</b>Si l'écart dépasse 200 kcal, on peut y aller par paliers.</figcaption><div class="tel" data-vue="paliers"></div></figure>
+<figure><figcaption><b>16. Protéines et lipides</b>Les valeurs conseillées, modifiables. Les glucides prennent le reste.</figcaption><div class="tel" data-vue="macros"></div></figure>
+<figure><figcaption><b>17. Poids visé trop bas</b>Makros refuse et donne la limite, sans jugement.</figcaption><div class="tel" data-vue="tropbas"></div></figure>
+<figure><figcaption><b>18. Rythme ramené au minimum</b>Exemple d'une personne de 65 ans : la cible ne descend jamais sous le minimum, même les jours de repos.</figcaption><div class="tel" data-vue="plancher"></div></figure>
+<figure><figcaption><b>19. Grossesse ou allaitement</b>Pas de perte de poids, une cible qui couvre les besoins de base, et un conseil clair.</figcaption><div class="tel" data-vue="grossesse"></div></figure>
+<figure><figcaption><b>20. Moins de 18 ans</b>Pas d'objectif chiffré. Le reste de l'appli marche.</figcaption><div class="tel" data-vue="mineur"></div></figure>
+</main>
+<script>
+const svg=d=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const I={menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',av:'<path d="M15 5l-7 7 7 7"/>',ok:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',va:'<path d="M9 5l7 7-7 7"/>'};
+const n=(x,d=0)=>x.toLocaleString('fr-FR',{maximumFractionDigits:d}), dix=x=>Math.round(x/10)*10;
+const AUJ=new Date(2027,0,6);
+const NIV=[['Presque toujours assis','Moins de 5 000 pas par jour',1.4],['Assis, avec des trajets à pied','5 000 à 7 500 pas',1.5],['Souvent debout','7 500 à 10 000 pas : vente, enseignement',1.6],['Toujours en mouvement','10 000 à 12 500 pas : service, soins, livraison',1.7],['Travail physique','Plus de 12 500 pas, ou des charges à porter',1.8]];
+const BUTS={perte:['Perdre du gras','lavande','En gardant ton muscle'],maintien:['Garder mon poids','sauge','Manger à ta faim, mieux répartir'],prise:['Prendre du muscle','lilas','Avec un peu plus que tes besoins']};
+const RYT={perte:[['Doux',10],['Modéré',15],['Soutenu',20]],prise:[['Doux',5],['Modéré',10],['Soutenu',15]]},MAXI={perte:25,prise:20};
+const GKG={perte:[2,.8],maintien:[1.8,.9],prise:[1.8,1]};
+const base=()=>({nais:'1998-03-14',sexe:'F',taille:168,poids:64,enceinte:false,niv:1,but:'perte',pct:15,vise:null,gkg:null,maint:null,varie:true,sport:[{t:'gym',j:[0,2,4],d:60,e:1}]});
+const SP={gym:['Musculation',[3,3.5,5]],running:['Course',[6,8,11]],walking:['Marche',[2.5,3.5,5]],cycling:['Vélo',[3.5,6.8,10]],swimming:['Natation',[4,6,9]],cardio:['Cardio',[3.5,6,9]],other:['Autre',[3,5,7]]};
+const EF=['Léger','Modéré','Intense'],JC=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+const jour=(p,i)=>p.sport.filter(x=>x.j.includes(i)).reduce((t,x)=>t+(SP[x.t][1][x.e]-1)*1.05*p.poids*x.d/60*.75,0);
+const duree=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):'');
+const total=p=>p.sport.reduce((t,x)=>t+x.d*x.j.length,0), seances=p=>p.sport.reduce((t,x)=>t+x.j.length,0);
+const age=p=>{const d=new Date(p.nais);let a=AUJ.getFullYear()-d.getFullYear();if(AUJ<new Date(AUJ.getFullYear(),d.getMonth(),d.getDate()))a--;return a};
+const mini=p=>Math.ceil(18.5*(p.taille/100)**2), maigre=p=>p.poids<18.5*(p.taille/100)**2;
+function calcul(p){
+ const repos=10*p.poids+6.25*p.taille-5*age(p)+(p.sexe==='F'?-161:5),vie=repos*NIV[p.niv][2],ex=JC.map((_,i)=>jour(p,i)),moy=ex.reduce((a,b)=>a+b)/7,estime=vie+moy,besoin=p.maint||estime;
+ const signe=p.but==='perte'?-1:p.but==='prise'?1:0,brut=besoin*(1+signe*p.pct/100),sol=Math.max(repos,p.sexe==='F'?1200:1500),kcal=Math.max(brut,sol);
+ const ideal=25*(p.taille/100)**2,ref=p.poids>30*(p.taille/100)**2?ideal+.4*(p.poids-ideal):p.poids,[gp,gl]=p.gkg||GKG[p.but];
+ const P=gp*ref,L=gl*ref;const fixe=4*P+9*L,bas=Math.min(...ex.map(x=>x-moy)),ech=!p.varie?0:bas<0?Math.max(0,Math.min(1,(kcal-Math.max(fixe,sol))/-bas)):1,gluc=ex.map(x=>kcal+ech*(x-moy)-fixe),act=ex.map(x=>x>0),na=act.filter(Boolean).length,tr=p.varie&&na&&na<7?Math.max(0,Math.min(Math.min(...gluc)*.2,(Math.min(...gluc.filter((_,i)=>!act[i]))+fixe-sol)*7/na)):0;
+ const jours=gluc.map((g,i)=>({kcal:fixe+g+tr*((act[i]?1:0)-na/7),G:(g+tr*((act[i]?1:0)-na/7))/4,act:act[i]}));return{jours,estime,vie,moy,repos,besoin,kcal,bloque:brut<sol,P,L,G:(kcal-4*P-9*L)/4,sem:(kcal-besoin)*7/7700};
+}
+function app(tel){
+ const vue=tel.dataset.vue,$=q=>tel.querySelector(q),$$=q=>[...tel.querySelectorAll(q)];
+ let p=base(),fige=null,ancien=null,actif=false,info=null,autre=false;
+ const cible=()=>fige||calcul(p);
+ const poser=(titre,corps,bas,retour,menu)=>{tel.innerHTML=`<div class="ecran"><div class="barreh"><button class="ico" data-retour aria-label="${menu?'Ouvrir le menu':'Retour'}">${svg(menu?I.menu:I.av)}</button><h2>${titre}</h2></div>${corps}</div><div class="bas" ${bas?'':'hidden'}>${bas||''}</div><div class="voile" hidden></div><nav class="menu" aria-label="Menu" hidden></nav><section class="feuille" role="dialog" aria-modal="true" aria-label="Feuille" hidden></section>${info?`<div class="info" role="status">${info}</div>`:''}`;if(info&&!bas)$('.info').style.bottom='24px';info=null;$('[data-retour]').onclick=menu?()=>ouvrirMenu(titre):retour;$('.voile').onclick=fermer};
+ const cacher=v=>{$('.voile').hidden=!v;$('.ecran').inert=$('.bas').inert=v};
+ const fermer=()=>{$('.feuille').hidden=$('.menu').hidden=true;cacher(false)};
+ tel.onkeydown=e=>{if(e.key==='Escape'&&$('.voile')&&!$('.voile').hidden)fermer()};
+ const dire=t=>{$('.info')?.remove();const d=document.createElement('div');d.className='info';d.role='status';d.textContent=t;if($('.bas').hidden)d.style.bottom='24px';tel.append(d)};
+ const feuille=h=>{$('.info')?.remove();$('.feuille').innerHTML=h;$('.feuille').hidden=false;cacher(true);$$('[data-non]').forEach(b=>b.onclick=fermer);$('.feuille h3').focus({preventScroll:true})};
+ const ouvrirMenu=page=>{$('.menu').innerHTML=[['Nourriture',["Aujourd'hui",'Plats','Aliments','Semaine de repas','Garde-manger','Courses']],['Compte',['Profil et objectifs']]].map(([g,l])=>`<p>${g}</p>${l.map(x=>`<button data-m="${x}" ${x===page?'aria-current="page"':''}>${x}</button>`).join('')}<div style="height:14px"></div>`).join('');$('.menu').hidden=false;cacher(true);$$('[data-m]').forEach(b=>b.onclick=()=>{fermer();({"Aujourd'hui":accueil,'Profil et objectifs':()=>actif?profil():avert()}[b.dataset.m]||(()=>dire('Écran inchangé')))()});$('.menu button').focus({preventScroll:true})};
+ const etapes=k=>`<div class="pasapas" role="img" aria-label="Étape ${k} sur 5">${[1,2,3,4,5].map(i=>`<i class="${i<=k?'fait':''}"></i>`).join('')}</div>`;
+ const rond='<span class="rondc" aria-hidden="true"></span>';
+ /* accueil */
+ function accueil(){
+  const s=cible(),c={...s,kcal:s.jours[2].kcal,G:s.jours[2].G},m=620;
+  poser("Aujourd'hui",`<section class="cal"><p>Calories mangées</p><p class="t gros">${n(m)}</p><p>${actif?`sur ${n(dix(c.kcal))} kcal, reste ${n(dix(c.kcal)-m)}`:'kcal notées'}</p><div class="tri"><div class="lavande"><b class="t">72 g</b>Glucides${actif?'<br>sur '+n(c.G)+' g':''}</div><div class="sauge"><b class="t">38 g</b>Protéines${actif?'<br>sur '+n(c.P)+' g':''}</div><div class="foret"><b class="t">19 g</b>Lipides${actif?'<br>sur '+n(c.L)+' g':''}</div></div>${actif?'':'<button class="btn f" data-def style="margin-top:12px">Définir mon objectif</button>'}</section><article class="repas lilas"><div class="entete"><div><h4>Petit-déjeuner</h4></div><div class="t k">620<small>kcal</small></div></div><button class="btn">Ajouter un élément</button></article><article class="repas lavande"><div class="entete"><div><h4>Déjeuner</h4><p>${actif?`Il te reste ${n(dix(c.kcal)-m)} kcal et ${n(c.P-38)} g de protéines.`:"Rien pour l'instant."}</p></div></div><button class="btn">Ajouter un élément</button></article>`,'',null,true);
+  if(!actif)$('[data-def]').onclick=avert;
+ }
+ /* avertissement */
+ function avert(){
+  poser('Avant de commencer',`<section class="boite lilas" style="padding:22px 18px 20px"><h3 style="padding:0 0 12px">Une estimation, pas un avis médical</h3><p style="padding:0;margin:0;font-size:16px">Makros calcule tes besoins avec des formules reconnues et ce que tu saisis. Il ne remplace pas un professionnel de santé.</p></section>
+  <h3>Parles-en d'abord à un médecin ou à un diététicien</h3><ul class="points"><li>Si tu as une maladie ou un traitement</li><li>Si tu es enceinte ou si tu allaites</li><li>Si tu as, ou as eu, un trouble du comportement alimentaire</li><li>Avant un grand changement d'alimentation</li></ul><p>Tu peux noter tes repas sans objectif, aussi longtemps que tu veux.</p>`,`<button class="btn f" data-ok>J'ai compris, continuer</button><button class="btn b" data-sans style="margin-top:8px">Rester sans objectif</button>`,accueil);
+  $('.ecran').style.paddingBottom='150px';$('[data-ok]').onclick=toi;$('[data-sans]').onclick=()=>{info='Tu pourras le faire depuis le menu';accueil()};
+ }
+ /* toi */
+ const champ=(l,k,u,min,max)=>`<label class="pas">${l}<div><input type="number" inputmode="decimal" min="${min}" max="${max}" data-n="${k}" value="${p[k]}"><span style="padding:0 8px;min-width:40px">${u}</span></div></label>`;
+ const LIM={taille:[120,230,'Ta taille doit être entre 120 et 230 cm.'],poids:[30,300,'Ton poids doit être entre 30 et 300 kg.']};
+ const faute=()=>!p.nais||isNaN(new Date(p.nais))||age(p)<0||age(p)>110?'Vérifie ta date de naissance.':Object.entries(LIM).map(([k,[a,b,t]])=>p[k]>=a&&p[k]<=b?'':t).find(Boolean)||'';
+ function toi(){
+  poser('Toi',`${etapes(1)}<label class="champ" style="margin-top:0">Date de naissance<input type="date" data-d value="${p.nais}" max="2027-01-06"></label>
+  <p class="lab" id="s${vue}">Sexe utilisé par la formule</p><div class="puces deuxp" role="group" aria-labelledby="s${vue}"><button data-s="F" aria-pressed="${p.sexe==='F'}">Femme</button><button data-s="H" aria-pressed="${p.sexe==='H'}">Homme</button></div><p class="aide">La formule n'existe que pour ces deux cas. Choisis celui qui correspond le mieux à ton corps aujourd'hui.</p>
+  ${champ('Taille','taille','cm',120,230)}${champ('Poids','poids','kg',30,300)}
+  ${p.sexe==='F'?`<button class="ligne" role="switch" aria-checked="${p.enceinte}" data-g><span><strong>Enceinte ou j'allaite</strong>Makros ne propose alors aucune perte de poids</span><i class="inter" aria-checked="${p.enceinte}"></i></button>`:''}
+  <p class="erreur" role="status"></p><p class="aide">Ces informations restent sur ton téléphone. Avec un compte, elles sont aussi sauvegardées pour toi. Jamais vendues, jamais de pub.</p>`,'<button class="btn f" data-ok>Continuer</button>',avert);
+  const maj=()=>{const f=faute();$('.erreur').textContent=f;$('[data-ok]').disabled=!!f};maj();
+  $('[data-d]').oninput=e=>{p.nais=e.target.value;maj()};$$('[data-n]').forEach(i=>i.oninput=()=>{p[i.dataset.n]=+i.value;maj()});
+  $$('[data-s]').forEach(b=>b.onclick=()=>{p.sexe=b.dataset.s;if(p.sexe==='H')p.enceinte=false;toi()});
+  if($('[data-g]'))$('[data-g]').onclick=()=>{p.enceinte=!p.enceinte;toi()};
+  $('[data-ok]').onclick=()=>age(p)<18?mineur():journee();
+ }
+ function mineur(){
+  poser('Avant 18 ans',`<section class="boite sauge" style="padding:22px 18px 20px"><h3 style="padding:0 0 12px">Ton corps grandit encore</h3><p style="padding:0;margin:0;font-size:16px">Les formules de Makros sont faites pour les adultes. Elles pourraient te proposer trop peu à manger.</p></section><p style="font-size:16px">Tu peux noter tes repas, chercher des aliments et préparer ta semaine. Pour un objectif, parles-en à un médecin, à l'infirmier ou l'infirmière scolaire, ou à un diététicien.</p>`,'<button class="btn f" data-ok>Retour à l\'accueil</button>',toi);$('[data-ok]').onclick=accueil;
+ }
+ /* journée */
+ function journee(){
+  poser('Ta journée',`${etapes(2)}<p>Une journée normale, <b>sans compter le sport</b>. Dans le doute, regarde tes pas sur ton téléphone.</p><div role="radiogroup" aria-label="Activité hors sport">${NIV.map((x,i)=>`<button class="ligne ${p.niv===i?'choisi':''}" role="radio" aria-checked="${p.niv===i}" data-i="${i}"><span><strong>${x[0]}</strong>${x[1]}</span>${rond}</button>`).join('')}</div><button class="ligne ${p.maint?'choisi':''}" data-mt style="margin-top:10px"><span><strong>Je connais mon maintien</strong>${p.maint?n(p.maint)+' kcal par jour, sport compris':'Après plusieurs semaines de suivi, par exemple'}</span>${svg(I.va)}</button>`,'<button class="btn f" data-ok>Continuer</button>',toi);$('[data-mt]').onclick=()=>maintien(journee);
+  $$('[data-i]').forEach(b=>b.onclick=()=>{p.niv=+b.dataset.i;journee()});$('[data-ok]').onclick=()=>sport();
+ }
+ /* maintien connu, sources */
+ function maintien(fin){
+  const e=dix(calcul(p).estime);
+  feuille(`<h3 tabindex="-1">Ton maintien</h3><p>Les calories qui gardent ton poids stable, sport compris. Makros l'estime à ${n(e)} kcal.</p><div class="lignes"><label class="pas">Mon maintien<div><input type="number" inputmode="numeric" data-mv value="${p.maint??''}"><span style="padding:0 8px;min-width:46px">kcal</span></div></label><p class="erreur" role="status"></p><p class="aide" style="font-size:13px;margin-top:8px">Laisse vide pour utiliser l'estimation. Quand tu auras quatre semaines de repas et de pesées, Makros te proposera une valeur mesurée.</p></div><div class="fin"><button class="btn b" data-non>Annuler</button><button class="btn f" data-ok2>Enregistrer</button></div>`);
+  let v=p.maint;const maj=()=>{const bas=v!=null&&(v<1000||v>6000);$('.feuille .erreur').textContent=bas?'Indique une valeur entre 1 000 et 6 000 kcal.':v!=null&&Math.abs(v-e)>e*.25?'C\'est loin de l\'estimation. Garde cette valeur si elle vient d\'un vrai suivi.':'';$('[data-ok2]').disabled=bas};maj();
+  $('[data-mv]').oninput=x=>{v=x.target.value===''?null:+x.target.value;maj()};$('[data-ok2]').onclick=()=>{p.maint=v;fin()};
+ }
+ const sources=()=>feuille(`<h3 tabindex="-1">D'où viennent ces calculs</h3><div class="lignes src"><p><b>Ton corps au repos.</b> Formule de Mifflin et St Jeor (1990), établie sur 498 adultes mesurés.</p><p><b>Ta journée.</b> Coefficients de 1,4 à 1,8, d'après les repères de l'EFSA (2013) et la synthèse de Westerterp (2013) sur des dépenses mesurées. Le lien avec tes pas est un repère choisi par Makros.</p><p><b>Ton sport.</b> Seuls 75 % sont comptés : sur 1 754 adultes, le corps compense en moyenne 28 % de l'activité en plus (Careau, 2021).</p><p><b>Ton rythme.</b> Chez des athlètes, réduire de 19 % a mieux préservé le muscle que réduire de 30 % (Garthe, 2011).</p><p><b>Le suivi.</b> Tenir compte des pas et ajuster selon la tendance du poids : une approche inspirée de Lucas Gouiffes. Les formules ne sont pas les siennes, et Makros n'est pas affilié à lui.</p></div><div class="fin"><button class="btn f" data-non>Fermer</button></div>`);
+ const lienSrc='<button class="liensrc" data-src>D\'où viennent ces calculs ?</button>';
+ /* sport */
+ const dit=x=>`${x.j.length===7?'Tous les jours':x.j.map(i=>JC[i].toLowerCase()).join(', ').replace(/^./,a=>a.toUpperCase())}<br>${duree(x.d)}, effort ${EF[x.e].toLowerCase()}`;
+ function sport(modif){
+  const c=calcul(p),vers=()=>{if(!modif)return but();const av=modif;if(Math.abs(c.kcal-av.kcal)>=10){fige=av;profil();recalcul()}else{info='Sport enregistré';profil()}};
+  poser('Ton sport',`${modif?'':etapes(3)}<p>Une semaine habituelle. Makros la répète jusqu'à ce que tu la changes.</p>${p.sport.length?`<section class="boite sauge"><h3>Chaque semaine<span>${duree(total(p))}</span></h3>${p.sport.map((x,i)=>`<button class="ligne" data-x="${i}"><span><strong>${SP[x.t][0]}</strong>${dit(x)}</span>${svg(I.va)}</button>`).join('')}<button class="btn" data-plus style="margin:8px 0 6px">Ajouter un sport</button></section><div class="lu"><b>+ ${n(dix(c.moy))} kcal par jour</b> en moyenne. Ta montre affiche peut-être plus : Makros compte volontairement bas, car ces estimations se trompent souvent.</div>`:`<section class="boite sauge"><h3>Aucun sport pour l'instant</h3><p>C'est possible aussi : ton objectif sera calculé avec ta journée seule.</p><button class="btn" data-plus style="margin-bottom:6px">Ajouter un sport</button></section>`}<p class="aide">Ne remets pas ici les trajets à pied déjà comptés dans ta journée.</p>`,`<button class="btn f" data-ok>${modif?'Enregistrer':p.sport.length?'Continuer':'Continuer sans sport'}</button>`,modif?()=>{p.sport=modif.sport;profil()}:journee);
+  $('[data-ok]').onclick=vers;$('[data-plus]').onclick=()=>seance(null,modif);$$('[data-x]').forEach(b=>b.onclick=()=>seance(+b.dataset.x,modif));
+ }
+ const PAR=[['Léger','Tu peux chanter'],['Modéré','Tu peux parler, pas chanter'],['Intense','Quelques mots, pas plus']],MUS=[['Léger','Charges légères, longs repos'],['Modéré','Séries classiques, 1 à 3 min de repos'],['Intense','Circuit, très peu de repos']];
+ function seance(i,modif){
+  const x=i==null?{t:'gym',j:[],d:60,e:1}:{...p.sport[i],j:[...p.sport[i].j]};
+  const dess=haut=>{
+   feuille(`<h3 tabindex="-1">${i==null?'Ajouter un sport':SP[x.t][0]}</h3><div class="lignes"><p class="lab">Sport</p><div class="puces" role="group" aria-label="Sport">${Object.entries(SP).map(([k,v])=>`<button data-t="${k}" aria-pressed="${x.t===k}">${v[0]}</button>`).join('')}</div><p class="lab">Jours</p><div class="sept" role="group" aria-label="Jours">${JC.map((j,a)=>`<button data-j="${a}" aria-pressed="${x.j.includes(a)}">${j}</button>`).join('')}</div><div class="pas" style="margin-top:14px">Durée<div><button class="ico" data-d2="-15" aria-label="Moins long">−</button><output class="val">${duree(x.d)}</output><button class="ico" data-d2="15" aria-label="Plus long">+</button></div></div><p class="lab">Effort</p><div role="radiogroup" aria-label="Effort">${(x.t==='gym'?MUS:PAR).map(([t,d],a)=>`<button class="ligne ${x.e===a?'choisi':''}" role="radio" aria-checked="${x.e===a}" data-e2="${a}"><span><strong>${t}</strong>${d}</span>${rond}</button>`).join('')}</div>${i==null?'':'<button class="btn b" data-oter>Retirer ce sport</button>'}</div><div class="fin"><button class="btn b" data-non>Annuler</button><button class="btn f" data-ok2 ${x.j.length?'':'disabled'}>${x.j.length?'Enregistrer':'Choisis un jour'}</button></div>`);
+   if(haut)$('.lignes').scrollTop=haut;const re=()=>dess($('.lignes').scrollTop);
+   $$('[data-t]').forEach(b=>b.onclick=()=>{x.t=b.dataset.t;re()});$$('[data-j]').forEach(b=>b.onclick=()=>{const a=+b.dataset.j;x.j=x.j.includes(a)?x.j.filter(z=>z!==a):[...x.j,a].sort();re()});
+   $$('[data-d2]').forEach(b=>b.onclick=()=>{x.d=Math.min(300,Math.max(15,x.d+ +b.dataset.d2));re()});$$('[data-e2]').forEach(b=>b.onclick=()=>{x.e=+b.dataset.e2;re()});
+   if($('[data-oter]'))$('[data-oter]').onclick=()=>{p.sport=p.sport.filter((_,a)=>a!==i);sport(modif)};
+   $('[data-ok2]').onclick=()=>{p.sport=i==null?[...p.sport,x]:p.sport.map((y,a)=>a===i?x:y);sport(modif)};
+  };dess();
+ }
+ /* objectif */
+ const fautePoids=()=>{if(p.vise==null||p.but==='maintien')return'';if(p.but==='perte'&&p.vise<mini(p))return`Pour ta taille, Makros ne vise pas moins de ${mini(p)} kg : en dessous, le risque pour la santé augmente.`;if(p.but==='perte'&&p.vise>=p.poids)return'Pour perdre du gras, vise moins que ton poids actuel.';if(p.but==='prise'&&p.vise<=p.poids)return'Pour prendre du muscle, vise plus que ton poids actuel.';if(p.vise>300)return'Vérifie ce poids.';return''};
+ function but(){
+  const non=p.enceinte||maigre(p);if(non&&p.but==='perte'){p.but='maintien';p.vise=null}
+  poser('Ton objectif',`${etapes(4)}${non?`<div class="lu">${p.enceinte?'<b>Fais-toi suivre pour ton alimentation.</b> Tes besoins augmentent, et Makros ne compte pas ce supplément : sa cible est un minimum, pas une limite. Mange plus si tu as faim.':'Ton poids est bas pour ta taille : Makros ne propose pas d\'en perdre. Un médecin ou un diététicien peut t\'aider.'}</div>`:''}<div role="radiogroup" aria-label="Objectif">${Object.entries(BUTS).map(([k,[t,c,s]])=>`<button class="grandchoix ${c}" role="radio" aria-checked="${p.but===k}" data-b="${k}" ${non&&k==='perte'?'disabled':''}><span style="flex:1"><strong class="t">${p.enceinte&&k==='maintien'?'Couvrir mes besoins':t}</strong>${p.enceinte&&k==='maintien'?'Sans chercher à perdre de poids':s}</span>${rond}</button>`).join('')}</div>
+  ${p.but==='maintien'?'':`<label class="pas" style="margin-top:14px">Poids visé (facultatif)<div><input type="number" inputmode="decimal" data-v value="${p.vise??''}"><span style="padding:0 8px;min-width:40px">kg</span></div></label><p class="erreur" role="status"></p><p class="aide">Un repère pour suivre ta progression. Il ne change pas tes calories.</p>`}`,'<button class="btn f" data-ok>Continuer</button>',()=>sport());
+  const maj=()=>{const f=fautePoids();if($('.erreur'))$('.erreur').textContent=f;$('[data-ok]').disabled=!!f};maj();
+  $$('[data-b]').forEach(b=>b.onclick=()=>{if(p.but!==b.dataset.b){p.but=b.dataset.b;p.vise=null;p.gkg=null;p.pct=p.but==='perte'?15:10;autre=false}but()});
+  if($('[data-v]'))$('[data-v]').oninput=e=>{p.vise=e.target.value===''?null:+e.target.value;maj()};
+  $('[data-ok]').onclick=()=>p.but==='maintien'?resultat():rythme();
+ }
+ /* rythme */
+ const effet=q=>{const c=calcul({...p,pct:q}),s=Math.abs(c.sem);return`${n(dix(c.kcal))} kcal par jour, environ ${n(Math.max(50,Math.round(s*20)*50))} g ${p.but==='perte'?'perdus':'pris'} par semaine${c.bloque?', limité au minimum':''}`};
+ function rythme(){
+  const mot=p.but==='perte'?'de moins':'de plus';
+  poser('Ton rythme',`${etapes(5)}<div role="radiogroup" aria-label="Rythme">${RYT[p.but].map(([t,q])=>`<button class="ligne ${!autre&&p.pct===q?'choisi':''}" role="radio" aria-checked="${!autre&&p.pct===q}" data-q="${q}"><span><strong>${t}${q===(p.but==='perte'?15:10)?', conseillé':''}</strong>${effet(q)}</span>${rond}</button>`).join('')}<button class="ligne ${autre?'choisi':''}" role="radio" aria-checked="${autre}" data-autre><span><strong>Autre</strong>Choisir le pourcentage, ${MAXI[p.but]} % au plus</span>${rond}</button></div>
+  ${autre?`<label class="champ curs">${n(p.pct)} % ${mot} que tes besoins<input type="range" min="1" max="${MAXI[p.but]}" value="${p.pct}"></label><p data-e></p>`:''}<div class="lu" data-sol hidden>Ce rythme passerait sous le minimum conseillé pour toi. Makros s'arrête à ce minimum : aller plus vite fatigue et fait perdre du muscle.</div>
+  <p class="aide">${p.but==='perte'?'Plus lent, c\'est plus facile à tenir et tu gardes mieux ton muscle.':'Plus vite, c\'est surtout du gras en plus. Le muscle se construit avec l\'entraînement et le temps.'} Ton poids varie naturellement d'un jour à l'autre : ce sont des moyennes.</p>`,'<button class="btn f" data-ok>Voir mon objectif</button>',but);
+  const sol=()=>{$('[data-sol]').hidden=!calcul(p).bloque;if($('[data-e]'))$('[data-e]').textContent=effet(p.pct)};sol();
+  $$('[data-q]').forEach(b=>b.onclick=()=>{p.pct=+b.dataset.q;autre=false;rythme()});$('[data-autre]').onclick=()=>{autre=true;rythme();$('.ecran').scrollTop=999};
+  if($('.curs input'))$('.curs input').oninput=e=>{p.pct=+e.target.value;$('.curs').firstChild.textContent=`${n(p.pct)} % ${mot} que tes besoins`;sol()};
+  $('[data-ok]').onclick=resultat;
+ }
+ /* résultat */
+ const trio=c=>`<div class="tri"><div class="lavande"><b class="t">${n(c.G)} g</b>Glucides</div><div class="sauge"><b class="t">${n(c.P)} g</b>Protéines</div><div class="foret"><b class="t">${n(c.L)} g</b>Lipides</div></div>`;
+ const semaine=c=>{const mx=Math.max(...c.jours.map(x=>x.kcal));return`<div class="barres" role="img" aria-label="${c.jours.map((x,i)=>JC[i]+' '+dix(x.kcal)+' kcal').join(', ')}">${c.jours.map((x,i)=>`<div><b>${n(dix(x.kcal))}</b><i class="${x.act?'act':''}" style="height:${Math.round(x.kcal/mx*84)}px"></i>${JC[i]}</div>`).join('')}</div><p class="leg"><i class="act"></i>Sport<i></i>Repos</p>`};
+ function resultat(){
+  const c=calcul(p),e=dix(c.kcal)-dix(c.besoin);
+  poser('Ton objectif',`<section class="cal"><p>Par jour, en moyenne</p><p class="t gros">${n(dix(c.kcal))}</p><p>kcal</p>${trio(c)}</section>${c.moy&&p.varie?`<h3>Jour par jour</h3>${semaine(c)}<p>Tes protéines et tes lipides ne changent pas. Les jours de sport, tu manges plus de glucides.</p>`:''}<h3>D'où vient ce chiffre</h3><dl class="calc">${p.maint?`<div><dt>Ton maintien, indiqué par toi</dt><dd>${n(p.maint)} kcal</dd></div>`:`<div><dt>Ton corps au repos</dt><dd>${n(dix(c.repos))} kcal</dd></div><div><dt>Ta journée, hors sport</dt><dd>+ ${n(dix(c.vie)-dix(c.repos))} kcal</dd></div><div><dt>Ton sport, en moyenne</dt><dd>+ ${n(dix(c.besoin)-dix(c.vie))} kcal</dd></div><div><dt>Ton maintien, estimé</dt><dd>${n(dix(c.besoin))} kcal</dd></div>`}<div><dt>${BUTS[p.but][0]}</dt><dd>${e>0?'+ ':e<0?'− ':''}${n(Math.abs(e))} kcal</dd></div></dl>${c.bloque?'<div class="lu">Makros a relevé ta cible au minimum conseillé pour toi.</div>':''}
+  <p style="margin-top:12px">C'est un point de départ : deux personnes du même poids peuvent avoir des besoins très différents. Après quatre semaines de repas et de pesées, Makros corrige avec tes vrais chiffres.</p>${lienSrc}`,`<button class="btn f" data-ok>Choisir cet objectif</button>`,p.but==='maintien'?but:rythme);
+  $('[data-src]').onclick=sources;$('[data-ok]').onclick=()=>{if(ancien&&Math.abs(calcul(ancien).kcal-c.kcal)>=200)return paliers();const nouv=!ancien;actif=true;fige=null;info=nouv?'Objectif enregistré':'Nouvel objectif dès demain';const a=ancien;ancien=null;a?profil():accueil()};
+ }
+ function paliers(){
+  const a=dix(calcul(ancien).kcal),b=dix(calcul(p).kcal),sem=Math.ceil(Math.abs(b-a)/100),monte=b>a;let choix=monte;
+  const dess=()=>{feuille(`<h3 tabindex="-1">De ${n(a)} à ${n(b)} kcal</h3><p>${monte?'Remonter par paliers aide à retrouver ses repères et sa faim.':'Les deux marchent. Par paliers, c\'est plus facile à suivre.'}</p><div class="lignes" role="radiogroup" aria-label="Façon de changer"><button class="ligne ${choix?'choisi':''}" role="radio" aria-checked="${choix}" data-c="1"><span><strong>Par paliers${monte?', conseillé':''}</strong>100 kcal par semaine, pendant ${sem} semaines</span>${rond}</button><button class="ligne ${choix?'':'choisi'}" role="radio" aria-checked="${!choix}" data-c=""><span><strong>Directement</strong>${n(b)} kcal dès demain</span>${rond}</button></div><div class="fin"><button class="btn b" data-non>Retour</button><button class="btn f" data-ok2>Valider</button></div>`);$$('[data-c]').forEach(x=>x.onclick=()=>{choix=!!x.dataset.c;dess()});$('[data-ok2]').onclick=()=>{actif=true;fige=null;ancien=null;info=choix?`Premier palier demain : ${n(monte?a+100:a-100)} kcal`:'Nouvel objectif dès demain';profil()}};dess();
+ }
+ /* profil */
+ function profil(){
+  const c=cible(),l=(k,t,v,s)=>`<button class="ligne" data-l="${k}"><span><strong>${t}</strong>${s||''}</span><b>${v}</b>${svg(I.va)}</button>`;
+  poser('Profil et objectifs',`${p.enceinte?'<div class="lu"><b>Fais-toi suivre pour ton alimentation.</b> Ta cible est un minimum, pas une limite : tes besoins augmentent.</div>':''}<section class="boite ${BUTS[p.but][1]}"><h3>${BUTS[p.but][0]}</h3><p class="t" style="font-size:44px;letter-spacing:-.04em;margin:0;padding-bottom:4px">${n(dix(c.kcal))} <small style="font:600 15px Figtree;letter-spacing:0">kcal par jour</small></p><p style="margin:0">${p.but==='maintien'?'Autant que tes besoins':`${n(p.pct)} % ${p.but==='perte'?'de moins':'de plus'} que tes besoins`}${p.vise?`. Poids visé : ${n(p.vise,1)} kg`:''}</p>${l('macros','Répartition',`${n(c.P)} P, ${n(c.G)} G, ${n(c.L)} L`,'En g par jour')}${p.sport.length?`<button class="ligne" role="switch" aria-checked="${p.varie}" data-var><span><strong>Plus les jours de sport</strong>${p.varie?n(dix(Math.max(...c.jours.map(x=>x.kcal))))+' kcal avec sport, '+n(dix(Math.min(...c.jours.map(x=>x.kcal))))+' sans':'La même cible tous les jours'}</span><i class="inter" aria-checked="${p.varie}"></i></button>`:''}<button class="btn" data-but style="margin:8px 0 6px">Changer d'objectif</button></section>
+  <section class="boite blanche"><h3>Toi</h3>${l('poids','Poids',n(p.poids,1)+' kg','Pesée du 6 janvier')}${l('taille','Taille',n(p.taille)+' cm')}${l('nais','Date de naissance',new Date(p.nais).toLocaleDateString('fr-FR'))}${l('sexe','Sexe de la formule',p.sexe==='F'?'Femme':'Homme')}${p.sexe==='F'?l('enceinte','Enceinte ou j\'allaite',p.enceinte?'Oui':'Non'):''}${l('niv','Ta journée','',NIV[p.niv][0])}${l('maint','Maintien',n(p.maint||dix(c.besoin))+' kcal',p.maint?'Indiqué par toi':'Estimé par Makros')}${l('sport','Ton sport',p.sport.length?duree(total(p)):'Aucun',p.sport.length?seances(p)+(seances(p)>1?' séances':' séance')+' par semaine':'')}</section>${lienSrc}<button class="btn b" data-fin>Arrêter mon objectif</button><p class="aide" style="margin-top:12px">Makros donne des estimations, pas un avis médical. <button data-re style="text-decoration:underline;font-weight:700;min-height:44px">Relire l'avertissement</button></p>`,'',null,true);
+  $$('[data-l]').forEach(b=>b.onclick=()=>b.dataset.l==='macros'?macros():b.dataset.l==='maint'?(()=>{const av=cible();maintien(()=>{if(Math.abs(calcul(p).kcal-av.kcal)>=10){fige=av;profil();recalcul()}else profil()})})():b.dataset.l==='sport'?sport({...cible(),sport:p.sport}):modifier(b.dataset.l));
+  if($('[data-var]'))$('[data-var]').onclick=()=>{p.varie=!p.varie;fige=null;info='Dès demain, même total sur la semaine';profil()};$('[data-src]').onclick=sources;$('[data-but]').onclick=()=>{ancien={...p};but();$('[data-retour]').onclick=()=>{p=ancien;ancien=null;profil()}};
+  $('[data-re]').onclick=()=>feuille('<h3 tabindex="-1">Une estimation, pas un avis médical</h3><p>Makros calcule tes besoins avec des formules reconnues et ce que tu saisis. En cas de maladie, de traitement, de grossesse, d\'allaitement ou de trouble du comportement alimentaire, parles-en à un médecin ou à un diététicien.</p><div class="fin"><button class="btn f" data-non>Fermer</button></div>');
+  $('[data-fin]').onclick=()=>{feuille('<h3 tabindex="-1">Arrêter ton objectif ?</h3><p>Tes repas et tes pesées restent. L\'accueil n\'affichera plus de cible à partir de demain.</p><div class="fin"><button class="btn b" data-non>Le garder</button><button class="btn f" data-ok2>Arrêter</button></div>');$('[data-ok2]').onclick=()=>{actif=false;info='Objectif arrêté';accueil()}};
+ }
+ const NOMS={poids:'Ton poids aujourd\'hui',taille:'Ta taille',nais:'Ta date de naissance',sexe:'Sexe utilisé par la formule',enceinte:'Enceinte ou j\'allaite',niv:'Ta journée, hors sport'};
+ function modifier(k){
+  const av={...p},cible0=cible(),opts=k==='sexe'?[['F','Femme'],['H','Homme']]:k==='enceinte'?[[true,'Oui'],[false,'Non']]:k==='niv'?NIV.map((x,i)=>[i,x[0],x[1]]):null;
+  const dess=()=>{feuille(`<h3 tabindex="-1">${NOMS[k]}</h3><div class="lignes">${opts?opts.map(([v,t,s],i)=>`<button class="ligne ${p[k]===v?'choisi':''}" role="radio" aria-checked="${p[k]===v}" data-x="${i}"><span><strong>${t}</strong>${s||''}</span>${rond}</button>`).join(''):k==='nais'?`<label class="champ" style="margin:0">Date<input type="date" data-y value="${p.nais}"></label>`:champ(k==='poids'?'Poids':'Taille',k,k==='poids'?'kg':'cm',...LIM[k])}<p class="erreur" role="status"></p></div><div class="fin"><button class="btn b" data-non>Annuler</button><button class="btn f" data-ok2>Enregistrer</button></div>`);
+   const maj=()=>{const f=faute();$('.feuille .erreur').textContent=f;$('[data-ok2]').disabled=!!f};
+   $$('[data-x]').forEach(b=>b.onclick=()=>{p[k]=opts[b.dataset.x][0];dess()});$$('.feuille [data-n]').forEach(i=>i.oninput=()=>{p[k]=+i.value;maj()});if($('[data-y]'))$('[data-y]').oninput=e=>{p.nais=e.target.value;maj()};
+   const non=()=>{p=av;fermer()};$('.feuille [data-non]').onclick=$('.voile').onclick=non;
+   $('[data-ok2]').onclick=()=>{$('.voile').onclick=fermer;if(age(p)<18){actif=false;return mineur()}if(p.sexe==='H')p.enceinte=false;if((p.enceinte||maigre(p))&&p.but==='perte'){p.but='maintien';p.vise=null;p.gkg=null;info='Perte de poids arrêtée : objectif passé au maintien';return profil()}if(Math.abs(calcul(p).kcal-cible0.kcal)>=10){fige=cible0;profil();recalcul()}else{profil();dire('Enregistré')}}};dess();
+ }
+ function recalcul(){
+  const a=dix(fige.kcal),b=dix(calcul(p).kcal);
+  feuille(`<h3 tabindex="-1">Recalculer ton objectif ?</h3><p>Ton profil a changé. Ta cible passerait :</p><div class="passe"><span class="t">${n(a)}</span>${svg(I.va)}<span class="t">${n(b)}</span><small>kcal</small></div><p>La cible d'aujourd'hui ne bouge pas. Le changement commence demain.</p><div class="fin"><button class="btn b" data-garde>Garder ${n(a)}</button><button class="btn f" data-ok2>Recalculer</button></div>`);
+  $('[data-garde]').onclick=()=>{fermer();dire('Profil enregistré, cible inchangée')};$('[data-ok2]').onclick=()=>{fige=null;info='Nouvelle cible dès demain';profil()};
+ }
+ function macros(){
+  const g=[...(p.gkg||GKG[p.but])];
+  const dess=()=>{const c=calcul({...p,gkg:g}),f=!(g[0]>=1.2&&g[0]<=3)?'Les protéines doivent être entre 1,2 et 3 g par kilo.':!(g[1]>=.6&&g[1]<=2)?'Les lipides doivent être entre 0,6 et 2 g par kilo.':c.G<0?'Il ne reste rien pour les glucides : baisse les protéines ou les lipides.':'';$('[data-ap]').innerHTML=f?`<p class="erreur" style="padding:12px 4px">${f}</p>`:trio(c);$('[data-ok2]').disabled=!!f};
+  feuille(`<h3 tabindex="-1">Répartition</h3><p>En grammes par kilo de poids, pour ${n(dix(calcul(p).kcal))} kcal. Les glucides prennent le reste.</p><div class="lignes">${[['Protéines',0],['Lipides',1]].map(([t,i])=>`<div class="pas">${t}<div><button class="ico" data-p="${i},-0.1" aria-label="Moins de ${t.toLowerCase()}">−</button><output class="val">${n(g[i],1)}</output><button class="ico" data-p="${i},0.1" aria-label="Plus de ${t.toLowerCase()}">+</button></div></div>`).join('')}<div data-ap></div><button class="btn b" data-def2 style="margin-top:12px">Revenir aux valeurs conseillées</button></div><div class="fin"><button class="btn b" data-non>Annuler</button><button class="btn f" data-ok2>Enregistrer</button></div>`);
+  const aff=()=>{$$('.val').forEach((v,i)=>v.textContent=n(g[i],1));dess()};$$('[data-p]').forEach(b=>b.onclick=()=>{const[i,d]=b.dataset.p.split(',').map(Number);g[i]=Math.max(0,Math.round((g[i]+d)*10)/10);aff()});$('[data-def2]').onclick=()=>{g.splice(0,2,...GKG[p.but]);aff()};$('[data-ok2]').onclick=()=>{p.gkg=g;fige=null;info='Répartition enregistrée, dès demain';profil()};dess();
+ }
+ const oui=f=>()=>{actif=true;f()};
+ ({maint:oui(()=>{p.maint=2300;profil();maintien(profil)}),sources:oui(()=>{profil();sources()}),sport:()=>sport(),seance:()=>{sport();seance(null)},accueil0:accueil,avert,toi,journee,but,rythme,resultat,accueil1:oui(accueil),profil:oui(profil),
+  recalcul:oui(()=>{fige=calcul(p);p.niv=2;profil();recalcul()}),
+  paliers:oui(()=>{ancien={...p};p.but='maintien';p.vise=null;resultat();paliers()}),macros:oui(()=>{profil();macros()}),
+  tropbas:()=>{p.vise=49;but()},plancher:()=>{p.nais='1961-02-10';p.taille=155;p.poids=54;p.niv=0;p.sport=[];p.pct=20;rythme()},grossesse:()=>{p.enceinte=true;but()},mineur:()=>{p.nais='2011-05-02';mineur()}})[vue]();
+}
+document.querySelectorAll('.tel').forEach(app);
+</script>
+</body>
+</html>

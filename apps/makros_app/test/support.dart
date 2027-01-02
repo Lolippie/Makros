@@ -70,6 +70,7 @@ Future<MakrosDatabase> startApp(
   bool emailSignIn = true,
   void Function(Owner owner)? onOwner,
   List<Override> overrides = const [],
+  Future<void> Function(MakrosDatabase db)? seed,
 }) async {
   tester.view
     ..physicalSize = size
@@ -80,6 +81,7 @@ Future<MakrosDatabase> startApp(
   final db = MakrosDatabase(NativeDatabase.memory());
   await db.customSelect('SELECT 1').get();
   if (filled) await _fill(db);
+  if (seed != null) await seed(db);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [

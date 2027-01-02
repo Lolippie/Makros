@@ -11,6 +11,7 @@ class PageFrame extends StatelessWidget {
     required this.children,
     this.action,
     this.back = false,
+    this.actionSpace = 96,
   });
 
   final String title;
@@ -21,6 +22,9 @@ class PageFrame extends StatelessWidget {
 
   /// Écran ouvert par-dessus : retour à la place du menu.
   final bool back;
+
+  /// Place libre en bas, pour que [action] ne cache rien.
+  final double actionSpace;
 
   @override
   Widget build(BuildContext context) => Stack(
@@ -68,7 +72,8 @@ class PageFrame extends StatelessWidget {
           14,
           12,
           14,
-          96 + MediaQuery.paddingOf(context).bottom,
+          MediaQuery.textScalerOf(context).scale(actionSpace) +
+              MediaQuery.paddingOf(context).bottom,
         ),
         child: Center(
           child: ConstrainedBox(

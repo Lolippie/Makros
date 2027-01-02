@@ -50,6 +50,9 @@ class UserProfiles extends Table with SyncColumns {
   TextColumn get activityLevel => textEnum<ActivityLevel>()();
   BoolColumn get pregnantOrBreastfeeding =>
       boolean().withDefault(const Constant(false))();
+  RealColumn get maintenanceKcal => real().nullable()();
+  BoolColumn get variesWithSport =>
+      boolean().withDefault(const Constant(true))();
   TextColumn get firstName => text().nullable()();
   TextColumn get lastName => text().nullable()();
 
@@ -76,6 +79,8 @@ class UserGoals extends Table with SyncColumns {
   TextColumn get startDate => text().map(const CivilDayConverter())();
   TextColumn get endDate => text().map(const CivilDayConverter()).nullable()();
   RealColumn get calorieAdjustmentPercentage => real().nullable()();
+  RealColumn get proteinGramsPerKg => real().nullable()();
+  RealColumn get fatGramsPerKg => real().nullable()();
   TextColumn get dietBreakStartDate =>
       text().map(const CivilDayConverter()).nullable()();
 

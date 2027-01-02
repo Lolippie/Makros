@@ -23,6 +23,19 @@ double macroReferenceWeightKg({
   return ideal + 0.4 * (weightKg - ideal);
 }
 
+/// Protéines et lipides choisis pour [goal], sinon les valeurs conseillées.
+MacroDistributionPreferences macroPreferencesOf(UserGoal goal) {
+  final protein = goal.proteinGramsPerKg;
+  final fat = goal.fatGramsPerKg;
+  return protein == null || fat == null
+      ? const MacroDistributionPreferences()
+      : MacroDistributionPreferences(
+          mode: NutritionRecommendationMode.custom,
+          proteinGramsPerKg: protein,
+          fatGramsPerKg: fat,
+        );
+}
+
 /// Orchestre le calcul énergétique, la transition éventuelle et la répartition.
 ///
 /// Le même planning sportif sert au calcul de la moyenne hebdomadaire et
@@ -45,8 +58,7 @@ class NutritionPlanningService {
     required UserProfile profile,
     required UserGoal goal,
     required double currentWeightKg,
-    MacroDistributionPreferences preferences =
-        const MacroDistributionPreferences(),
+    MacroDistributionPreferences? preferences,
     NutritionTransition? transition,
     DateTime? referenceDate,
   }) {
@@ -72,8 +84,7 @@ class NutritionPlanningService {
     required UserGoal goal,
     required double currentWeightKg,
     required List<PlannedActiveDay> plannedDays,
-    MacroDistributionPreferences preferences =
-        const MacroDistributionPreferences(),
+    MacroDistributionPreferences? preferences,
     NutritionTransition? transition,
     DateTime? referenceDate,
     double maintenanceCorrectionKcal = 0,
@@ -183,7 +194,9 @@ class NutritionPlanningService {
         heightCm: profile.height,
       ),
       goal: _distributionGoal(goal.type),
-      preferences: preferences,
+      preferences: preferences ?? macroPreferencesOf(goal),
+      minimumCaloriesKcal: calculation.minimumCaloriesKcal,
+      variesWithSport: profile.variesWithSport,
       plannedDays: plannedDays,
       caloriesForDate: caloriesAt,
       exerciseCaloriesForDay: (day) =>

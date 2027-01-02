@@ -7,6 +7,7 @@ import '../data/providers.dart';
 import '../foods/add_food.dart';
 import '../foods/food_picker.dart';
 import '../foods/items_editor.dart';
+import '../goals/goal_flow.dart';
 import '../nutrients.dart';
 import '../recipes/recipe_picker.dart';
 import '../text.dart';
@@ -125,6 +126,12 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     );
   }
 
+  Future<void> _defineGoal() async {
+    final message = await openGoalFlow(context);
+    if (message == null || !mounted) return;
+    showInfo(ScaffoldMessenger.of(context), message, besideButton: true);
+  }
+
   Future<void> _run(String done, Future<JournalUndo> Function() action) =>
       runWithUndo(context, done, action, besideButton: true);
 
@@ -133,6 +140,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final journal = ref.watch(journalProvider);
     final target = ref.watch(targetProvider).value;
     final weight = ref.watch(weightProvider).value;
+    final goal = ref.watch(goalProvider);
     final recipes = {
       for (final r in ref.watch(recipesProvider).value ?? const <Recipe>[])
         r.id: r,
@@ -152,7 +160,16 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
               child: PageFrame(
                 title: 'Aujourd’hui',
                 children: journal.hasValue
-                    ? _content(journal.requireValue, target, weight, recipes)
+                    ? _content(
+                        journal.requireValue,
+                        target,
+                        weight,
+                        recipes,
+                        canDefineGoal:
+                            target == null &&
+                            goal.hasValue &&
+                            goal.value == null,
+                      )
                     : [
                         LoadState(
                           failed: journal.hasError,
@@ -172,15 +189,21 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     List<Meal> meals,
     DailyTargetSnapshot? target,
     double? weight,
-    Map<String, Recipe> recipes,
-  ) {
+    Map<String, Recipe> recipes, {
+    required bool canDefineGoal,
+  }) {
     final eaten = Nutrients([for (final m in meals) ...m.items]);
     final entries = {
       for (final type in mealsOfDay) type: JournalService.entries(meals, type),
     };
     final filled = entries.values.where((e) => e.isNotEmpty).length;
     return [
-      CalorieCard(eaten: eaten, target: target, weightKg: weight),
+      CalorieCard(
+        eaten: eaten,
+        target: target,
+        weightKg: weight,
+        onDefineGoal: canDefineGoal ? _defineGoal : null,
+      ),
       Padding(
         padding: const EdgeInsets.fromLTRB(2, 32, 2, 14),
         child: Row(
@@ -220,7 +243,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
 
   String _hint(Nutrients eaten, Macros? goal) {
     if (goal == null) return 'Rien de noté.';
-    final kcal = goal.calories - eaten.kcal;
+    final kcal = round10(goal.calories) - eaten.kcal;
     final protein = goal.protein - eaten.protein;
     if (kcal <= 0) return 'Rien de noté.';
     return 'Il te reste ${formatNumber(kcal)} kcal'

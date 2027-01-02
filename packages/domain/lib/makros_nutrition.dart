@@ -24,6 +24,7 @@ export 'nutrition/daily_nutrition_goal_evaluator.dart';
 export 'nutrition/daily_nutrition_service.dart';
 export 'nutrition/daily_target_snapshots.dart';
 export 'nutrition/exceptions/daily_nutrition_exception.dart';
+export 'nutrition/goal_safety.dart';
 export 'nutrition/macro_calculator_service.dart';
 export 'nutrition/nutrition_calculator_service.dart';
 export 'nutrition/nutrition_calendar.dart';
@@ -45,6 +46,7 @@ export 'nutrition/results/nutrition_transition_result.dart';
 export 'nutrition/results/weekly_nutrition_result.dart';
 export 'nutrition/secondary_nutrition_service.dart';
 export 'nutrition/transition_proposal.dart';
+export 'nutrition/usual_sport.dart';
 export 'nutrition/week_plan_copy.dart';
 export 'nutrition/weekly_nutrition_service.dart';
 

@@ -83,6 +83,23 @@ class DailyTargetRepository {
     return TargetSaveReport(saved: saved, frozen: frozen);
   });
 
+  /// Supprime les cibles après [today] (objectif arrêté). Aujourd'hui et le
+  /// passé restent.
+  Future<void> deleteAfter(String userId, DateTime today) =>
+      (_db.update(_db.dailyTargetSnapshots)..where(
+            (t) =>
+                t.userId.equals(userId) &
+                t.deletedAt.isNull() &
+                t.date.isBiggerThanValue(formatCivilDay(today)),
+          ))
+          .write(
+            DailyTargetSnapshotsCompanion.custom(
+              deletedAt: Constant(_clock()),
+              updatedAt: Constant(_clock()),
+              version: _db.dailyTargetSnapshots.version + const Constant(1),
+            ),
+          );
+
   Future<DailyTargetSnapshot?> targetOn(String userId, DateTime date) async {
     final row = await _row(userId, civilDay(date));
     return row == null || row.deletedAt != null ? null : _toSnapshot(row);

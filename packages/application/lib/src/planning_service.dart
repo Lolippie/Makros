@@ -42,6 +42,39 @@ class PlanningService {
   final String Function() newId;
   final Clock clock;
 
+  /// Enregistre la semaine habituelle : elle remplace la semaine de [today]
+  /// et les semaines déjà planifiées ensuite, puis se répète. Les cibles ne
+  /// sont pas recalculées : le recalcul est proposé à l'utilisateur.
+  Future<void> saveUsualWeek(
+    String userId,
+    List<UsualSport> sports, {
+    required DateTime today,
+  }) async {
+    final current = _monday(today);
+    for (final monday in [
+      current,
+      ...await weeks.weekStartsAfter(userId, current),
+    ]) {
+      final id = (await weeks.weekOf(userId, monday))?.id ?? newId();
+      final now = clock();
+      await weeks.saveWeekPlan(
+        WeekPlan(
+          id: id,
+          userId: userId,
+          weekStart: monday,
+          days: usualWeekDays(
+            sports,
+            weekStart: monday,
+            weekPlanId: id,
+            newId: newId,
+          ),
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+    }
+  }
+
   /// Copie le planning de la semaine de [fromWeek] vers celle de [toWeek]
   /// (n'importe quel jour de chaque semaine). Seuls les jours après [today]
   /// (jour local) sont copiés : les cibles d'aujourd'hui et des jours passés

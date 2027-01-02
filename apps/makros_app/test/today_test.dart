@@ -17,7 +17,7 @@ void main() {
     tester,
   ) async {
     await startApp(tester, filled: false);
-    expect(find.text('kcal, sans objectif pour aujourd’hui'), findsOneWidget);
+    expect(find.text('kcal notées'), findsOneWidget);
     expect(find.text('Ajouter un élément'), findsNWidgets(4));
     expect(find.text('0 sur 4'), findsOneWidget);
   });

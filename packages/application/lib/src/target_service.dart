@@ -122,6 +122,210 @@ class DietBreakProposal {
   final DateTime endDate;
 }
 
+/// Calcul à montrer avant d'enregistrer.
+class TargetPreview {
+  const TargetPreview({
+    required this.planning,
+    required this.tomorrow,
+    required this.weightKg,
+  });
+
+  /// Semaine de demain.
+  final NutritionPlanningResult planning;
+
+  /// Demain : premier jour où un changement s'applique.
+  final DailyNutritionTarget tomorrow;
+  final double weightKg;
+
+  NutritionCalculationResult get calculation => planning.calculation;
+
+  /// Calories par jour en moyenne, dès demain.
+  double get averageKcal => tomorrow.referenceCaloriesKcal;
+}
+
+/// Calcule des cibles sans rien enregistrer, comme le ferait
+/// [TargetService.recalculate] après l'enregistrement. À relire après une
+/// écriture.
+class TargetPreviewer {
+  const TargetPreviewer._({
+    required TargetService service,
+    required DateTime today,
+    required _Window window,
+    required List<WeightHistory> weights,
+    required List<PlannedActiveDay> weekDays,
+    required this.transition,
+  }) : _service = service,
+       _today = today,
+       _window = window,
+       _weights = weights,
+       _weekDays = weekDays;
+
+  final TargetService _service;
+  final DateTime _today;
+  final _Window _window;
+  final List<WeightHistory> _weights;
+
+  /// Séances enregistrées de la semaine de demain.
+  final List<PlannedActiveDay> _weekDays;
+
+  /// Transition en cours de l'objectif actif.
+  final NutritionTransition? transition;
+
+  /// Semaine habituelle enregistrée.
+  List<UsualSport> get sport => usualSportsOf(_weekDays);
+
+  /// [weightKg] : pesée d'aujourd'hui pas encore enregistrée ; [sport] :
+  /// semaine habituelle pas encore enregistrée. Il faut au moins une pesée.
+  TargetPreview preview({
+    required UserProfile profile,
+    required UserGoal goal,
+    double? weightKg,
+    List<UsualSport>? sport,
+  }) {
+    final tomorrow = _today.add(const Duration(days: 1));
+    final monday = TargetService.mondayOf(tomorrow);
+    var id = 0;
+    final days = sport == null
+        ? _weekDays
+        : usualWeekDays(
+            sport,
+            weekStart: monday,
+            weekPlanId: 'preview',
+            newId: () => 'preview-${id++}',
+          );
+    final weight = _service._trendWeight(
+      profile.userId,
+      weightKg == null
+          ? _weights
+          : withWeighIn(
+              _weights,
+              weightKg,
+              userId: profile.userId,
+              day: _today,
+              newId: () => 'preview',
+            ).all,
+      _today,
+    );
+    final (_, correction) = _window.correction(
+      _service.planner.calculator,
+      profile: profile,
+      goal: goal,
+      weightKg: weight,
+      usualDays: days,
+      replacesCurrentWeek: sport != null,
+    );
+    final planning = _service.planner.planWeek(
+      weekStart: monday,
+      profile: profile,
+      goal: goal,
+      currentWeightKg: weight,
+      plannedDays: days,
+      transition: transition?.userGoalId == goal.id ? transition : null,
+      referenceDate: _today.isBefore(monday) ? null : _today,
+      maintenanceCorrectionKcal: correction,
+    );
+    return TargetPreview(
+      planning: planning,
+      tomorrow: planning.days.firstWhere((d) => d.date == tomorrow),
+      weightKg: weight,
+    );
+  }
+}
+
+/// Ajoute la pesée du jour [day], ou remplace celle déjà saisie ce jour-là.
+({WeightHistory entry, List<WeightHistory> all}) withWeighIn(
+  List<WeightHistory> weights,
+  double kg, {
+  required String userId,
+  required DateTime day,
+  required String Function() newId,
+}) {
+  final date = civilDay(day);
+  final previous = weights
+      .where((w) => civilDay(w.measuredAt) == date)
+      .lastOrNull;
+  final entry = WeightHistory(
+    id: previous?.id ?? newId(),
+    userId: userId,
+    weight: kg,
+    measuredAt: date,
+  );
+  return (
+    entry: entry,
+    all: [
+      for (final w in weights)
+        if (w.id != entry.id) w,
+      entry,
+    ],
+  );
+}
+
+/// Données des 28 derniers jours pour corriger le maintien.
+class _Window {
+  const _Window({
+    required this.today,
+    required this.weeks,
+    required this.meals,
+    required this.weights,
+  });
+
+  final DateTime today;
+
+  /// Jours de chaque semaine dans la fenêtre et séances prévues ; null si
+  /// aucun planning n'existait encore.
+  final List<({DateTime monday, int days, List<PlannedActiveDay>? planned})>
+  weeks;
+  final List<Meal> meals;
+  final List<WeightHistory> weights;
+
+  static DateTime start(DateTime today) =>
+      today.subtract(const Duration(days: expenditureWindowDays));
+
+  /// Dépense mesurée et écart avec le maintien prévu sur la même période.
+  /// [usualDays] : séances d'une semaine sans planning connu. Sans données
+  /// suffisantes : (null, 0).
+  (MeasuredExpenditure?, double) correction(
+    NutritionCalculatorService calculator, {
+    required UserProfile profile,
+    required UserGoal goal,
+    required double weightKg,
+    required List<PlannedActiveDay> usualDays,
+    bool replacesCurrentWeek = false,
+  }) {
+    // Diet break dans la période : la pente des pesées reflète surtout de
+    // l'eau, le maintien reste estimé.
+    if (dietBreakDistortsWeights(goal, start(today), today)) return (null, 0);
+    final current = TargetService.mondayOf(today);
+    var estimated = 0.0;
+    var counted = 0;
+    for (final week in weeks) {
+      final replaced = replacesCurrentWeek && week.monday == current;
+      estimated +=
+          week.days *
+          calculator
+              .calculate(
+                profile: profile,
+                goal: goal,
+                currentWeightKg: weightKg,
+                plannedDays: replaced ? usualDays : week.planned ?? usualDays,
+                referenceDate: today,
+              )
+              .maintenanceCaloriesKcal;
+      counted += week.days;
+    }
+    if (counted == 0) return (null, 0);
+    estimated /= counted;
+    final measured = measureExpenditure(
+      meals: meals,
+      weights: weights,
+      today: today,
+      minimumDayCalories: estimated * completeDayShare,
+    );
+    if (measured == null) return (null, 0);
+    return (measured, measured.kcalPerDay - estimated);
+  }
+}
+
 typedef _Inputs = ({UserProfile profile, UserGoal goal, double weightKg});
 
 /// Recalcul des cibles des jours à venir (F2, décisions du 20 décembre
@@ -164,7 +368,7 @@ class TargetService {
   static const recalculatedWeeks = 2;
 
   /// Recalcule la semaine en cours et la suivante, avec ou sans planning
-  /// sportif (sans séance : jours de repos). [today] : jour local.
+  /// sportif (une semaine sans planning répète la dernière). [today] : jour local.
   Future<TargetRecalculation> recalculate(
     String userId, {
     required DateTime today,
@@ -186,6 +390,40 @@ class TargetService {
     final monday = mondayOf(week);
     final ended = monday.add(const Duration(days: 6)).isBefore(civilDay(today));
     return _run(userId, today, [if (!ended) monday]);
+  }
+
+  /// Calcule les cibles manquantes de la semaine en cours et de la suivante,
+  /// quand le temps passe. Les semaines déjà complètes ne changent pas.
+  Future<void> extend(String userId, {required DateTime today}) async {
+    final day = civilDay(today);
+    for (var i = 0; i < recalculatedWeeks; i++) {
+      final monday = mondayOf(day).add(Duration(days: 7 * i));
+      final from = monday.isBefore(day) ? day : monday;
+      final sunday = monday.add(const Duration(days: 6));
+      final known = await targets.targetsBetween(userId, from, sunday);
+      if (known.length > sunday.difference(from).inDays) continue;
+      final result = await recalculateWeek(userId, week: monday, today: day);
+      if (!result.done) return;
+    }
+  }
+
+  /// Aperçu des cibles pour un profil, un objectif, une pesée ou une semaine
+  /// de sport pas encore enregistrés.
+  Future<TargetPreviewer> previewer(
+    String userId, {
+    required DateTime today,
+  }) async {
+    final day = civilDay(today);
+    final goal = (await profiles.activeGoal(userId, day))?.value;
+    final tomorrow = day.add(const Duration(days: 1));
+    return TargetPreviewer._(
+      service: this,
+      today: day,
+      window: await _window(userId, day),
+      weights: await measurements.weights(userId),
+      weekDays: (await _week(userId, mondayOf(tomorrow))).days ?? const [],
+      transition: goal == null ? null : await _activeTransition(goal, day),
+    );
   }
 
   /// Vrai si la tendance des pesées s'écarte assez du poids utilisé pour
@@ -231,13 +469,13 @@ class TargetService {
         TargetRecalculationSkip.dietBreak,
       );
     }
-    final plan = await weeks.weekOf(userId, day);
+    final days = (await _week(userId, mondayOf(day))).days ?? const [];
     final (_, correction) = await _correction(userId, day, inputs);
     final calculation = planner.calculator.calculate(
       profile: profile,
       goal: goal,
       currentWeightKg: weightKg,
-      plannedDays: plan?.days ?? const [],
+      plannedDays: days,
       referenceDate: day,
       maintenanceCorrectionKcal: correction,
     );
@@ -380,7 +618,7 @@ class TargetService {
 
     final results = <WeekTargets>[];
     for (final monday in mondays) {
-      final plan = await weeks.weekOf(userId, monday);
+      final (:plan, :days) = await _week(userId, monday);
       final inWeek =
           !day.isBefore(monday) &&
           day.isBefore(monday.add(const Duration(days: 7)));
@@ -390,7 +628,7 @@ class TargetService {
         profile: profile,
         goal: goal,
         currentWeightKg: weightKg,
-        plannedDays: plan?.days ?? const [],
+        plannedDays: days ?? const [],
         transition: transition,
         referenceDate: inWeek ? day : null,
         maintenanceCorrectionKcal: correction,
@@ -423,22 +661,23 @@ class TargetService {
   }
 
   /// Dépense mesurée sur les 28 derniers jours et écart avec le maintien
-  /// estimé sur la même période (séances prévues de chaque semaine). Sans
-  /// données suffisantes : (null, 0).
+  /// prévu sur la même période.
   Future<(MeasuredExpenditure?, double)> _correction(
     String userId,
     DateTime day,
     _Inputs inputs,
-  ) async {
-    final (:profile, :goal, :weightKg) = inputs;
-    final from = day.subtract(const Duration(days: expenditureWindowDays));
-    // Diet break dans la période : la pente des pesées reflète surtout de
-    // l'eau, le maintien reste estimé.
-    if (dietBreakDistortsWeights(goal, from, day)) return (null, 0.0);
-    // Maintien estimé, pondéré par les jours de chaque semaine de la
-    // fenêtre.
-    var estimated = 0.0;
-    var counted = 0;
+  ) async => (await _window(userId, day)).correction(
+    planner.calculator,
+    profile: inputs.profile,
+    goal: inputs.goal,
+    weightKg: inputs.weightKg,
+    usualDays: (await _week(userId, mondayOf(day))).days ?? const [],
+  );
+
+  Future<_Window> _window(String userId, DateTime day) async {
+    final from = _Window.start(day);
+    final planned =
+        <({DateTime monday, int days, List<PlannedActiveDay>? planned})>[];
     for (
       var monday = mondayOf(from);
       monday.isBefore(day);
@@ -450,34 +689,56 @@ class TargetService {
         if (!d.isBefore(from) && d.isBefore(day)) inWindow++;
       }
       if (inWindow == 0) continue;
-      final plan = await weeks.weekOf(userId, monday);
-      final maintenance = planner.calculator
-          .calculate(
-            profile: profile,
-            goal: goal,
-            currentWeightKg: weightKg,
-            plannedDays: plan?.days ?? const [],
-            referenceDate: day,
-          )
-          .maintenanceCaloriesKcal;
-      estimated += maintenance * inWindow;
-      counted += inWindow;
+      planned.add((
+        monday: monday,
+        days: inWindow,
+        planned: (await _week(userId, monday)).days,
+      ));
     }
-    if (counted == 0) return (null, 0.0);
-    estimated /= counted;
-    final measured = measureExpenditure(
+    return _Window(
+      today: day,
+      weeks: planned,
       meals: await meals.mealsBetween(
         userId,
         from,
         day.subtract(const Duration(days: 1)),
       ),
       weights: await measurements.weights(userId),
-      today: day,
-      minimumDayCalories: estimated * completeDayShare,
     );
-    if (measured == null) return (null, 0.0);
-    return (measured, measured.kcalPerDay - estimated);
   }
+
+  /// Semaine du lundi [monday] : son planning, sinon les séances de la
+  /// dernière semaine planifiée avant elle (décision du 2 janvier 2027 : la
+  /// semaine habituelle se répète). Une semaine enregistrée sans séance est
+  /// une semaine sans sport. Jours null : aucun planning jusque-là.
+  Future<({WeekPlan? plan, List<PlannedActiveDay>? days})> _week(
+    String userId,
+    DateTime monday,
+  ) async {
+    final plan = await weeks.weekOf(userId, monday);
+    if (plan != null) return (plan: plan, days: plan.days);
+    final last = await weeks.lastWeekBefore(userId, monday);
+    return (
+      plan: null,
+      days: last == null ? null : repeatedWeekDays(last, monday),
+    );
+  }
+
+  /// Poids du calcul : tendance des pesées, sinon la dernière.
+  double _trendWeight(
+    String userId,
+    List<WeightHistory> history,
+    DateTime day,
+  ) =>
+      weightProgress
+          .analyze(
+            userId: userId,
+            measurements: history,
+            referenceWeightKg: history.last.weight,
+            asOf: day,
+          )
+          .currentTrendWeightKg ??
+      history.last.weight;
 
   /// Profil, objectif actif et poids (tendance, sinon dernière pesée).
   Future<(TargetRecalculationSkip?, _Inputs?)> _load(
@@ -505,16 +766,7 @@ class TargetService {
     if (goal == null) return (TargetRecalculationSkip.noGoal, null);
     final history = await measurements.weights(userId);
     if (history.isEmpty) return (TargetRecalculationSkip.noWeight, null);
-    final weightKg =
-        weightProgress
-            .analyze(
-              userId: userId,
-              measurements: history,
-              referenceWeightKg: history.last.weight,
-              asOf: day,
-            )
-            .currentTrendWeightKg ??
-        history.last.weight;
+    final weightKg = _trendWeight(userId, history, day);
     return (null, (profile: profile, goal: goal, weightKg: weightKg));
   }
 

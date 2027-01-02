@@ -7,6 +7,10 @@ import '../account/policy_sheet.dart';
 import '../account/sign_out_sheet.dart';
 import '../account/welcome_screen.dart';
 import '../foods/foods_screen.dart';
+import '../data/providers.dart';
+import '../goals/goal_flow.dart';
+import '../goals/profile_screen.dart';
+import '../goals/profile_state.dart';
 import '../pantry/pantry_screen.dart';
 import '../planning/week_screen.dart';
 import '../recipes/recipes_screen.dart';
@@ -22,7 +26,8 @@ enum Section {
   foods('Aliments'),
   mealWeek('Semaine de repas'),
   pantry('Garde-manger'),
-  shopping('Courses');
+  shopping('Courses'),
+  profile('Profil et objectifs');
 
   const Section(this.label);
 
@@ -40,7 +45,7 @@ const _menu = {
     Section.pantry,
     Section.shopping,
   ],
-  'Compte': <Section>[],
+  'Compte': [Section.profile],
 };
 
 /// Écran courant et menu. Le retour ramène toujours à Aujourd'hui.
@@ -57,6 +62,17 @@ class _ShellState extends ConsumerState<Shell> {
   @override
   void initState() {
     super.initState();
+    ref.listenManual(targetUpkeepProvider, fireImmediately: true, (_, state) {
+      if (state case AsyncError(:final error, :final stackTrace)) {
+        FlutterError.reportError(
+          FlutterErrorDetails(
+            exception: error,
+            stack: stackTrace,
+            library: 'makros',
+          ),
+        );
+      }
+    });
     // Compte sans accord sur la version actuelle de la politique : rien
     // n'est envoyé tant que la question n'a pas de réponse.
     ref.listenManual(syncProvider, fireImmediately: true, (_, status) {
@@ -69,7 +85,20 @@ class _ShellState extends ConsumerState<Shell> {
     });
   }
 
+  /// Sans objectif, le profil commence par en définir un.
+  Future<void> _open(Section section) async {
+    if (section != Section.profile) return _go(section);
+    final goal = await ref.read(goalProvider.future);
+    if (!mounted) return;
+    if (goal != null) return _go(section);
+    final message = await openGoalFlow(context);
+    if (message == null || !mounted) return;
+    _go(Section.today);
+    showInfo(ScaffoldMessenger.of(context), message, besideButton: true);
+  }
+
   void _go(Section section) {
+    if (section == _section) return;
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     setState(() => _section = section);
   }
@@ -84,7 +113,7 @@ class _ShellState extends ConsumerState<Shell> {
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
         drawerScrimColor: Palette.voile,
-        drawer: _MenuDrawer(current: _section, onSelected: _go),
+        drawer: _MenuDrawer(current: _section, onSelected: _open),
         body: switch (_section) {
           Section.today => const TodayScreen(),
           Section.recipes => const RecipesScreen(),
@@ -96,6 +125,7 @@ class _ShellState extends ConsumerState<Shell> {
             onPlanned: () => _go(Section.mealWeek),
           ),
           Section.shopping => const ShoppingScreen(),
+          Section.profile => ProfileScreen(onStopped: () => _go(Section.today)),
         },
       ),
     ),

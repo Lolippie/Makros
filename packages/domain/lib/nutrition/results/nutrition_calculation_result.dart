@@ -25,7 +25,7 @@ class NutritionCalculationResult {
   /// Correction du maintien par la dépense mesurée (bornée), en kcal/jour.
   final double maintenanceCorrectionKcal;
 
-  /// Grossesse ou allaitement : déficit non appliqué (maintien).
+  /// Grossesse, allaitement ou IMC sous 18,5 : déficit non appliqué (maintien).
   final bool deficitBlocked;
 
   final double restingEnergyExpenditureKcal;
@@ -34,6 +34,11 @@ class NutritionCalculationResult {
   final double averageDailyExerciseCaloriesKcal;
   final double maintenanceCaloriesKcal;
   final double targetCaloriesKcal;
+
+  /// Maintien selon la formule seule (journée et sport), même quand
+  /// l'utilisateur en a indiqué un.
+  double get formulaMaintenanceKcal =>
+      dailyBaselineCaloriesKcal + averageDailyExerciseCaloriesKcal;
 
   /// Signé : négatif en cut, positif en bulk, nul en maintenance.
   final double adjustmentPercentage;
