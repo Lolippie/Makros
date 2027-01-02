@@ -30,7 +30,11 @@ class NutritionCalculationConfig {
   /// Correction maximale du maintien par la dépense mesurée (± fraction).
   final double maxMaintenanceCorrectionFraction;
 
-  /// Facteurs heuristiques de dépense habituelle HORS sport planifié.
+  /// Facteurs de dépense habituelle HORS sport planifié, sur la dépense de
+  /// repos (décision du 2 janvier 2027). Avant : 1,20 à 1,60, trop bas :
+  /// 1,20 correspond à des personnes qui ne marchent pas (Black, 1996) et
+  /// une journée assise en chambre respiratoire atteint déjà 1,40
+  /// (Westerterp, 2013). Repères de l'EFSA (2013), sport compris : 1,4 à 2,0.
   /// ATTENTION : les maps fournies au constructeur ne sont pas copiées.
   /// Ne pas les modifier après création ; validate() est appelé par le service.
   /// Les activités déjà incluses ici ne doivent pas être ajoutées à nouveau.
@@ -123,11 +127,11 @@ class NutritionCalculationConfig {
 
 const defaultNutritionCalculationConfig = NutritionCalculationConfig(
   nonExerciseActivityFactors: {
-    ActivityLevel.sedentary: 1.20,
-    ActivityLevel.lightlyActive: 1.30,
-    ActivityLevel.moderatelyActive: 1.40,
-    ActivityLevel.veryActive: 1.50,
-    ActivityLevel.extraActive: 1.60,
+    ActivityLevel.sedentary: 1.40,
+    ActivityLevel.lightlyActive: 1.50,
+    ActivityLevel.moderatelyActive: 1.60,
+    ActivityLevel.veryActive: 1.70,
+    ActivityLevel.extraActive: 1.80,
   },
   sportMetValues: {
     // Musculation : beaucoup de repos entre les séries, la dépense réelle

@@ -4,6 +4,7 @@ import 'package:makros_core/makros_core.dart';
 import 'package:makros_models/models.dart';
 
 import 'config/nutrition_calculation_config.dart';
+import 'goal_safety.dart';
 import 'results/nutrition_calculation_result.dart';
 
 class NutritionCalculatorService {
@@ -252,7 +253,10 @@ class NutritionCalculatorService {
       weeklyExerciseCalories / 7,
       'La moyenne sportive quotidienne',
     );
+    // Un maintien indiqué par l'utilisateur remplace l'estimation, sport
+    // compris ; la correction mesurée s'applique ensuite à lui.
     final estimatedMaintenance =
+        profile.maintenanceKcal ??
         dailyBaselineCalories + averageDailyExerciseCalories;
     // Correction par la dépense mesurée, bornée (décision du
     // 20 décembre 2026) : les formules se trompent de ±10 à 15 %.
@@ -263,9 +267,10 @@ class NutritionCalculatorService {
       estimatedMaintenance + correction,
       'Le maintien calorique',
     );
-    // Grossesse ou allaitement : jamais de déficit.
+    // Grossesse, allaitement ou maigreur : jamais de déficit.
     final deficitBlocked =
-        profile.pregnantOrBreastfeeding && goal.type == GoalType.cut;
+        goal.type == GoalType.cut &&
+        weightLossBlock(profile, currentWeightKg) != null;
     final adjustmentPercentage = deficitBlocked
         ? 0.0
         : getAdjustmentPercentage(goal);

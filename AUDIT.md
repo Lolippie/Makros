@@ -802,3 +802,19 @@ Décisions du 30 décembre 2026. Back seul.
 - **Aller-retour réel vérifié** : sur un Supabase local (vraies migrations, Auth, PostgREST, RLS), les 30 tables passent d'un appareil à l'autre à l'identique ; suppression, isolation entre comptes et rattachement testés. Test rejouable : `docs/SUPABASE.md`. Non vérifié : une synchronisation complète sur le projet en ligne.
 
 Migrations 20270104 et 20270105 appliquées sur le projet en ligne (colonnes vérifiées). Reste : écrans.
+
+## 37. Profil et objectifs (branche `feat/profil-objectifs`)
+
+Décisions du 2 janvier 2027. Maquette : `docs/front/maquette-profil.html`.
+
+- 🔴 **Maintien sous-estimé** : les anciens coefficients donnaient environ 1 900 kcal à une personne qui se maintient à 2 300. Nouveaux coefficients hors sport : 1,40, 1,50, 1,60, 1,70 et 1,80. Le sport s'ajoute toujours à part.
+- **Maintien connu** (`maintenanceKcal`) : s'il est indiqué, il remplace l'estimation, sport compris. La correction mesurée avec les repas et les pesées reste bornée à 15 %.
+- **Sport habituel** : saisi dans le parcours, écrit dans la semaine en cours ; la dernière semaine planifiée est répétée tant qu'aucune autre n'est saisie.
+- **Cible variable selon le sport** (`variesWithSport`, actif par défaut) : désactivée, la même cible tous les jours, pour le même total par semaine.
+- **Répartition** : protéines et lipides en g/kg, réglables ; les glucides prennent le reste.
+- **Garde-fous** : perte de poids refusée sous un IMC de 18,5, et poids visé refusé s'il passe dessous ; grossesse ou allaitement : maintien ; moins de 18 ans : pas de cible ; plancher de calories appliqué chaque jour.
+- **Changements** : valables dès demain, la cible du jour reste figée. Changement d'objectif possible par paliers.
+- **Sources** : études citées dans l'app ; Lucas Gouiffes est crédité comme inspiration, sans affiliation.
+- Schéma Drift v17, migration `20270106000000_profile_goal_settings.sql`.
+
+Parcours complet vérifié sur émulateur Android. Reste : appliquer la migration en ligne, essai sur téléphone.

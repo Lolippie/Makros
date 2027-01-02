@@ -132,6 +132,46 @@ Future<void> runWithUndo(
   }
 }
 
+/// Message court, sans action.
+void showInfo(
+  ScaffoldMessengerState messenger,
+  String text, {
+  bool besideButton = false,
+  bool aboveButton = false,
+}) => messenger
+  ..hideCurrentSnackBar()
+  ..showSnackBar(
+    SnackBar(
+      content: Text(text),
+      margin: EdgeInsets.fromLTRB(
+        14,
+        0,
+        besideButton ? 88 : 14,
+        aboveButton ? 84 : 20,
+      ),
+    ),
+  );
+
+/// Exécute [action] ; en cas d'erreur, le dit et rend null.
+Future<T?> attempt<T extends Object>(
+  BuildContext context,
+  Future<T> Function() action, {
+  bool aboveButton = false,
+}) async {
+  final messenger = ScaffoldMessenger.of(context);
+  try {
+    return await action();
+  } catch (error, stack) {
+    _report(error, stack);
+    showInfo(
+      messenger,
+      'Enregistrement impossible. Réessaie.',
+      aboveButton: aboveButton,
+    );
+    return null;
+  }
+}
+
 void _report(Object error, StackTrace stack) => FlutterError.reportError(
   FlutterErrorDetails(exception: error, stack: stack, library: 'makros'),
 );

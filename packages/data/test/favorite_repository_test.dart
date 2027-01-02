@@ -100,6 +100,18 @@ void main() {
       await v8.customStatement('DROP TABLE workout_sets'); // v12
       await v8.customStatement('DROP TABLE workouts'); // v12
       await v8.customStatement(
+        'ALTER TABLE user_profiles DROP COLUMN maintenance_kcal',
+      ); // v17
+      await v8.customStatement(
+        'ALTER TABLE user_profiles DROP COLUMN varies_with_sport',
+      ); // v17
+      await v8.customStatement(
+        'ALTER TABLE user_goals DROP COLUMN protein_grams_per_kg',
+      ); // v17
+      await v8.customStatement(
+        'ALTER TABLE user_goals DROP COLUMN fat_grams_per_kg',
+      ); // v17
+      await v8.customStatement(
         'ALTER TABLE user_profiles DROP COLUMN pregnant_or_breastfeeding',
       ); // v11
       await v8.customStatement(

@@ -4,6 +4,7 @@ enum UserGoalValidationIssue {
   invalidTargetWeight,
   invalidTargetBodyFat,
   invalidCalorieAdjustment,
+  invalidMacroRatios,
   emptyMeasurementMethod,
   methodWithoutBodyFatTarget,
   weightAchievedWithoutTarget,
@@ -32,6 +33,7 @@ extension UserGoalValidationIssueClassification on UserGoalValidationIssue {
     UserGoalValidationIssue.invalidTargetWeight ||
     UserGoalValidationIssue.invalidTargetBodyFat ||
     UserGoalValidationIssue.invalidCalorieAdjustment ||
+    UserGoalValidationIssue.invalidMacroRatios ||
     UserGoalValidationIssue.emptyMeasurementMethod ||
     UserGoalValidationIssue.methodWithoutBodyFatTarget ||
     UserGoalValidationIssue.endBeforeStart => false,
@@ -49,6 +51,7 @@ extension UserGoalValidationIssueClassification on UserGoalValidationIssue {
     UserGoalValidationIssue.weightAchievementOutsidePeriod => true,
     UserGoalValidationIssue.invalidTargetBodyFat ||
     UserGoalValidationIssue.invalidCalorieAdjustment ||
+    UserGoalValidationIssue.invalidMacroRatios ||
     UserGoalValidationIssue.emptyMeasurementMethod ||
     UserGoalValidationIssue.methodWithoutBodyFatTarget ||
     UserGoalValidationIssue.bodyFatAchievedWithoutTarget ||
@@ -68,6 +71,7 @@ extension UserGoalValidationIssueClassification on UserGoalValidationIssue {
     UserGoalValidationIssue.bodyFatAchievementOutsidePeriod => true,
     UserGoalValidationIssue.invalidTargetWeight ||
     UserGoalValidationIssue.invalidCalorieAdjustment ||
+    UserGoalValidationIssue.invalidMacroRatios ||
     UserGoalValidationIssue.weightAchievedWithoutTarget ||
     UserGoalValidationIssue.weightDateWithoutAchievement ||
     UserGoalValidationIssue.weightAchievementOutsidePeriod => false,
@@ -76,7 +80,8 @@ extension UserGoalValidationIssueClassification on UserGoalValidationIssue {
   /// Concerne uniquement la configuration calorique du UserGoal,
   /// jamais la suggestion indépendante de recalcul nutritionnel.
   bool get affectsNutritionConfig => switch (this) {
-    UserGoalValidationIssue.invalidCalorieAdjustment => true,
+    UserGoalValidationIssue.invalidCalorieAdjustment ||
+    UserGoalValidationIssue.invalidMacroRatios => true,
     UserGoalValidationIssue.emptyId ||
     UserGoalValidationIssue.emptyUserId ||
     UserGoalValidationIssue.invalidTargetWeight ||
@@ -99,6 +104,7 @@ extension UserGoalValidationIssueClassification on UserGoalValidationIssue {
     UserGoalValidationIssue.invalidTargetWeight ||
     UserGoalValidationIssue.invalidTargetBodyFat ||
     UserGoalValidationIssue.invalidCalorieAdjustment ||
+    UserGoalValidationIssue.invalidMacroRatios ||
     UserGoalValidationIssue.emptyMeasurementMethod ||
     UserGoalValidationIssue.methodWithoutBodyFatTarget ||
     UserGoalValidationIssue.weightAchievedWithoutTarget ||

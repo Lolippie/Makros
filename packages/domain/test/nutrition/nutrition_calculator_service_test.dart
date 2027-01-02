@@ -136,7 +136,7 @@ void main() {
           restingEnergyExpenditureKcal: 2000,
           activityLevel: ActivityLevel.sedentary,
         ),
-        2400,
+        2800,
       );
     });
 
@@ -406,12 +406,12 @@ void main() {
         referenceDate: referenceDate,
       );
       expect(result.restingEnergyExpenditureKcal, 1623.75);
-      expect(result.dailyBaselineCaloriesKcal, 2273.25);
+      expect(result.dailyBaselineCaloriesKcal, 2598.0);
       expect(result.weeklyExerciseCaloriesKcal, 385.875);
       expect(result.averageDailyExerciseCaloriesKcal, 55.125);
-      expect(result.maintenanceCaloriesKcal, 2328.375);
+      expect(result.maintenanceCaloriesKcal, 2653.125);
       expect(result.adjustmentPercentage, -15);
-      expect(result.targetCaloriesKcal, closeTo(1979.11875, 0.0001));
+      expect(result.targetCaloriesKcal, closeTo(2255.15625, 0.0001));
       expect(result.minimumCaloriesKcal, 1623.75); // dépense de repos
       expect(result.floorApplied, isFalse);
       expect(result.deficitBlocked, isFalse);

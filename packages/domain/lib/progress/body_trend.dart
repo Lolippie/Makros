@@ -77,6 +77,8 @@ enum ProfileField {
   gender,
   activityLevel,
   pregnantOrBreastfeeding,
+  maintenanceKcal,
+  variesWithSport,
 }
 
 /// Champs modifiés entre [before] et [after] qui justifient de proposer un
@@ -93,4 +95,8 @@ Set<ProfileField> profileChangesAffectingTargets(
   if (before.activityLevel != after.activityLevel) ProfileField.activityLevel,
   if (before.pregnantOrBreastfeeding != after.pregnantOrBreastfeeding)
     ProfileField.pregnantOrBreastfeeding,
+  if (before.maintenanceKcal != after.maintenanceKcal)
+    ProfileField.maintenanceKcal,
+  if (before.variesWithSport != after.variesWithSport)
+    ProfileField.variesWithSport,
 };

@@ -54,7 +54,8 @@ void main() {
     expect(gemini, contains('Jamais votre nom'));
     expect(gemini, contains('améliorer ses produits'));
     expect(aiDataNoticeText(AiProvider.openRouter), contains('OpenRouter'));
-    expect(medicalDisclaimerText, contains('pas un avis médical'));
+    expect(medicalDisclaimerTitle, contains('pas un avis médical'));
+    expect(medicalDisclaimerIntro, contains('professionnel de santé'));
   });
 
   test('politique de confidentialité : demandée puis acceptée', () async {

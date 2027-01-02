@@ -43,6 +43,18 @@ void main() {
     final file = File('${dir.path}/makros.sqlite');
     final v14 = MakrosDatabase(NativeDatabase(file));
     await v14.customStatement('DROP TABLE exercise_settings');
+    await v14.customStatement(
+      'ALTER TABLE user_profiles DROP COLUMN maintenance_kcal',
+    ); // v17
+    await v14.customStatement(
+      'ALTER TABLE user_profiles DROP COLUMN varies_with_sport',
+    ); // v17
+    await v14.customStatement(
+      'ALTER TABLE user_goals DROP COLUMN protein_grams_per_kg',
+    ); // v17
+    await v14.customStatement(
+      'ALTER TABLE user_goals DROP COLUMN fat_grams_per_kg',
+    ); // v17
     await v14.customStatement('PRAGMA user_version = 14');
     await v14.close();
     final db = MakrosDatabase(NativeDatabase(file));
@@ -82,6 +94,18 @@ void main() {
     await v15.customStatement(
       'ALTER TABLE exercise_settings DROP COLUMN renamed_to',
     );
+    await v15.customStatement(
+      'ALTER TABLE user_profiles DROP COLUMN maintenance_kcal',
+    ); // v17
+    await v15.customStatement(
+      'ALTER TABLE user_profiles DROP COLUMN varies_with_sport',
+    ); // v17
+    await v15.customStatement(
+      'ALTER TABLE user_goals DROP COLUMN protein_grams_per_kg',
+    ); // v17
+    await v15.customStatement(
+      'ALTER TABLE user_goals DROP COLUMN fat_grams_per_kg',
+    ); // v17
     await v15.customStatement('PRAGMA user_version = 15');
     await v15.close();
     final db = MakrosDatabase(NativeDatabase(file));

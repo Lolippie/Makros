@@ -15,13 +15,19 @@ String? get privacyPolicyUrl {
   return url.isEmpty ? null : url;
 }
 
-const medicalDisclaimerText =
-    'Makros calcule des estimations à partir de formules reconnues et de '
-    'vos saisies. Ce n\'est pas un avis médical et cela ne remplace pas un '
-    'professionnel de santé. En cas de maladie, de traitement, de grossesse '
-    'ou d\'allaitement, de trouble du comportement alimentaire, ou avant un '
-    'changement important de votre alimentation, demandez conseil à un '
-    'médecin ou à un diététicien.';
+/// Avertissement médical, à montrer en entier avant tout objectif.
+const medicalDisclaimerTitle = 'Une estimation, pas un avis médical';
+const medicalDisclaimerIntro =
+    'Makros calcule tes besoins avec des formules reconnues et ce que tu '
+    'saisis. Il ne remplace pas un professionnel de santé.';
+const medicalDisclaimerAdvice =
+    'Parles-en d’abord à un médecin ou à un diététicien';
+const medicalDisclaimerCases = [
+  'Si tu as une maladie ou un traitement',
+  'Si tu es enceinte ou si tu allaites',
+  'Si tu as, ou as eu, un trouble du comportement alimentaire',
+  'Avant un grand changement d’alimentation',
+];
 
 /// Version de l'information sur l'envoi des données à l'IA.
 const aiDataNoticeVersion = 1;

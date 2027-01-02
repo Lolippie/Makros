@@ -16,11 +16,15 @@ class CalorieCard extends StatelessWidget {
     required this.eaten,
     required this.target,
     required this.weightKg,
+    this.onDefineGoal,
   });
 
   final Nutrients eaten;
   final DailyTargetSnapshot? target;
   final double? weightKg;
+
+  /// Propose de définir un objectif ; null s'il y en a déjà un.
+  final VoidCallback? onDefineGoal;
 
   @override
   Widget build(BuildContext context) => FlipTile(front: _front, back: _back);
@@ -28,15 +32,14 @@ class CalorieCard extends StatelessWidget {
   String get _summary {
     final goal = target?.target;
     if (goal == null) {
-      return target == null
-          ? 'kcal, sans objectif pour aujourd’hui'
-          : 'kcal, objectif du jour à revoir';
+      return target == null ? 'kcal notées' : 'kcal, objectif du jour à revoir';
     }
-    final left = goal.calories - eaten.kcal;
+    final calories = round10(goal.calories);
+    final left = calories - eaten.kcal;
     final state = left >= 0
         ? 'reste ${formatNumber(left)}'
         : '${formatNumber(-left)} au-dessus';
-    return 'sur ${formatNumber(goal.calories)} kcal, $state';
+    return 'sur ${formatNumber(calories)} kcal, $state';
   }
 
   Widget _front(VoidCallback flip) => ToneCard(
@@ -72,20 +75,48 @@ class CalorieCard extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _band('Glucides', eaten.carbs, CardTone.lavande),
-                  _band('Protéines', eaten.protein, CardTone.sauge),
-                  _band('Lipides', eaten.fat, CardTone.foret),
+                  _band(
+                    'Glucides',
+                    eaten.carbs,
+                    target?.target?.carbohydrates,
+                    CardTone.lavande,
+                  ),
+                  _band(
+                    'Protéines',
+                    eaten.protein,
+                    target?.target?.protein,
+                    CardTone.sauge,
+                  ),
+                  _band(
+                    'Lipides',
+                    eaten.fat,
+                    target?.target?.fat,
+                    CardTone.foret,
+                  ),
                 ],
               ),
             ),
           ),
         ),
+        if (onDefineGoal case final define?)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(10, 12, 10, 0),
+            child: FilledButton(
+              onPressed: define,
+              child: const Text('Définir mon objectif'),
+            ),
+          ),
         _flipButton('Voir le détail', flip),
       ],
     ),
   );
 
-  Widget _band(String label, double grams, CardTone tone) => Expanded(
+  Widget _band(
+    String label,
+    double grams,
+    double? goal,
+    CardTone tone,
+  ) => Expanded(
     child: ColoredBox(
       color: tone.background,
       child: OnTone(
@@ -104,6 +135,11 @@ class CalorieCard extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   child: Text(label, style: body(14)),
                 ),
+                if (goal != null)
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text('sur ${formatNumber(goal)} g', style: body(14)),
+                  ),
               ],
             ),
           ),

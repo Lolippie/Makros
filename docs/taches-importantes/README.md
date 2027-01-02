@@ -37,6 +37,7 @@ Légende : **🔴 avant tout partage**, **🟠 avant la première release**, **�
 - [x] 🟢 **Appliquer `supabase/migrations/20270103000000_trigger_search_path.sql`** (chemin de recherche figé pour la fonction du trigger de synchro) (fait le 20 décembre 2026 ; non vérifiable depuis l'extérieur).
 - [x] 🟠 **Appliquer `supabase/migrations/20270104000000_exercise_settings.sql`** (réglages du suivi des charges, schéma v15) (fait le 30 décembre 2026, colonnes vérifiées depuis l’extérieur).
 - [x] 🟠 **Appliquer `supabase/migrations/20270105000000_exercise_renames.sql`** (exercices renommés, schéma v16), après la 20270104 (fait le 30 décembre 2026, colonnes vérifiées depuis l’extérieur).
+- [ ] 🔴 **Appliquer `supabase/migrations/20270106000000_profile_goal_settings.sql`** (maintien connu, cible variable selon le sport, répartition choisie ; schéma v17), **avant** d'installer une version contenant l'écran Profil : sinon la synchronisation du profil et de l'objectif échoue.
 
 ## Mise en production
 
@@ -51,7 +52,7 @@ Légende : **🔴 avant tout partage**, **🟠 avant la première release**, **�
 
 - [x] 🔴 **Politique de confidentialité** publiée le 31 décembre 2026 sur `https://makros.me/confidentialite`, à faire relire avant une diffusion publique (page Web) : données collectées, finalité, hébergement (Supabase UE), durée, droits (accès, export, suppression). Acceptation datée et versionnée faite côté back (§ 30) : à chaque changement de fond, augmenter `ConsentKind.privacyPolicy`.
 - [ ] 🔴 **Export et suppression du compte depuis l'app** (lot F12). Back fait (`PrivacyService`, fonction SQL `delete_my_account`) ; migration appliquée ; restent les écrans, avec une confirmation explicite avant suppression.
-- [ ] 🔴 **Avertissement** dans l'app : les calculs sont des estimations, pas un avis médical. Back fait (§ 29 : texte versionné, accord daté, cibles bloquées sans accord) ; restent les écrans.
+- [x] 🔴 **Avertissement** dans l'app (2 janvier 2027) : les calculs sont des estimations, pas un avis médical. Accord daté demandé avant toute cible, texte relisible depuis le profil.
 - [ ] 🔴 **IA (clé personnelle)** : avant le premier appel, dire quelles données partent chez le fournisseur (cibles des repas, préférences, garde-manger, demande libre ; jamais nom, poids ni âge) et que l'offre gratuite de Gemini peut utiliser ce contenu pour améliorer les produits Google. Clé gardée dans le coffre sécurisé du téléphone, jamais synchronisée. Back fait (§ 29 : texte par fournisseur, appel refusé sans accord) ; restent les écrans et le stockage de l'accord dans le coffre sécurisé (`AiConsentStore`).
 
 ## Sécurité du dépôt

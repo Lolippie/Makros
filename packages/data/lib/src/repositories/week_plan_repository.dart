@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:makros_core/makros_core.dart';
 import 'package:makros_models/models.dart';
 
+import '../database/converters.dart';
 import '../database/makros_database.dart';
 import 'repository_support.dart';
 
@@ -129,6 +130,38 @@ class WeekPlanRepository {
           );
     }
   }
+
+  /// Dernière semaine planifiée qui commence avant le lundi [monday], ou null.
+  Future<WeekPlan?> lastWeekBefore(String userId, DateTime monday) async {
+    final row =
+        await (_db.select(_db.weekPlans)
+              ..where(
+                (w) =>
+                    w.userId.equals(userId) &
+                    w.weekStart.isSmallerThanValue(formatCivilDay(monday)) &
+                    w.deletedAt.isNull(),
+              )
+              ..orderBy([(w) => OrderingTerm.desc(w.weekStart)])
+              ..limit(1))
+            .getSingleOrNull();
+    return row == null ? null : weekOf(userId, row.weekStart);
+  }
+
+  /// Lundis des semaines planifiées après celle de [monday].
+  Future<List<DateTime>> weekStartsAfter(
+    String userId,
+    DateTime monday,
+  ) async => [
+    for (final row
+        in await (_db.select(_db.weekPlans)..where(
+              (w) =>
+                  w.userId.equals(userId) &
+                  w.weekStart.isBiggerThanValue(formatCivilDay(monday)) &
+                  w.deletedAt.isNull(),
+            ))
+            .get())
+      row.weekStart,
+  ];
 
   /// Semaine de l'utilisateur commençant au lundi de [dateInWeek].
   Future<WeekPlan?> weekOf(String userId, DateTime dateInWeek) async {
