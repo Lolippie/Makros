@@ -52,10 +52,10 @@ class JournalService {
     ];
   }
 
-  /// Ingrédients d'une portion de [recipe].
-  static List<MealItem> servingOf(Recipe recipe) => [
+  /// Ingrédients de [servings] portions de [recipe].
+  static List<MealItem> servingOf(Recipe recipe, [double servings = 1]) => [
     for (final i in recipe.ingredients)
-      withQuantity(i, i.quantity / recipe.servings),
+      withQuantity(i, i.quantity * servings / recipe.servings),
   ];
 
   /// Même aliment, autre quantité (et autre identifiant si [id]).
@@ -88,11 +88,12 @@ class JournalService {
     return false;
   }
 
-  /// Ajoute une portion de [recipe] au repas.
+  /// Ajoute [servings] portions de [recipe] au repas.
   Future<JournalUndo> addRecipe(
     Recipe recipe, {
     required DateTime date,
     required MealType type,
+    double servings = 1,
   }) async {
     if (recipe.ingredients.isEmpty) {
       throw ArgumentError('Plat sans aliment : ${recipe.id}.');
@@ -106,7 +107,7 @@ class JournalService {
       recipeId: recipe.id,
       name: recipe.name,
       items: [
-        for (final i in servingOf(recipe))
+        for (final i in servingOf(recipe, servings))
           withQuantity(i, i.quantity, id: newId()),
       ],
       createdAt: now,

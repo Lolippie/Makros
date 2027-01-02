@@ -12,19 +12,17 @@ import '../goals/goal_flow.dart';
 import '../goals/profile_screen.dart';
 import '../goals/profile_state.dart';
 import '../pantry/pantry_screen.dart';
-import '../planning/week_screen.dart';
 import '../recipes/recipes_screen.dart';
 import '../shopping/shopping_screen.dart';
 import '../theme.dart';
-import '../today/today_screen.dart';
+import '../today/day_screen.dart';
 import '../widgets/sheet.dart';
 import '../widgets/tone.dart';
 
 enum Section {
-  today('Aujourd’hui'),
+  meals('Mes repas'),
   recipes('Plats'),
   foods('Aliments'),
-  mealWeek('Semaine de repas'),
   pantry('Garde-manger'),
   shopping('Courses'),
   profile('Profil et objectifs');
@@ -38,17 +36,16 @@ enum Section {
 /// catégorie n'apparaît qu'avec son premier écran.
 const _menu = {
   'Nourriture': [
-    Section.today,
+    Section.meals,
     Section.recipes,
     Section.foods,
-    Section.mealWeek,
     Section.pantry,
     Section.shopping,
   ],
   'Compte': [Section.profile],
 };
 
-/// Écran courant et menu. Le retour ramène toujours à Aujourd'hui.
+/// Écran courant et menu. Le retour ramène toujours à « Mes repas ».
 class Shell extends ConsumerStatefulWidget {
   const Shell({super.key});
 
@@ -57,7 +54,7 @@ class Shell extends ConsumerStatefulWidget {
 }
 
 class _ShellState extends ConsumerState<Shell> {
-  var _section = Section.today;
+  var _section = Section.meals;
 
   @override
   void initState() {
@@ -93,7 +90,7 @@ class _ShellState extends ConsumerState<Shell> {
     if (goal != null) return _go(section);
     final message = await openGoalFlow(context);
     if (message == null || !mounted) return;
-    _go(Section.today);
+    _go(Section.meals);
     showInfo(ScaffoldMessenger.of(context), message, besideButton: true);
   }
 
@@ -105,9 +102,9 @@ class _ShellState extends ConsumerState<Shell> {
 
   @override
   Widget build(BuildContext context) => PopScope(
-    canPop: _section == Section.today,
+    canPop: _section == Section.meals,
     onPopInvokedWithResult: (didPop, _) {
-      if (!didPop && _section != Section.today) _go(Section.today);
+      if (!didPop && _section != Section.meals) _go(Section.meals);
     },
     child: AnnotatedRegion(
       value: SystemUiOverlayStyle.dark,
@@ -115,17 +112,12 @@ class _ShellState extends ConsumerState<Shell> {
         drawerScrimColor: Palette.voile,
         drawer: _MenuDrawer(current: _section, onSelected: _open),
         body: switch (_section) {
-          Section.today => const TodayScreen(),
+          Section.meals => DayScreen(onShopping: () => _go(Section.shopping)),
           Section.recipes => const RecipesScreen(),
           Section.foods => const FoodsScreen(),
-          Section.mealWeek => WeekScreen(
-            onShopping: () => _go(Section.shopping),
-          ),
-          Section.pantry => PantryScreen(
-            onPlanned: () => _go(Section.mealWeek),
-          ),
+          Section.pantry => PantryScreen(onPlanned: () => _go(Section.meals)),
           Section.shopping => const ShoppingScreen(),
-          Section.profile => ProfileScreen(onStopped: () => _go(Section.today)),
+          Section.profile => ProfileScreen(onStopped: () => _go(Section.meals)),
         },
       ),
     ),

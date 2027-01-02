@@ -37,7 +37,7 @@ Légende : **🔴 avant tout partage**, **🟠 avant la première release**, **�
 - [x] 🟢 **Appliquer `supabase/migrations/20270103000000_trigger_search_path.sql`** (chemin de recherche figé pour la fonction du trigger de synchro) (fait le 20 décembre 2026 ; non vérifiable depuis l'extérieur).
 - [x] 🟠 **Appliquer `supabase/migrations/20270104000000_exercise_settings.sql`** (réglages du suivi des charges, schéma v15) (fait le 30 décembre 2026, colonnes vérifiées depuis l’extérieur).
 - [x] 🟠 **Appliquer `supabase/migrations/20270105000000_exercise_renames.sql`** (exercices renommés, schéma v16), après la 20270104 (fait le 30 décembre 2026, colonnes vérifiées depuis l’extérieur).
-- [ ] 🔴 **Appliquer `supabase/migrations/20270106000000_profile_goal_settings.sql`** (maintien connu, cible variable selon le sport, répartition choisie ; schéma v17), **avant** d'installer une version contenant l'écran Profil : sinon la synchronisation du profil et de l'objectif échoue.
+- [x] 🔴 (fait et vérifié le 2 janvier 2027) **Appliquer `supabase/migrations/20270106000000_profile_goal_settings.sql`** (maintien connu, cible variable selon le sport, répartition choisie ; schéma v17), **avant** d'installer une version contenant l'écran Profil : sinon la synchronisation du profil et de l'objectif échoue.
 
 ## Mise en production
 

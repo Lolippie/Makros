@@ -12,6 +12,7 @@ import '../widgets/sheet.dart';
 import '../widgets/slide_row.dart';
 import '../widgets/tone.dart';
 import 'add_food.dart';
+import 'food_editor.dart';
 
 class FoodsScreen extends ConsumerStatefulWidget {
   const FoodsScreen({super.key});
@@ -44,6 +45,30 @@ class _FoodsScreenState extends ConsumerState<FoodsScreen> {
         return () => repository.removeFood(userId, food.id);
       }, aboveButton: true);
     }
+  }
+
+  Future<void> _edit(Food food) async {
+    final edited = await openSheet<Food>(
+      context,
+      FoodEditor(
+        id: food.id,
+        draft: FoodDraft.fromFood(food),
+        title: 'Modifier l’aliment',
+        subtitle:
+            'Tes plats et tes repas prévus suivent. Tes repas déjà mangés '
+            'gardent leurs anciennes valeurs.',
+      ),
+    );
+    if (edited == null || !mounted) return;
+    final service = ref.read(foodEditServiceProvider);
+    final userId = ref.read(userIdProvider);
+    final today = ref.read(todayProvider);
+    await runWithUndo(
+      context,
+      'Aliment modifié',
+      () => service.update(userId, previous: food, food: edited, today: today),
+      aboveButton: true,
+    );
   }
 
   void _delete(Food food, FavoriteFood? favorite) {
@@ -154,6 +179,11 @@ class _FoodsScreenState extends ConsumerState<FoodsScreen> {
       radius: 20,
       actions: [
         SlideAction(
+          label: 'Modifier',
+          icon: Icons.edit_outlined,
+          onPressed: () => _edit(food),
+        ),
+        SlideAction(
           label: favoritesOnly ? 'Retirer' : 'Supprimer',
           icon: Icons.delete_outline_rounded,
           dark: true,
@@ -169,16 +199,22 @@ class _FoodsScreenState extends ConsumerState<FoodsScreen> {
           child: Row(
             children: [
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(food.name, style: body(15, weight: 700)),
-                    Text(
-                      '${formatNumber(food.macros.calories)} kcal pour 100 '
-                      '${unitLabel(food.nutritionBasis.unit)}',
-                      style: body(13),
-                    ),
-                  ],
+                child: GestureDetector(
+                  // « Modifier » reste dans le menu pour les lecteurs d'écran.
+                  excludeFromSemantics: true,
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => _edit(food),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(food.name, style: body(15, weight: 700)),
+                      Text(
+                        '${formatNumber(food.macros.calories)} kcal pour 100 '
+                        '${unitLabel(food.nutritionBasis.unit)}',
+                        style: body(13),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               IconButton(

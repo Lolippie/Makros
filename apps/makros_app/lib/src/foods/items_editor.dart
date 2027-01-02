@@ -6,20 +6,33 @@ import '../data/app_storage.dart';
 import '../nutrients.dart';
 import '../text.dart';
 import '../theme.dart';
-import '../today/meal_choice.dart';
+import '../today/meal_fields.dart';
 import '../widgets/fields.dart';
 import '../widgets/nutrition.dart';
 import '../widgets/sheet.dart';
 import 'food_picker.dart';
 
-typedef ItemsResult = ({List<MealItem> items, String? name, MealType? type});
+typedef ItemsResult = ({
+  List<MealItem> items,
+  String? name,
+  Destination? destination,
+});
 
-/// Ingrédient de 100 g ou 100 ml, à ajuster ensuite.
-MealItem newItem(Food food) =>
-    MealItem.fromFood(id: newUuid(), food: food, quantity: 100);
+/// Ingrédient à ajuster ensuite : la quantité de [last] si elle vaut encore
+/// pour cet aliment, sinon 100 g ou 100 ml.
+MealItem newItem(Food food, {MealItem? last}) => MealItem.fromFood(
+  id: newUuid(),
+  food: food,
+  quantity:
+      last != null &&
+          last.hasCompatibleUnit &&
+          last.nutritionBasis == food.nutritionBasis
+      ? last.baseQuantity
+      : 100,
+);
 
 /// Règle des quantités : d'un aliment seul, d'un plat du jour, d'aliments à
-/// ajouter ou d'un nouveau plat. N'enregistre rien.
+/// ajouter ou d'un plat enregistré. N'enregistre rien.
 class ItemsEditor extends StatefulWidget {
   const ItemsEditor({
     super.key,
@@ -28,7 +41,9 @@ class ItemsEditor extends StatefulWidget {
     required this.items,
     this.canChangeList = true,
     this.asksName = false,
-    this.asksMeal = false,
+    this.name = '',
+    this.destination,
+    this.asksEaten = false,
     this.saveLabel = 'Enregistrer',
   });
 
@@ -42,8 +57,14 @@ class ItemsEditor extends StatefulWidget {
   /// Demande le nom du plat.
   final bool asksName;
 
-  /// Demande le repas de destination avant de rendre le résultat.
-  final bool asksMeal;
+  /// Nom de départ du plat.
+  final String name;
+
+  /// Repas proposé ; null s'il n'y en a pas à choisir.
+  final Destination? destination;
+
+  /// Demande si c'est déjà mangé.
+  final bool asksEaten;
   final String saveLabel;
 
   @override
@@ -67,7 +88,8 @@ class _Line {
 
 class _ItemsEditorState extends State<ItemsEditor> {
   late final List<_Line> _lines = [for (final i in widget.items) _Line(i)];
-  final _name = TextEditingController();
+  late final _name = TextEditingController(text: widget.name);
+  late Destination? _destination = widget.destination;
 
   @override
   void dispose() {
@@ -100,25 +122,11 @@ class _ItemsEditorState extends State<ItemsEditor> {
     setState(() => _lines.addAll([for (final f in foods) _Line(newItem(f))]));
   }
 
-  Future<void> _save(List<MealItem> items, Nutrients nutrients) async {
-    MealType? type;
-    if (widget.asksMeal) {
-      final several = items.length > 1;
-      type = await askMeal(
-        context,
-        what:
-            '${several ? '${items.length} aliments' : items.single.foodName}, '
-            '${formatNumber(nutrients.kcal)} kcal',
-        several: several,
-      );
-      if (type == null || !mounted) return;
-    }
-    Navigator.pop<ItemsResult>(context, (
-      items: items,
-      name: widget.asksName ? _name.text.trim() : null,
-      type: type,
-    ));
-  }
+  void _save(List<MealItem> items) => Navigator.pop<ItemsResult>(context, (
+    items: items,
+    name: widget.asksName ? _name.text.trim() : null,
+    destination: _destination,
+  ));
 
   String? get _problem {
     if (_lines.isEmpty) return 'Garde au moins un aliment.';
@@ -160,6 +168,12 @@ class _ItemsEditorState extends State<ItemsEditor> {
                 onPressed: _add,
                 child: const Text('Ajouter des aliments'),
               ),
+            if (_destination case final destination?)
+              MealFields(
+                value: destination,
+                asksEaten: widget.asksEaten,
+                onChanged: (d) => setState(() => _destination = d),
+              ),
             const SizedBox(height: 14),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -191,8 +205,8 @@ class _ItemsEditorState extends State<ItemsEditor> {
           child: const Text('Annuler'),
         ),
         FilledButton(
-          onPressed: problem != null ? null : () => _save(items, nutrients),
-          child: Text(widget.saveLabel),
+          onPressed: problem != null ? null : () => _save(items),
+          child: Text(_destination?.saveLabel ?? widget.saveLabel),
         ),
       ],
     );

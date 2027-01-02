@@ -23,6 +23,7 @@ class FoodDraft {
     this.barcode,
     this.imageUrl,
     this.servingSize,
+    this.category,
     this.basis = NutritionBasis.per100g,
     this.values = const {},
   });
@@ -32,6 +33,7 @@ class FoodDraft {
     barcode: food.barcode,
     imageUrl: food.imageUrl,
     servingSize: food.servingSize,
+    category: food.foodCategory,
     basis: food.nutritionBasis,
     values: {
       LabelNutrient.calories: food.macros.calories,
@@ -67,6 +69,7 @@ class FoodDraft {
   final String? barcode;
   final String? imageUrl;
   final double? servingSize;
+  final FoodCategory? category;
   final NutritionBasis basis;
   final Map<LabelNutrient, double> values;
 }
@@ -74,11 +77,14 @@ class FoodDraft {
 class FoodEditor extends ConsumerStatefulWidget {
   const FoodEditor({
     super.key,
+    this.id,
     this.draft = const FoodDraft(),
     this.title,
     this.subtitle,
   });
 
+  /// Aliment à corriger ; null pour en créer un.
+  final String? id;
   final FoodDraft draft;
   final String? title;
   final String? subtitle;
@@ -226,11 +232,12 @@ class _FoodEditorState extends ConsumerState<FoodEditor> {
     Navigator.pop(
       context,
       Food(
-        id: newUuid(),
+        id: widget.id ?? newUuid(),
         name: _name.text.trim(),
         barcode: widget.draft.barcode,
         imageUrl: widget.draft.imageUrl,
         servingSize: widget.draft.servingSize,
+        foodCategory: widget.draft.category,
         nutritionBasis: _basis,
         macros: _macros!,
         secondaryNutrients: sugars == null && saturated == null && salt == null

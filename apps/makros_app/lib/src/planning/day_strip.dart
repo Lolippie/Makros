@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:makros_models/models.dart';
 
@@ -6,7 +7,7 @@ import '../theme.dart';
 import '../today/meal_card.dart';
 
 /// Sept jours. Le disque aux quatre bandes de chacun se remplit repas par
-/// repas.
+/// repas : à moitié quand il est prévu, en entier une fois mangé.
 class DayStrip extends StatelessWidget {
   const DayStrip({
     super.key,
@@ -32,10 +33,11 @@ class DayStrip extends StatelessWidget {
   Widget _day(DateTime day) {
     final selected = isSelected(day);
     final color = selected ? Palette.creme : Palette.encre;
-    final types = {
+    final plansOfDay = [
       for (final p in plans)
-        if (p.date == day) p.type,
-    };
+        if (p.date == day) p,
+    ];
+    final planned = {for (final p in plansOfDay) p.type};
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 1),
       child: Semantics(
@@ -43,7 +45,7 @@ class DayStrip extends StatelessWidget {
         selected: selected,
         excludeSemantics: true,
         onTap: () => onSelected(day),
-        label: '${dayLabel(day)}, ${types.length} repas prévus sur 4',
+        label: '${dayLabel(day)}, ${planned.length} repas prévus sur 4',
         child: Material(
           color: selected ? Palette.encre : Colors.transparent,
           borderRadius: BorderRadius.circular(22),
@@ -71,9 +73,13 @@ class DayStrip extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  CustomPaint(
-                    size: const Size.square(30),
-                    painter: _DiscPainter(types, color),
+                  MealDisc(
+                    eaten: {
+                      for (final p in plansOfDay)
+                        if (p.isEaten) p.type,
+                    },
+                    planned: planned,
+                    border: color,
                   ),
                 ],
               ),
@@ -85,10 +91,33 @@ class DayStrip extends StatelessWidget {
   }
 }
 
-class _DiscPainter extends CustomPainter {
-  const _DiscPainter(this.types, this.border);
+/// Disque d'une journée, une bande par repas.
+class MealDisc extends StatelessWidget {
+  const MealDisc({
+    super.key,
+    required this.eaten,
+    required this.planned,
+    this.border = Palette.encre,
+    this.size = 30,
+  });
 
-  final Set<MealType> types;
+  final Set<MealType> eaten;
+  final Set<MealType> planned;
+  final Color border;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    size: Size.square(size),
+    painter: _DiscPainter(eaten, planned, border),
+  );
+}
+
+class _DiscPainter extends CustomPainter {
+  const _DiscPainter(this.eaten, this.planned, this.border);
+
+  final Set<MealType> eaten;
+  final Set<MealType> planned;
   final Color border;
 
   @override
@@ -100,9 +129,11 @@ class _DiscPainter extends CustomPainter {
       ..clipPath(Path()..addOval(rect))
       ..drawRect(rect, Paint()..color = Palette.blanc);
     for (final (i, type) in mealsOfDay.indexed) {
-      if (!types.contains(type)) continue;
+      final full = eaten.contains(type);
+      if (!full && !planned.contains(type)) continue;
+      final top = full ? 0.0 : size.height * .57;
       canvas.drawRect(
-        Rect.fromLTWH(band * i, 0, band, size.height),
+        Rect.fromLTWH(band * i, top, band, size.height - top),
         Paint()..color = toneOf(type).background,
       );
     }
@@ -120,6 +151,6 @@ class _DiscPainter extends CustomPainter {
   @override
   bool shouldRepaint(_DiscPainter old) =>
       old.border != border ||
-      old.types.length != types.length ||
-      !old.types.containsAll(types);
+      !setEquals(old.eaten, eaten) ||
+      !setEquals(old.planned, planned);
 }

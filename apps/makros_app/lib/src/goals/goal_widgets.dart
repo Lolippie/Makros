@@ -149,45 +149,6 @@ class ChoiceRow extends StatelessWidget {
   );
 }
 
-/// Ligne avec un interrupteur.
-class SwitchRow extends StatelessWidget {
-  const SwitchRow({
-    super.key,
-    required this.title,
-    this.detail,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final String title;
-  final String? detail;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) => MergeSemantics(
-    child: LightRow(
-      title: title,
-      detail: detail,
-      onTap: () => onChanged(!value),
-      trailing: Padding(
-        padding: const EdgeInsets.only(right: 10),
-        child: Switch(
-          value: value,
-          onChanged: onChanged,
-          thumbColor: const WidgetStatePropertyAll(Palette.encre),
-          trackColor: WidgetStateProperty.resolveWith(
-            (states) => states.contains(WidgetState.selected)
-                ? Palette.sauge
-                : Palette.blanc,
-          ),
-          trackOutlineColor: const WidgetStatePropertyAll(Palette.encre),
-        ),
-      ),
-    ),
-  );
-}
-
 /// Ligne qui ouvre une modification.
 class OpenRow extends StatelessWidget {
   const OpenRow({

@@ -57,6 +57,12 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> shop(WidgetTester tester) async {
+    await go(tester, 'Mes repas');
+    await tapOn(tester, find.byTooltip('Voir la semaine'));
+    await press(tester, 'Préparer mes courses');
+  }
+
   group('aliments manquants', () {
     final dish = recipe('r', 'Plat', [item(chicken, 130), item(rice, 200)]);
 
@@ -97,24 +103,40 @@ void main() {
     final plans = PlannedMealRepository(db);
     final meals = MealRepository(db);
     final before = (await meals.mealsOn(user, today)).length;
-    await go(tester, 'Semaine de repas');
-    expect(find.text('Ajouter un élément'), findsNWidgets(4));
     await tapOn(tester, find.text('Ajouter un élément').last);
+    await tapOn(tester, find.text('Plat'));
     await tapOn(tester, find.text('Porridge'));
     await tapOn(tester, find.byTooltip('Plus de portions'));
+    await tapOn(tester, find.text('Déjà mangé'));
     await press(tester, 'Prévoir');
 
     final plan = (await plans.plansOn(user, today)).single;
     expect(plan.type, MealType.dinner);
     expect(plan.recipeServings, 1.5);
-    expect(find.text('1,5 portion'), findsOneWidget);
-    // Un plan n'est pas mangé.
+    expect(find.text('Prévu, 1,5 portion, 342 kcal'), findsOneWidget);
+    expect(find.text('342 kcal encore prévues'), findsOneWidget);
+    // Un plan n'est ni mangé ni compté.
     expect((await meals.mealsOn(user, today)).length, before);
+    expect(find.text('665'), findsOneWidget);
 
     // Le message disparaît seul.
     await tester.pump(const Duration(seconds: 7));
     await tester.pumpAndSettle();
-    await tapOn(tester, find.text('Mangé'));
+    final scroll = Scrollable.of(tester.element(find.text('Mangé'))).position;
+    await Scrollable.ensureVisible(
+      tester.element(find.text('Mangé')),
+      alignment: .5,
+    );
+    await tester.pumpAndSettle();
+    final position = scroll.pixels;
+    expect(position, greaterThan(0));
+    await tester.tap(find.text('Mangé'));
+    await tester.pumpAndSettle();
+    // L'écran ne remonte pas (le contenu raccourcit un peu), et
+    // le plat n'apparaît qu'une fois.
+    expect(scroll.pixels, closeTo(position, 60));
+    expect(find.text('Porridge'), findsOneWidget);
+    expect(find.text('1\u00a0007'), findsOneWidget);
     final eaten = (await meals.mealsOn(
       user,
       today,
@@ -122,36 +144,99 @@ void main() {
     expect(eaten.items.single.quantity, 90);
     await tester.tap(find.text('Annuler'));
     await tester.pumpAndSettle();
+    expect(scroll.pixels, closeTo(position, 60));
     expect((await meals.mealsOn(user, today)).length, before);
     expect((await plans.plansOn(user, today)).single.isEaten, isFalse);
   });
 
-  testWidgets('prévoir un aliment seul, puis le retirer', (tester) async {
+  testWidgets('demain : tout ajout est prévu, puis supprimé', (tester) async {
     final db = await startApp(tester);
     final plans = PlannedMealRepository(db);
-    await go(tester, 'Semaine de repas');
-    await tapOn(tester, find.text('Ajouter un élément').first);
-    await tapOn(tester, find.text('Aliments'));
-    await tapOn(tester, find.text('Pomme'));
-    await tester.enterText(find.byType(TextField).last, '150');
+    final tomorrow = today.add(const Duration(days: 1));
+    await tester.fling(find.text('Petit-déjeuner'), const Offset(-300, 0), 900);
     await tester.pumpAndSettle();
+    expect(find.text('Demain'), findsOneWidget);
+    expect(find.text('Calories prévues'), findsOneWidget);
+    await tapOn(tester, find.text('Ajouter un élément').first);
+    await tapOn(tester, find.text('Aliment'));
+    await tapOn(tester, find.text('Pomme').last);
+    await tapOn(tester, find.text('Skyr').last);
+    await press(tester, 'Continuer (2)');
+    expect(find.text('Déjà mangé'), findsNothing);
     await press(tester, 'Prévoir');
-    final plan = (await plans.plansOn(user, today)).single;
-    expect(plan.items.single.quantity, 150);
-    await tapOn(tester, find.byTooltip('Retirer Pomme'));
-    expect(await plans.plansOn(user, today), isEmpty);
+    expect(await MealRepository(db).mealsOn(user, tomorrow), isEmpty);
+    // Un repas prévu par aliment, à la dernière quantité.
+    expect(
+      [
+        for (final p in await plans.plansOn(user, tomorrow))
+          (p.type, p.items.single.foodName, p.items.single.quantity),
+      ],
+      unorderedEquals([
+        (MealType.breakfast, 'Pomme', 150.0),
+        (MealType.breakfast, 'Skyr', 200.0),
+      ]),
+    );
+    expect(find.text('Mangé'), findsNothing);
+    await tapOn(tester, find.text('Pomme'));
+    await tapOn(tester, find.byTooltip('Supprimer Pomme'));
+    expect(await plans.plansOn(user, tomorrow), hasLength(1));
     await tester.tap(find.text('Annuler'));
     await tester.pumpAndSettle();
-    expect(await plans.plansOn(user, today), hasLength(1));
+    expect(await plans.plansOn(user, tomorrow), hasLength(2));
+
+    await tapOn(tester, find.text('Revenir à aujourd’hui'));
+    expect(find.text('Aujourd’hui'), findsOneWidget);
+    expect(find.text('Calories mangées'), findsOneWidget);
   });
 
-  testWidgets('jour à venir : pas encore « Mangé »', (tester) async {
+  testWidgets('hier : un oubli s’ajoute comme mangé', (tester) async {
+    final db = await startApp(tester);
+    await tapOn(tester, find.byTooltip('Jour précédent'));
+    expect(find.text('Hier'), findsOneWidget);
+    await tapOn(tester, find.text('Ajouter un élément').last);
+    await tapOn(tester, find.text('Aliment'));
+    await tapOn(tester, find.text('Skyr').last);
+    await press(tester, 'Continuer (1)');
+    expect(find.text('Déjà mangé'), findsNothing);
+    await press(tester, 'Ajouter');
+    final meals = await MealRepository(db)
+        .mealsOn(user, today.subtract(const Duration(days: 1)));
+    expect(meals.single.type, MealType.dinner);
+  });
+
+  testWidgets('modifier un plat prévu ne touche pas le plat enregistré', (
+    tester,
+  ) async {
+    final db = await startApp(tester);
+    final plans = PlannedMealRepository(db);
+    for (final id in ['p1', 'p2']) {
+      await plans.savePlan(planned(id, recipeId: 'r1'));
+    }
+    await tester.pumpAndSettle();
+    await tapOn(tester, find.text('Poulet riz').last);
+    await tapOn(tester, find.byTooltip('Modifier le plat : Poulet riz').last);
+    await tapOn(tester, find.byTooltip('Enlever Riz cuit'));
+    await press(tester, 'Enregistrer');
+    final saved = await plans.plansOn(user, today);
+    expect(saved.where((p) => p.recipeId == null).single.items, hasLength(1));
+    expect(saved.where((p) => p.recipeId == 'r1'), hasLength(1));
+    final dish = await RecipeRepository(db).recipe('r1');
+    expect(dish!.ingredients, hasLength(2));
+  });
+
+  testWidgets('ma semaine : mangé et prévu, puis ouverture d’un jour', (
+    tester,
+  ) async {
     final db = await startApp(tester);
     final later = today.add(const Duration(days: 7));
     await PlannedMealRepository(db)
         .savePlan(planned('p1', recipeId: 'r1', date: later));
-    await go(tester, 'Semaine de repas');
+    await tapOn(tester, find.byTooltip('Voir la semaine'));
+    expect(find.text('665 kcal mangées'), findsOneWidget);
     await tapOn(tester, find.byTooltip('Semaine suivante'));
+    await tapOn(tester, find.text('465 kcal prévues'));
+    expect(find.text('Ma semaine'), findsNothing);
+    expect(find.text(dayLabel(later)), findsOneWidget);
     expect(find.text('Poulet riz'), findsOneWidget);
     expect(find.text('Mangé'), findsNothing);
   });
@@ -196,16 +281,14 @@ void main() {
     expect(await pantry.items(user), hasLength(1));
   });
 
-  testWidgets('prévoir depuis le garde-manger ouvre la semaine', (
-    tester,
-  ) async {
+  testWidgets('prévoir depuis le garde-manger ouvre le jour', (tester) async {
     final db = await startApp(tester);
     await PantryRepository(db).setItem(stock(oats));
     await go(tester, 'Garde-manger');
     await tapOn(tester, find.text('Porridge'));
     await tapOn(tester, find.text('Déjeuner'));
     await press(tester, 'Prévoir');
-    expect(find.text('Semaine de repas'), findsOneWidget);
+    expect(find.text('Aujourd’hui'), findsOneWidget);
     final plan = (await PlannedMealRepository(db).plansOn(user, today)).single;
     expect(plan.type, MealType.lunch);
   });
@@ -218,8 +301,7 @@ void main() {
     final pantry = PantryRepository(db);
     await PlannedMealRepository(db).savePlan(planned('p1', recipeId: 'r1'));
     await pantry.setItem(stock(rice));
-    await go(tester, 'Semaine de repas');
-    await press(tester, 'Préparer mes courses');
+    await shop(tester);
     expect(find.text('1 repas prévu, 1 article à acheter'), findsOneWidget);
     await press(tester, 'Créer la liste');
 
@@ -270,8 +352,7 @@ void main() {
     await tapOn(tester, find.text('Ajouter « Sel »'));
     await press(tester, 'Continuer (1)');
     await press(tester, 'Ajouter');
-    await go(tester, 'Semaine de repas');
-    await press(tester, 'Préparer mes courses');
+    await shop(tester);
     expect(find.textContaining('sera remplacée'), findsOneWidget);
     await press(tester, 'Créer la liste');
     final list = (await shopping.lists(user)).single;
@@ -318,11 +399,13 @@ void main() {
     );
     await PlannedMealRepository(db).savePlan(planned('p1', recipeId: 'r1'));
     await PantryRepository(db).setItem(stock(rice));
-    await go(tester, 'Semaine de repas');
+    await go(tester, 'Mes repas');
     await tapOn(tester, find.text('Ajouter un élément').first);
+    await tapOn(tester, find.text('Plat'));
     await tapOn(tester, find.text('Porridge'));
     await tapOn(tester, find.text('Retour').last);
     await tapOn(tester, find.text('Retour').last);
+    await tapOn(tester, find.byTooltip('Voir la semaine'));
     await press(tester, 'Préparer mes courses');
     await press(tester, 'Créer la liste');
     await tapOn(tester, find.byTooltip('Options pour Poulet'));

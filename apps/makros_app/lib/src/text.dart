@@ -107,6 +107,19 @@ String weekdayShort(int weekday) => weekdayLong(weekday).substring(0, 3);
 /// « Lundi 4 ».
 String dayLabel(DateTime day) => '${_days[day.weekday - 1]} ${day.day}';
 
+/// « Hier », « Aujourd'hui », « Demain », sinon « Lundi 4 ».
+String dayTitle(DateTime day, DateTime today) =>
+    switch (day.difference(today).inDays) {
+      -1 => 'Hier',
+      0 => 'Aujourd’hui',
+      1 => 'Demain',
+      _ => dayLabel(day),
+    };
+
+/// « Lundi 4 janvier ».
+String fullDayLabel(DateTime day) =>
+    '${_days[day.weekday - 1]} ${dateLabel(day)}';
+
 /// « 17 janvier ».
 String dateLabel(DateTime day) => '${day.day} ${_months[day.month - 1]}';
 
