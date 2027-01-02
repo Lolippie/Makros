@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:makros_app/src/data/app_storage.dart';
 import 'package:makros_app/src/text.dart';
 import 'package:makros_data/makros_data.dart';
+import 'package:makros_models/models.dart';
 
 import 'support.dart';
 
@@ -71,6 +72,52 @@ void main() {
     expect(await FavoriteRepository(db).foods(user), hasLength(1));
   });
 
+  testWidgets('modifier un aliment : les plats suivent, pas le journal', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final db = await startApp(tester);
+    await open(tester, 'Aliments');
+    await tester.tap(find.text('Poulet'));
+    await tester.pumpAndSettle();
+    expect(find.text('Modifier l’aliment'), findsOneWidget);
+    await tester.enterText(field('Énergie (kcal)'), '200');
+    await tester.tap(find.text('Enregistrer'));
+    await tester.pumpAndSettle();
+    expect(find.text('200 kcal pour 100 g'), findsOneWidget);
+    double kcal(Iterable<MealItem> items) =>
+        items.singleWhere((i) => i.foodId == 'Poulet').macrosPer100.calories;
+    final recipes = RecipeRepository(db);
+    expect(kcal((await recipes.recipe('r1'))!.ingredients), 200);
+    final meals = await MealRepository(db).mealsOn(user, today);
+    expect(kcal(meals.expand((m) => m.items)), 158);
+    await tester.tap(find.text('Annuler'));
+    await tester.pumpAndSettle();
+    expect(kcal((await recipes.recipe('r1'))!.ingredients), 158);
+    handle.dispose();
+  });
+
+  testWidgets('modifier un plat enregistré garde les repas mangés', (
+    tester,
+  ) async {
+    final db = await startApp(tester);
+    await open(tester, 'Plats');
+    await tester.tap(find.byTooltip('Actions pour Poulet riz'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Modifier'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(1), 'Poulet seul');
+    await tester.tap(find.byTooltip('Enlever Riz cuit'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Enregistrer'));
+    await tester.pumpAndSettle();
+    final saved = await RecipeRepository(db).recipe('r1');
+    expect(saved!.name, 'Poulet seul');
+    expect(saved.ingredients, hasLength(1));
+    final meals = await MealRepository(db).mealsOn(user, today);
+    expect(meals.firstWhere((m) => m.id == 'm1').items, hasLength(2));
+  });
+
   testWidgets('créer un aliment : vérifie puis enregistre', (tester) async {
     final handle = tester.ensureSemantics();
     final db = await startApp(tester, filled: false);
@@ -107,13 +154,13 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('le retour ramène à Aujourd’hui', (tester) async {
+  testWidgets('le retour ramène à « Mes repas »', (tester) async {
     await startApp(tester);
     await open(tester, 'Courses');
     expect(find.text('Aucune liste'), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('Mes repas'), findsOneWidget);
+    expect(find.byTooltip('Voir la semaine'), findsOneWidget);
   });
 
   test('nombres, saisie et identifiants', () {

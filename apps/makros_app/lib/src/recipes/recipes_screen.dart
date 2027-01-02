@@ -53,6 +53,44 @@ Future<void> createRecipe(BuildContext context, WidgetRef ref) async {
   });
 }
 
+/// Modifie un plat enregistré. Les repas déjà mangés ne changent pas.
+Future<void> editRecipe(
+  BuildContext context,
+  WidgetRef ref,
+  Recipe recipe,
+) async {
+  final repository = ref.read(recipeRepositoryProvider);
+  final result = await openSheet<ItemsResult>(
+    context,
+    ItemsEditor(
+      title: 'Modifier le plat',
+      subtitle:
+          'Les jours prévus suivent la nouvelle recette. Tes repas déjà '
+          'mangés ne changent pas.',
+      items: recipe.ingredients,
+      asksName: true,
+      name: recipe.name,
+    ),
+  );
+  if (result == null || !context.mounted) return;
+  await runWithUndo(context, 'Plat modifié', () async {
+    await repository.saveRecipe(
+      Recipe(
+        id: recipe.id,
+        userId: recipe.userId,
+        name: result.name!,
+        description: recipe.description,
+        ingredients: result.items,
+        steps: recipe.steps,
+        servings: recipe.servings,
+        createdAt: recipe.createdAt,
+        updatedAt: recipe.updatedAt,
+      ),
+    );
+    return () => repository.saveRecipe(recipe);
+  });
+}
+
 class RecipesScreen extends ConsumerStatefulWidget {
   const RecipesScreen({super.key});
 
@@ -130,14 +168,24 @@ class _RecipesScreenState extends ConsumerState<RecipesScreen> {
                   radius: 30,
                   actions: [
                     SlideAction(
+                      label: 'Modifier',
+                      icon: Icons.edit_outlined,
+                      onPressed: () => editRecipe(context, ref, recipe),
+                    ),
+                    SlideAction(
                       label: 'Supprimer',
                       icon: Icons.delete_outline_rounded,
                       dark: true,
                       onPressed: () => _delete(recipe),
                     ),
                   ],
-                  builder: (menu) =>
-                      _RecipeCard(recipe: recipe, tone: tone, menu: menu),
+                  builder: (menu) => GestureDetector(
+                    // « Modifier » reste dans le menu pour les lecteurs
+                    // d'écran.
+                    excludeFromSemantics: true,
+                    onTap: () => editRecipe(context, ref, recipe),
+                    child: _RecipeCard(recipe: recipe, tone: tone, menu: menu),
+                  ),
                 ),
               ),
           ],

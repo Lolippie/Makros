@@ -1,6 +1,6 @@
 # Front : à faire
 
-Écrans et flux à brancher sur le back déjà prêt (services de `packages/application`). Écrans faits (1er janvier 2027) : ouverture, connexion, accueil, menu, Plats, Aliments, Semaine de repas, Garde-manger, Courses. Le back est prêt ; pour la suite, l'écran de séance est conseillé en premier. Charte visuelle retenue : B4 « Bandes » (`docs/front/propositions-charte-2.html`). Détails et décisions dans `AUDIT.md` (section indiquée).
+Écrans et flux à brancher sur le back déjà prêt (services de `packages/application`). Écrans faits (2 janvier 2027) : ouverture, connexion, menu, Mes repas (jour et semaine), Plats, Aliments, Garde-manger, Courses, Profil et objectifs. Le back est prêt ; pour la suite, l'écran de séance est conseillé en premier. Charte visuelle retenue : B4 « Bandes » (`docs/front/propositions-charte-2.html`). Détails et décisions dans `AUDIT.md` (section indiquée).
 
 ## Cibles et planning
 
@@ -31,7 +31,7 @@
 - [ ] **Estimer un repas par l'IA** (photo, plat, restaurant), après `v0.1.0`, maquette d'abord : bouton + → « Estimer un repas » ; photo, nom du plat, restaurant et précisions (« sauce à part »), avec au moins la photo ou le plat. Pour une grande chaîne, chercher d'abord les valeurs publiées ou Open Food Facts. Sinon, l'IA propose les aliments et les quantités, et l'app calcule les macros avec des aliments connus. Afficher une fourchette et la mention « estimation » ; rien n'est enregistré sans correction possible et validation. Ne jamais s'en servir pour les allergies. Photo : retirer la localisation, réduire l'image, ne pas la conserver, conseiller d'éviter les visages. À prévoir : package photo (à confirmer), modèle qui lit les images, accord IA et politique de confidentialité à compléter (photo, plat et restaurant envoyés au fournisseur).
 - [x] **Courses** (1er janvier 2027) : liste faite sur les plats prévus d'une période, moins le garde-manger ; ajout d'aliments ou de noms libres, cases cochées, rangement dans le garde-manger, remplaçants d'un article indisponible avec l'écart de calories. Refaire la liste garde les articles ajoutés à la main encore à prendre. (§ 17, 25, 26)
 - [x] **Remplaçants sur Open Food Facts** (1er janvier 2027) : « Scanner un autre produit » depuis un article indisponible.
-- [ ] **Favoris et saisie rapide** : suggestions, recherche, réutilisation d'un repas. (§ 18)
+- [ ] **Réutiliser un repas** d'un autre jour (`QuickAddService.reuseMeal`). Récents, favoris et recherche sont faits (2 janvier 2027). (§ 18)
 - [x] **Repas prévus, garde-manger, plats faisables** (1er janvier 2027) : maquette `docs/front/maquette-semaine.html`. « Mangé » n'est proposé que pour aujourd'hui et les jours passés. Garde-manger : ajout depuis la liste des aliments, quantité facultative (sinon « En stock »). (§ 13 à 15)
 
 ## Compte
@@ -48,17 +48,17 @@
 
 Maquette : `docs/front/maquette-accueil.html` (validée le 31 décembre 2026).
 
-- [x] **Menu burger** à quatre catégories, sans barre en bas : Nourriture (aujourd'hui, plats, aliments, semaine de repas, garde-manger, courses), Sport (planning, séances, progression), Suivi (tableau de bord, poids et mensurations), Compte (profil et objectifs, réglages et confidentialité). Tout nouvel écran se range dans une catégorie.
-- [x] **Ajout rapide** : bouton rond en bas à droite de l'accueil, trois raccourcis en arc de cercle autour du + (scanner un produit, ajouter un aliment, ajouter un plat) ; ouvert, il bloque les touches sur le contenu derrière. Depuis le +, le repas est demandé à la fin (« À quel repas l'ajouter ? »), sans choix d'avance ; depuis le bouton d'un repas, l'ajout y va directement.
+- [x] **Menu burger** à quatre catégories, sans barre en bas : Nourriture (mes repas, plats, aliments, garde-manger, courses), Sport (planning, séances, progression), Suivi (tableau de bord, poids et mensurations), Compte (profil et objectifs, réglages et confidentialité). Tout nouvel écran se range dans une catégorie.
+- [x] **Ajout rapide** : bouton rond en bas à droite de l'accueil, trois raccourcis en arc de cercle autour du + (scanner un produit, ajouter un aliment, ajouter un plat) ; ouvert, il bloque les touches sur le contenu derrière. Quantités et repas se règlent ensemble (2 janvier 2027) : repas d'origine, ou choisi selon l'heure, toujours modifiable.
 - [x] **Cartes retournables** (`flutter_flip_card`) : la carte des calories, et chaque entrée d'un repas du jour, aliment seul ou plat (la carte du repas, elle, reste fixe). Au dos : les macros, le contenu si c'est un plat, un crayon et une poubelle en haut à droite, avec annulation. Chaque repas, vide ou rempli, garde le même bouton « Ajouter un élément » (1er janvier 2027).
-- [x] **Crayon** : sur un aliment seul, il change la quantité ; sur un plat, il ouvre la modification complète de la copie du jour (quantités, ajout, retrait d'aliments). Le plat enregistré ne change jamais ; la copie est marquée « modifié ». L'ajout ouvre une liste à cocher (plusieurs aliments à la fois, recherche, onglets Tous et Favoris), puis revient aux quantités.
+- [x] **Crayon** : sur un aliment seul, il change la quantité ; sur un plat, il ouvre la modification complète de la copie du jour (quantités, ajout, retrait d'aliments). Le plat enregistré ne change jamais ; la copie est marquée « modifié ». L'ajout ouvre une liste à cocher (plusieurs aliments à la fois, recherche, onglets Récents, Favoris et Tous), puis revient aux quantités.
 - [x] **Plats et Aliments** : deux écrans séparés, avec une recherche dans chacun. Plats : une carte par plat, non retournable, avec macros, ingrédients et quantités, sans favoris. Aliments a deux listes, Tous et Favoris. Retirer un favori ne supprime pas l'aliment.
 - [x] **Glissement** (`flutter_slidable`) : seulement sur les listes de plats et d'aliments, jamais sur l'accueil.
 - [x] **Ajouter un aliment** (1er janvier 2027) : maquette `docs/front/maquette-ia.html`. Scan du code-barres, recherche par nom et marque, ou création à la main. La fiche est montrée avant d'être enregistrée ; fiches incohérentes écartées de la recherche ; codes propres aux magasins refusés. Produit incomplet ou inconnu : valeurs recopiées ou lues sur une photo du tableau (`google_mlkit_text_recognition`, sur le téléphone), toujours relues par l'utilisateur. Depuis le +, la quantité puis le repas sont demandés.
 - [ ] **Publier sur Open Food Facts** : photos et valeurs d'un produit inconnu ou incomplet, avec l'interrupteur « Compléter aussi Open Food Facts ». Il faut un compte Open Food Facts « Makros », dont le mot de passe reste dans une fonction Supabase, jamais dans l'app, et des essais sur le serveur de test.
-- [ ] **Modifier un plat ou un aliment enregistré** : on peut seulement les créer et les supprimer.
+- [x] **Modifier un plat ou un aliment enregistré** (2 janvier 2027) : toucher la ligne, ou « Modifier » dans ses actions. (§ 38)
 - [x] **Entrées vides du menu** (1er janvier 2027) : masquées. Planning, Séances, Progression, Tableau de bord, Poids et mensurations, Réglages reviennent chacun avec leur écran. Sans profil, l'accueil dit « sans objectif » et n'invente aucune cible.
 - [x] **Profil et objectifs** (2 janvier 2027, maquette `docs/front/maquette-profil.html`) : parcours en cinq étapes, sport de la semaine, résultat expliqué avec ses sources, profil modifiable. Détails : `AUDIT.md`, § 37.
-- [ ] **Saisie au quotidien**, maquette d'abord : changer de jour sur l'accueil, aliments récents avec leur dernière quantité, repas présélectionné selon l'heure, modification des aliments et plats enregistrés.
+- [x] **Mes repas** (2 janvier 2027, maquette `docs/front/maquette-repas.html`) : un écran par jour, mangé et prévu réunis, glissement entre les jours, vue de la semaine par le bouton calendrier. Il remplace « Aujourd'hui » et « Semaine de repas ». Détails : `AUDIT.md`, § 38.
 
-Ordre retenu : saisie au quotidien → estimation d'un repas par l'IA → semaine par l'IA → publication sur Open Food Facts.
+Ordre retenu : estimation d'un repas par l'IA → semaine par l'IA → publication sur Open Food Facts.

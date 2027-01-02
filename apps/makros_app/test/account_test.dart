@@ -163,7 +163,7 @@ void main() {
   testWidgets('sans compte : accueil direct, choix retenu', (tester) async {
     await start(tester);
     await tap(tester, 'Continuer sans compte');
-    expect(find.text('Mes repas'), findsOneWidget);
+    expect(find.byTooltip('Voir la semaine'), findsOneWidget);
     expect(owners.single.id, user);
     expect(owners.single.status, OwnerStatus.local);
     expect(auth.calls, isEmpty);
@@ -190,7 +190,7 @@ void main() {
     expect(await MealRepository(db).mealsOn(account, today), hasLength(2));
     expect(auth.remote.inner.rows('meals'), hasLength(2));
     await tap(tester, 'Voir ma journée');
-    expect(find.text('Mes repas'), findsOneWidget);
+    expect(find.byTooltip('Voir la semaine'), findsOneWidget);
     expect(find.text('Skyr'), findsWidgets);
   });
 
@@ -283,7 +283,7 @@ void main() {
     await tap(tester, 'J’accepte');
     expect(auth.remote.inner.rows('meals'), hasLength(2));
     await tap(tester, 'Voir ma journée');
-    expect(find.text('Mes repas'), findsOneWidget);
+    expect(find.byTooltip('Voir la semaine'), findsOneWidget);
   });
 
   Future<MakrosDatabase> connected(WidgetTester tester) async {

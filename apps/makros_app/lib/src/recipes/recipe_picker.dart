@@ -7,20 +7,19 @@ import '../data/providers.dart';
 import '../nutrients.dart';
 import '../text.dart';
 import '../theme.dart';
-import '../today/meal_choice.dart';
 import '../widgets/fields.dart';
 import '../widgets/page_frame.dart';
 import '../widgets/sheet.dart';
 import 'recipes_screen.dart';
 
-typedef RecipeChoice = ({Recipe recipe, MealType type});
-
-/// Choisit un plat enregistré et le repas où l'ajouter.
+/// Choisit un plat enregistré.
 class RecipePicker extends ConsumerStatefulWidget {
-  const RecipePicker({super.key, this.type});
+  const RecipePicker({super.key, required this.subtitle, required this.onPick});
 
-  /// Repas de destination ; demandé après le choix du plat s'il manque.
-  final MealType? type;
+  final String subtitle;
+
+  /// Étape suivante, ouverte par-dessus : faux pour revenir à la liste.
+  final Future<bool> Function(Recipe) onPick;
 
   @override
   ConsumerState<RecipePicker> createState() => _RecipePickerState();
@@ -29,15 +28,8 @@ class RecipePicker extends ConsumerStatefulWidget {
 class _RecipePickerState extends ConsumerState<RecipePicker> {
   var _query = '';
 
-  Future<void> _pick(Recipe recipe, Nutrients nutrients) async {
-    final type =
-        widget.type ??
-        await askMeal(
-          context,
-          what: '${recipe.name}, ${formatNumber(nutrients.kcal)} kcal',
-        );
-    if (type == null || !mounted) return;
-    Navigator.pop<RecipeChoice>(context, (recipe: recipe, type: type));
+  Future<void> _pick(Recipe recipe) async {
+    if (await widget.onPick(recipe) && mounted) Navigator.pop(context);
   }
 
   @override
@@ -45,16 +37,13 @@ class _RecipePickerState extends ConsumerState<RecipePicker> {
     final recipes = ref.watch(recipesProvider);
     return SheetFrame(
       title: 'Ajouter un plat',
-      subtitle: switch (widget.type) {
-        final type? => 'Touche un plat pour l’ajouter ${type.destination}.',
-        null => 'Touche un plat, puis choisis le repas.',
-      },
+      subtitle: widget.subtitle,
       tall: true,
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           LabeledField(
-            label: 'Rechercher un plat',
+            label: 'Rechercher un plat ou un aliment',
             search: true,
             onChanged: (v) => setState(() => _query = v),
           ),
@@ -82,10 +71,14 @@ class _RecipePickerState extends ConsumerState<RecipePicker> {
     );
   }
 
+  bool _matches(Recipe recipe) =>
+      matchesSearch(recipe.name, _query) ||
+      recipe.ingredients.any((i) => matchesSearch(i.foodName, _query));
+
   Widget _list(List<Recipe> all) {
     final shown = [
       for (final r in all)
-        if (r.ingredients.isNotEmpty && matchesSearch(r.name, _query)) r,
+        if (r.ingredients.isNotEmpty && _matches(r)) r,
     ];
     if (shown.isEmpty) {
       return Padding(
@@ -108,12 +101,15 @@ class _RecipePickerState extends ConsumerState<RecipePicker> {
             clipBehavior: Clip.antiAlias,
             child: ListTile(
               title: Text(recipe.name, style: body(15, weight: 700)),
-              subtitle: Text(shortMacros(n), style: body(13)),
+              subtitle: Text(
+                [for (final i in recipe.ingredients) i.foodName].join(', '),
+                style: body(13),
+              ),
               trailing: Text(
                 '${formatNumber(n.kcal)} kcal',
                 style: body(14, weight: 700),
               ),
-              onTap: () => _pick(recipe, n),
+              onTap: () => _pick(recipe),
             ),
           ),
         );

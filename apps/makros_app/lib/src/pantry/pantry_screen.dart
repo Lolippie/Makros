@@ -6,7 +6,6 @@ import '../data/providers.dart';
 import '../foods/food_picker.dart';
 import '../planning/availability.dart';
 import '../planning/plan_sheets.dart';
-import '../planning/week_screen.dart';
 import '../text.dart';
 import '../widgets/fields.dart';
 import '../widgets/list_box.dart';
@@ -19,7 +18,7 @@ import 'quantities_sheet.dart';
 class PantryScreen extends ConsumerStatefulWidget {
   const PantryScreen({super.key, required this.onPlanned});
 
-  /// Ouvre la semaine, une fois le plat prévu.
+  /// Ouvre le jour choisi, une fois le plat prévu.
   final VoidCallback onPlanned;
 
   @override
@@ -36,7 +35,7 @@ class _PantryScreenState extends ConsumerState<PantryScreen> {
       WhenSheet(recipe: recipe),
     );
     if (plan == null || !mounted) return;
-    ref.read(plannedDayProvider.notifier).show(plan.date);
+    ref.read(pickedDayProvider.notifier).show(plan.date);
     widget.onPlanned();
     await savePlan(context, repository, plan);
   }

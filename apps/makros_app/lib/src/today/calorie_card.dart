@@ -16,10 +16,19 @@ class CalorieCard extends StatelessWidget {
     required this.eaten,
     required this.target,
     required this.weightKg,
+    this.planned = false,
+    this.stillPlannedKcal = 0,
     this.onDefineGoal,
   });
 
+  /// Ce qui compte pour le jour : mangé, ou prévu si [planned].
   final Nutrients eaten;
+
+  /// Jour à venir.
+  final bool planned;
+
+  /// Prévu aujourd'hui et pas encore mangé.
+  final double stillPlannedKcal;
   final DailyTargetSnapshot? target;
   final double? weightKg;
 
@@ -32,7 +41,8 @@ class CalorieCard extends StatelessWidget {
   String get _summary {
     final goal = target?.target;
     if (goal == null) {
-      return target == null ? 'kcal notées' : 'kcal, objectif du jour à revoir';
+      if (target != null) return 'kcal, objectif du jour à revoir';
+      return planned ? 'kcal prévues' : 'kcal notées';
     }
     final calories = round10(goal.calories);
     final left = calories - eaten.kcal;
@@ -53,7 +63,10 @@ class CalorieCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Calories mangées', style: body(16)),
+                Text(
+                  'Calories ${planned ? 'prévues' : 'mangées'}',
+                  style: body(16),
+                ),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
@@ -63,6 +76,11 @@ class CalorieCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(_summary, style: body(16)),
+                if (stillPlannedKcal > 0)
+                  Text(
+                    '${formatNumber(stillPlannedKcal)} kcal encore prévues',
+                    style: body(16, weight: 700),
+                  ),
               ],
             ),
           ),

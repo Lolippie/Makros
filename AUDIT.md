@@ -817,4 +817,18 @@ Décisions du 2 janvier 2027. Maquette : `docs/front/maquette-profil.html`.
 - **Sources** : études citées dans l'app ; Lucas Gouiffes est crédité comme inspiration, sans affiliation.
 - Schéma Drift v17, migration `20270106000000_profile_goal_settings.sql`.
 
-Parcours complet vérifié sur émulateur Android. Reste : appliquer la migration en ligne, essai sur téléphone.
+Parcours complet vérifié sur émulateur Android. Migration appliquée en ligne et vérifiée le 2 janvier 2027. Reste : essai sur téléphone.
+
+## 38. Mes repas (branche `feat/saisie-quotidien`)
+
+Décisions du 2 janvier 2027. Maquette : `docs/front/maquette-repas.html`.
+
+- **Un seul écran par jour** : « Mes repas » remplace « Aujourd'hui » et « Semaine de repas ». Ce qui était noté aujourd'hui n'apparaissait pas dans la semaine, car le journal et les prévisions sont deux stockages distincts. Ils le restent, mais sont lus et affichés ensemble ; un repas prévu puis mangé n'apparaît qu'une fois.
+- **Prévu ou mangé** : un ajout à un jour à venir est prévu ; aujourd'hui, il est mangé sauf si « Déjà mangé » est désactivé ; un jour passé, il est mangé. Un repas prévu jamais marqué comme mangé reste prévu et n'est pas compté.
+- **Prévoir plusieurs aliments** crée un repas prévu par aliment, pour que chacun se marque seul comme mangé.
+- **Modifier un plat prévu** le détache du plat enregistré, pour ce jour seulement.
+- **Semaine** : une bande par repas, entière s'il est mangé, à moitié s'il est prévu.
+- **Ajout** : aliments mangés ces 30 derniers jours d'abord, avec leur dernière quantité ; chercher porte sur tous les aliments ; un plat se trouve aussi par ses aliments.
+- **Corriger un aliment** (`FoodEditService`) : la correction suit dans le favori, le garde-manger, les plats enregistrés et les repas prévus à partir d'aujourd'hui, jamais dans les repas mangés. Une fiche Open Food Facts corrigée reste sur le téléphone : le cache n'est pas synchronisé.
+
+Aucune table ni migration.

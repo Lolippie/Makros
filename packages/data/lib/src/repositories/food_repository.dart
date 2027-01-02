@@ -68,6 +68,22 @@ class FoodRepository {
         );
   });
 
+  /// Corrige une fiche sans changer son propriétaire ni son origine. Une
+  /// fiche connue seulement par sa copie en favori rejoint le cache du
+  /// téléphone.
+  Future<void> updateFood(Food food) async {
+    final row = await (_db.select(
+      _db.foods,
+    )..where((f) => f.id.equals(food.id))).getSingleOrNull();
+    await saveFood(
+      food,
+      userId: row?.userId,
+      source: row == null
+          ? FoodSource.openFoodFacts
+          : FoodSource.values.byName(row.source),
+    );
+  }
+
   /// Recherche par nom (insensible à la casse) parmi les aliments de
   /// l'utilisateur et le cache partagé.
   Future<List<Food>> search(

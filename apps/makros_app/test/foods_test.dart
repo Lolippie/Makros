@@ -250,9 +250,10 @@ void main() {
     await tap(tester, 'Scanner');
     await scan(tester);
     await tap(tester, 'Ajouter');
-    expect(find.text('Quantités'), findsOneWidget);
-    await tap(tester, 'Choisir le repas');
-    await tap(tester, 'Dîner');
+    expect(find.text('Quantités et repas'), findsOneWidget);
+    await tester.tap(find.text('Dîner').last);
+    await tester.pumpAndSettle();
+    await tap(tester, 'Ajouter');
     final meals = await MealRepository(db).mealsOn(user, today);
     final dinner = meals.firstWhere((m) => m.type == MealType.dinner);
     expect(dinner.items.single.foodName, 'Skyr vanille (Marque)');

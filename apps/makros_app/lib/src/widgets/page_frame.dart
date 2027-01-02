@@ -11,6 +11,7 @@ class PageFrame extends StatelessWidget {
     required this.children,
     this.action,
     this.back = false,
+    this.trailing,
     this.actionSpace = 96,
   });
 
@@ -22,6 +23,9 @@ class PageFrame extends StatelessWidget {
 
   /// Écran ouvert par-dessus : retour à la place du menu.
   final bool back;
+
+  /// À droite du titre.
+  final Widget? trailing;
 
   /// Place libre en bas, pour que [action] ne cache rien.
   final double actionSpace;
@@ -99,6 +103,7 @@ class PageFrame extends StatelessWidget {
                         child: Text(title, style: display(28)),
                       ),
                     ),
+                    ?trailing,
                   ],
                 ),
                 const SizedBox(height: 12),
